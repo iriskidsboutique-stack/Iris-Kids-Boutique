@@ -10,10 +10,10 @@ import logoImg from "@assets/Screenshot_2026-06-26-19-27-37-167_com.miui.gallery
 import navyProductsImg from "@assets/IMG_20260626_181816_1783084395996.jpg";
 import pastelProductsImg from "@assets/IMG_20260626_181839_1783084396011.jpg";
 
+import { useListProducts } from "@workspace/api-client-react";
 import ProductModal from "./ProductModal";
 import AdminPanel from "./AdminPanel";
 import type { Product, CartItem } from "./types";
-import { LS_KEY } from "./types";
 
 /* ─── constants ─────────────────────────────── */
 const WA_NUMBER = "972532848832";
@@ -321,10 +321,20 @@ export default function App() {
   const [menuOpen, setMenuOpen]       = useState(false);
   const [adminOpen, setAdminOpen]     = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [customProducts, setCustomProducts] = useState<Product[]>(() => {
-    try { return JSON.parse(localStorage.getItem(LS_KEY) ?? "[]"); }
-    catch { return []; }
-  });
+  const { data: apiProducts } = useListProducts();
+  const customProducts: Product[] = (apiProducts ?? []).map(p => ({
+    id: p.id,
+    name: p.name,
+    price: p.price,
+    tag: p.tag ?? undefined,
+    img: p.imageDataUrl,
+    pos: "50% 50%",
+    category: p.category,
+    description: p.description ?? undefined,
+    sizes: p.sizes,
+    imageDataUrl: p.imageDataUrl,
+    isCustom: true,
+  }));
   const [activeNav, setActiveNav]     = useState("الكل");
   const [heroSlide, setHeroSlide]     = useState(0);
   const [announcement, setAnnouncement] = useState(0);
@@ -418,11 +428,7 @@ export default function App() {
       {/* Admin Panel */}
       <AnimatePresence>
         {adminOpen && (
-          <AdminPanel
-            onClose={() => setAdminOpen(false)}
-            customProducts={customProducts}
-            onProductsChange={setCustomProducts}
-          />
+          <AdminPanel onClose={() => setAdminOpen(false)} />
         )}
       </AnimatePresence>
 

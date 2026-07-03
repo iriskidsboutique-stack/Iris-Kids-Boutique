@@ -32,4 +32,3 @@ export const BABY_SIZES = [
   "18-24 أشهر",
 ];
 
-export const LS_KEY = "iris_kids_custom_products";

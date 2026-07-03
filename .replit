@@ -18,3 +18,8 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+ADMIN_PASSWORD_HASH = "172d0d2b2b5fd526a2f6ce51417bc8e978354b4b6181bd42b39a009483c0263c"

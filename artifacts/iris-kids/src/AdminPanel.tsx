@@ -1,15 +1,20 @@
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Trash2, Upload, Lock, Package } from "lucide-react";
-import type { Product } from "./types";
-import { CATEGORIES, BABY_SIZES, LS_KEY } from "./types";
+import { motion } from "framer-motion";
+import { X, Plus, Trash2, Upload, Lock, Package, LogOut } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useAdminLogin,
+  useListProducts,
+  useCreateProduct,
+  useDeleteProduct,
+  getListProductsQueryKey,
+} from "@workspace/api-client-react";
+import { CATEGORIES, BABY_SIZES } from "./types";
 
-const ADMIN_PASSWORD = "Adeeboz123!";
+const TOKEN_KEY = "iris_admin_token";
 
 interface Props {
   onClose: () => void;
-  customProducts: Product[];
-  onProductsChange: (products: Product[]) => void;
 }
 
 type FormState = {
@@ -27,28 +32,54 @@ const emptyForm: FormState = {
   description: "", sizes: [], tag: "", imageDataUrl: "",
 };
 
-export default function AdminPanel({ onClose, customProducts, onProductsChange }: Props) {
+export default function AdminPanel({ onClose }: Props) {
   const [authed, setAuthed]     = useState(false);
   const [pw, setPw]             = useState("");
   const [pwError, setPwError]   = useState(false);
   const [view, setView]         = useState<"list" | "add">("list");
   const [form, setForm]         = useState<FormState>(emptyForm);
-  const [saving, setSaving]     = useState(false);
   const [saved, setSaved]       = useState(false);
+  const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
 
+  const queryClient = useQueryClient();
+  const { data: products } = useListProducts();
+  const loginMutation  = useAdminLogin();
+  const createMutation = useCreateProduct();
+  const deleteMutation = useDeleteProduct();
+
   useEffect(() => {
-    if (sessionStorage.getItem("iris_admin") === "1") setAuthed(true);
+    if (sessionStorage.getItem(TOKEN_KEY)) setAuthed(true);
   }, []);
 
+  const invalidateProducts = () =>
+    queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() });
+
+  const logout = () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    setAuthed(false);
+  };
+
+  const handleAuthError = (status?: number) => {
+    if (status === 401) logout();
+  };
+
   const login = () => {
-    if (pw === ADMIN_PASSWORD) {
-      setAuthed(true);
-      sessionStorage.setItem("iris_admin", "1");
-    } else {
-      setPwError(true);
-      setTimeout(() => setPwError(false), 1500);
-    }
+    if (!pw.trim() || loginMutation.isPending) return;
+    loginMutation.mutate(
+      { data: { password: pw } },
+      {
+        onSuccess: (data) => {
+          sessionStorage.setItem(TOKEN_KEY, data.token);
+          setAuthed(true);
+          setPw("");
+        },
+        onError: () => {
+          setPwError(true);
+          setTimeout(() => setPwError(false), 1500);
+        },
+      },
+    );
   };
 
   const toggleSize = (s: string) =>
@@ -66,35 +97,42 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
   };
 
   const handleSave = () => {
-    if (!form.name.trim() || !form.price || !form.imageDataUrl) return;
-    setSaving(true);
-    const newProduct: Product = {
-      id: Date.now(),
-      name: form.name.trim(),
-      price: Number(form.price),
-      tag: form.tag.trim() || undefined,
-      img: form.imageDataUrl,
-      pos: "50% 50%",
-      category: form.category,
-      description: form.description.trim() || undefined,
-      sizes: form.sizes.length ? form.sizes : BABY_SIZES,
-      imageDataUrl: form.imageDataUrl,
-      isCustom: true,
-    };
-    const updated = [...customProducts, newProduct];
-    localStorage.setItem(LS_KEY, JSON.stringify(updated));
-    onProductsChange(updated);
-    setTimeout(() => {
-      setSaving(false);
-      setSaved(true);
-      setTimeout(() => { setSaved(false); setForm(emptyForm); setView("list"); }, 900);
-    }, 600);
+    if (!form.name.trim() || !form.price || !form.imageDataUrl || createMutation.isPending) return;
+    setSaveError("");
+    createMutation.mutate(
+      {
+        data: {
+          name: form.name.trim(),
+          category: form.category,
+          price: Number(form.price),
+          tag: form.tag.trim() || null,
+          description: form.description.trim() || null,
+          sizes: form.sizes.length ? form.sizes : BABY_SIZES,
+          imageDataUrl: form.imageDataUrl,
+        },
+      },
+      {
+        onSuccess: () => {
+          invalidateProducts();
+          setSaved(true);
+          setTimeout(() => { setSaved(false); setForm(emptyForm); setView("list"); }, 900);
+        },
+        onError: (err) => {
+          handleAuthError(err.status);
+          setSaveError(err.status === 401 ? "انتهت الجلسة — سجّلي الدخول مجدداً" : "حدث خطأ أثناء الحفظ — حاولي مرة أخرى");
+        },
+      },
+    );
   };
 
   const handleDelete = (id: number) => {
-    const updated = customProducts.filter(p => p.id !== id);
-    localStorage.setItem(LS_KEY, JSON.stringify(updated));
-    onProductsChange(updated);
+    deleteMutation.mutate(
+      { id },
+      {
+        onSuccess: () => invalidateProducts(),
+        onError: (err) => handleAuthError(err.status),
+      },
+    );
   };
 
   return (
@@ -120,9 +158,21 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
               {authed ? "إدارة المنتجات" : "تسجيل الدخول"}
             </h2>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors">
-            <X className="w-4 h-4 text-foreground/50" />
-          </button>
+          <div className="flex items-center gap-1">
+            {authed && (
+              <button
+                onClick={logout}
+                className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
+                title="تسجيل الخروج"
+                data-testid="btn-admin-logout"
+              >
+                <LogOut className="w-4 h-4 text-foreground/40" />
+              </button>
+            )}
+            <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-muted flex items-center justify-center transition-colors">
+              <X className="w-4 h-4 text-foreground/50" />
+            </button>
+          </div>
         </div>
 
         {/* ── NOT AUTHED: password gate ── */}
@@ -150,10 +200,11 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
             )}
             <button
               onClick={login}
-              className="w-full bg-primary text-primary-foreground py-3 rounded-2xl font-semibold hover:bg-primary/90 transition-colors"
+              disabled={loginMutation.isPending}
+              className="w-full bg-primary text-primary-foreground py-3 rounded-2xl font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
               data-testid="btn-admin-login"
             >
-              دخول
+              {loginMutation.isPending ? "جاري التحقق..." : "دخول"}
             </button>
           </div>
         )}
@@ -167,7 +218,7 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
                 onClick={() => setView("list")}
                 className={`flex-1 py-3 text-sm font-medium transition-colors ${view === "list" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
               >
-                المنتجات ({customProducts.length})
+                المنتجات ({products?.length ?? 0})
               </button>
               <button
                 onClick={() => setView("add")}
@@ -183,7 +234,7 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
               {/* LIST VIEW */}
               {view === "list" && (
                 <div className="py-3">
-                  {customProducts.length === 0 ? (
+                  {!products || products.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 py-14 text-foreground/30">
                       <Package className="w-12 h-12" strokeWidth={1} />
                       <p className="text-sm">لا توجد منتجات مضافة بعد</p>
@@ -192,12 +243,10 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
                       </button>
                     </div>
                   ) : (
-                    customProducts.map(prod => (
+                    products.map(prod => (
                       <div key={prod.id} className="flex items-center gap-3 px-4 py-3 border-b border-border/30 hover:bg-muted/30 transition-colors">
                         <div className="w-14 h-14 rounded-xl overflow-hidden bg-muted shrink-0">
-                          {prod.imageDataUrl && (
-                            <img src={prod.imageDataUrl} alt={prod.name} className="w-full h-full object-cover" />
-                          )}
+                          <img src={prod.imageDataUrl} alt={prod.name} className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-serif text-sm font-semibold text-primary truncate">{prod.name}</p>
@@ -208,7 +257,8 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
                         </div>
                         <button
                           onClick={() => handleDelete(prod.id)}
-                          className="w-8 h-8 rounded-full hover:bg-red-50 text-foreground/25 hover:text-red-500 flex items-center justify-center transition-colors shrink-0"
+                          disabled={deleteMutation.isPending}
+                          className="w-8 h-8 rounded-full hover:bg-red-50 text-foreground/25 hover:text-red-500 flex items-center justify-center transition-colors shrink-0 disabled:opacity-40"
                           data-testid={`delete-custom-${prod.id}`}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -329,9 +379,12 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
             {/* Save button (only in add view) */}
             {view === "add" && (
               <div className="px-5 py-5 border-t border-border/30 shrink-0">
+                {saveError && (
+                  <p className="text-center text-sm text-red-500 mb-2">{saveError}</p>
+                )}
                 <button
                   onClick={handleSave}
-                  disabled={!form.name.trim() || !form.price || !form.imageDataUrl}
+                  disabled={!form.name.trim() || !form.price || !form.imageDataUrl || createMutation.isPending}
                   className={`w-full py-4 rounded-2xl font-bold text-base transition-all flex items-center justify-center gap-2 ${
                     saved
                       ? "bg-green-500/15 text-green-600"
@@ -339,7 +392,7 @@ export default function AdminPanel({ onClose, customProducts, onProductsChange }
                   }`}
                   data-testid="btn-save-product"
                 >
-                  {saved ? "✓ تم الحفظ" : saving ? "جاري الحفظ..." : (
+                  {saved ? "✓ تم الحفظ" : createMutation.isPending ? "جاري الحفظ..." : (
                     <><Plus className="w-4 h-4" />حفظ المنتج</>
                   )}
                 </button>

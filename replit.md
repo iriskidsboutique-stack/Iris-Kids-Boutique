@@ -22,7 +22,16 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/iris-kids` — Arabic RTL storefront (React + Vite)
+- `artifacts/api-server` — Express API: admin login + products CRUD (`src/routes/admin.ts`, `src/routes/products.ts`, auth helpers in `src/lib/adminAuth.ts`)
+- `lib/db/src/schema/products.ts` — products table (source of truth for DB schema)
+- `lib/api-spec/openapi.yaml` — API contract (regenerate hooks/schemas via codegen after edits)
+
+## Admin auth
+
+- Password is verified server-side: sha256(password) compared to `ADMIN_PASSWORD_HASH` env var (shared). To change the password, set a new sha256 hex hash in that env var.
+- Login returns a stateless HMAC token (signed with `SESSION_SECRET`, 12h expiry); client stores it in sessionStorage (`iris_admin_token`).
+- `/api/admin/login` is rate-limited: 10 attempts per IP per 15 min (in-memory).
 
 ## Architecture decisions
 
