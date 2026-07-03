@@ -93,6 +93,43 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiMessage"
   /products/{id}:
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product stock status (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
     delete:
       operationId: deleteProduct
       tags: [products]
@@ -174,8 +211,14 @@ components:
           type: array
           items:
             type: string
-        imageDataUrl:
-          type: string
+        soldOutSizes:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
       required:
         - id
         - name
@@ -184,7 +227,17 @@ components:
         - tag
         - description
         - sizes
-        - imageDataUrl
+        - soldOutSizes
+        - images
+    ProductUpdate:
+      type: object
+      properties:
+        soldOutSizes:
+          type: array
+          items:
+            type: string
+      required:
+        - soldOutSizes
     ProductInput:
       type: object
       properties:
@@ -205,12 +258,21 @@ components:
           type: array
           items:
             type: string
-        imageDataUrl:
-          type: string
-          minLength: 1
+          minItems: 1
+        soldOutSizes:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          maxItems: 6
       required:
         - name
         - category
         - price
         - sizes
-        - imageDataUrl
+        - images

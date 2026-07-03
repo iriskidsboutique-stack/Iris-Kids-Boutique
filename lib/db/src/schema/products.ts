@@ -10,7 +10,8 @@ export const productsTable = pgTable("products", {
   tag: text("tag"),
   description: text("description"),
   sizes: text("sizes").array().notNull().default([]),
-  imageDataUrl: text("image_data_url").notNull(),
+  soldOutSizes: text("sold_out_sizes").array().notNull().default([]),
+  images: text("images").array().notNull().default([]),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

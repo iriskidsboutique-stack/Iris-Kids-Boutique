@@ -32,7 +32,12 @@ export interface Product {
   /** @nullable */
   description: string | null;
   sizes: string[];
-  imageDataUrl: string;
+  soldOutSizes: string[];
+  images: string[];
+}
+
+export interface ProductUpdate {
+  soldOutSizes: string[];
 }
 
 export interface ProductInput {
@@ -46,8 +51,14 @@ export interface ProductInput {
   tag?: string | null;
   /** @nullable */
   description?: string | null;
+  /** @minItems 1 */
   sizes: string[];
-  /** @minLength 1 */
-  imageDataUrl: string;
+  soldOutSizes?: string[];
+  /**
+     * @minItems 1
+     * @maxItems 6
+     * @items.minLength 1
+     */
+  images: string[];
 }
 

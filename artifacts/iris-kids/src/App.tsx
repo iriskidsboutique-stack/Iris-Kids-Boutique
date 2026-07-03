@@ -189,9 +189,11 @@ function NavDrawer({ onClose, onSelect }: {
 }
 
 /* ─── cart drawer ────────────────────────────── */
+const cartLineKey = (item: CartItem) => `${item.id}-${item.selectedSize ?? ""}`;
+
 function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
   cart: CartItem[]; onClose: () => void;
-  onAdd: (id: number) => void; onRemove: (id: number) => void; onDelete: (id: number) => void;
+  onAdd: (key: string) => void; onRemove: (key: string) => void; onDelete: (key: string) => void;
 }) {
   const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const count = cart.reduce((s, i) => s + i.qty, 0);
@@ -235,41 +237,51 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
               </button>
             </div>
           ) : (
-            cart.map(item => (
-              <div key={item.id} className="flex gap-3 p-3 bg-card rounded-2xl border border-border/50" data-testid={`cart-item-${item.id}`}>
+            cart.map(item => {
+              const key = cartLineKey(item);
+              return (
+              <div key={key} className="flex gap-3 p-3 bg-card rounded-2xl border border-border/50" data-testid={`cart-item-${item.id}`}>
                 {/* product thumbnail */}
                 <div className="w-20 h-24 rounded-xl overflow-hidden shrink-0">
-                  <div className="w-full h-full" style={{
-                    backgroundImage: `url(${item.img})`,
-                    backgroundSize: "300% 400%",
-                    backgroundPosition: item.pos,
-                  }} />
+                  {item.images?.[0] ? (
+                    <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full" style={{
+                      backgroundImage: `url(${item.img})`,
+                      backgroundSize: "300% 400%",
+                      backgroundPosition: item.pos,
+                    }} />
+                  )}
                 </div>
                 {/* info */}
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                   <div>
                     <p className="font-serif text-sm font-semibold text-primary leading-snug">{item.name}</p>
-                    <p className="text-xs text-foreground/50 mt-0.5 font-sans">₪{item.price} / قطعة</p>
+                    <p className="text-xs text-foreground/50 mt-0.5 font-sans">
+                      ₪{item.price} / قطعة
+                      {item.selectedSize && <span className="text-secondary font-medium"> • {item.selectedSize}</span>}
+                    </p>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <button onClick={() => onRemove(item.id)} className="w-7 h-7 rounded-full bg-muted hover:bg-muted/70 flex items-center justify-center transition-colors border border-border/40" data-testid={`qty-minus-${item.id}`}>
+                    <button onClick={() => onRemove(key)} className="w-7 h-7 rounded-full bg-muted hover:bg-muted/70 flex items-center justify-center transition-colors border border-border/40" data-testid={`qty-minus-${item.id}`}>
                       <Minus className="w-3 h-3" />
                     </button>
                     <span className="text-sm font-bold w-5 text-center text-primary">{item.qty}</span>
-                    <button onClick={() => onAdd(item.id)} className="w-7 h-7 rounded-full bg-muted hover:bg-muted/70 flex items-center justify-center transition-colors border border-border/40" data-testid={`qty-plus-${item.id}`}>
+                    <button onClick={() => onAdd(key)} className="w-7 h-7 rounded-full bg-muted hover:bg-muted/70 flex items-center justify-center transition-colors border border-border/40" data-testid={`qty-plus-${item.id}`}>
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
                 </div>
                 {/* price + delete */}
                 <div className="flex flex-col items-end justify-between shrink-0 py-0.5">
-                  <button onClick={() => onDelete(item.id)} className="text-foreground/20 hover:text-red-400 transition-colors" data-testid={`delete-item-${item.id}`}>
+                  <button onClick={() => onDelete(key)} className="text-foreground/20 hover:text-red-400 transition-colors" data-testid={`delete-item-${item.id}`}>
                     <X className="w-4 h-4" />
                   </button>
                   <p className="font-bold text-primary text-base">₪{item.price * item.qty}</p>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -310,12 +322,13 @@ export default function App() {
     name: p.name,
     price: p.price,
     tag: p.tag ?? undefined,
-    img: p.imageDataUrl,
+    img: p.images[0] ?? "",
     pos: "50% 50%",
     category: p.category,
     description: p.description ?? undefined,
     sizes: p.sizes,
-    imageDataUrl: p.imageDataUrl,
+    soldOutSizes: p.soldOutSizes,
+    images: p.images,
     isCustom: true,
   }));
   const [activeNav, setActiveNav]     = useState("الكل");
@@ -358,19 +371,19 @@ export default function App() {
     setTimeout(() => setAddedId(null), 1400);
   }, []);
 
-  const increaseQty = useCallback((id: number) =>
-    setCart(p => p.map(i => i.id === id ? { ...i, qty: i.qty + 1 } : i)), []);
+  const increaseQty = useCallback((key: string) =>
+    setCart(p => p.map(i => cartLineKey(i) === key ? { ...i, qty: i.qty + 1 } : i)), []);
 
-  const decreaseQty = useCallback((id: number) =>
+  const decreaseQty = useCallback((key: string) =>
     setCart(p => {
-      const item = p.find(i => i.id === id);
+      const item = p.find(i => cartLineKey(i) === key);
       if (!item) return p;
-      if (item.qty <= 1) return p.filter(i => i.id !== id);
-      return p.map(i => i.id === id ? { ...i, qty: i.qty - 1 } : i);
+      if (item.qty <= 1) return p.filter(i => cartLineKey(i) !== key);
+      return p.map(i => cartLineKey(i) === key ? { ...i, qty: i.qty - 1 } : i);
     }), []);
 
-  const deleteItem = useCallback((id: number) =>
-    setCart(p => p.filter(i => i.id !== id)), []);
+  const deleteItem = useCallback((key: string) =>
+    setCart(p => p.filter(i => cartLineKey(i) !== key)), []);
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -758,9 +771,9 @@ export default function App() {
                   >
                     {/* Product photo */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden">
-                      {prod.imageDataUrl ? (
+                      {prod.images?.[0] ? (
                         <img
-                          src={prod.imageDataUrl}
+                          src={prod.images[0]}
                           alt={prod.name}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />

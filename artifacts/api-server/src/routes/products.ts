@@ -5,6 +5,8 @@ import {
   CreateProductBody,
   CreateProductResponse,
   ListProductsResponse,
+  UpdateProductBody,
+  UpdateProductResponse,
 } from "@workspace/api-zod";
 import { requireAdmin } from "../lib/adminAuth";
 
@@ -25,7 +27,7 @@ router.post("/products", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "بيانات المنتج غير صالحة" });
     return;
   }
-  const { name, category, price, tag, description, sizes, imageDataUrl } = parsed.data;
+  const { name, category, price, tag, description, sizes, soldOutSizes, images } = parsed.data;
   const [row] = await db
     .insert(productsTable)
     .values({
@@ -35,11 +37,50 @@ router.post("/products", requireAdmin, async (req, res) => {
       tag: tag ?? null,
       description: description ?? null,
       sizes,
-      imageDataUrl,
+      soldOutSizes: soldOutSizes ?? [],
+      images,
     })
     .returning();
   const data = CreateProductResponse.parse(row);
   res.status(201).json(data);
+});
+
+router.patch("/products/:id", requireAdmin, async (req, res) => {
+  const id = Number(req.params["id"]);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "معرف غير صالح" });
+    return;
+  }
+  const parsed = UpdateProductBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "بيانات غير صالحة" });
+    return;
+  }
+  const [existing] = await db
+    .select({ sizes: productsTable.sizes })
+    .from(productsTable)
+    .where(eq(productsTable.id, id));
+  if (!existing) {
+    res.status(404).json({ error: "المنتج غير موجود" });
+    return;
+  }
+  const validSizes = new Set(existing.sizes);
+  const invalid = parsed.data.soldOutSizes.filter(s => !validSizes.has(s));
+  if (invalid.length > 0) {
+    res.status(400).json({ error: "مقاسات غير موجودة في هذا المنتج" });
+    return;
+  }
+  const [row] = await db
+    .update(productsTable)
+    .set({ soldOutSizes: parsed.data.soldOutSizes })
+    .where(eq(productsTable.id, id))
+    .returning();
+  if (!row) {
+    res.status(404).json({ error: "المنتج غير موجود" });
+    return;
+  }
+  const data = UpdateProductResponse.parse(row);
+  res.json(data);
 });
 
 router.delete("/products/:id", requireAdmin, async (req, res) => {

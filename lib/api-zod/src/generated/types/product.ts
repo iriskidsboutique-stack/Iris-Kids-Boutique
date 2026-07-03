@@ -16,5 +16,6 @@ export interface Product {
   /** @nullable */
   description: string | null;
   sizes: string[];
-  imageDataUrl: string;
+  soldOutSizes: string[];
+  images: string[];
 }

@@ -1,17 +1,7 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, ShoppingBag } from "lucide-react";
+import { motion } from "framer-motion";
+import { X, Plus } from "lucide-react";
 import type { Product, CartItem } from "./types";
-
-const BABY_SIZES = [
-  "حديث الولادة",
-  "0-3 أشهر",
-  "3-6 أشهر",
-  "6-9 أشهر",
-  "9-12 أشهر",
-  "12-18 أشهر",
-  "18-24 أشهر",
-];
 
 interface Props {
   product: Product;
@@ -23,11 +13,16 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
 
-  const availableSizes = product.sizes?.length ? product.sizes : BABY_SIZES;
+  const images = product.images?.length ? product.images : [];
+  const availableSizes = product.sizes ?? [];
+  const soldOut = new Set(product.soldOutSizes ?? []);
   const hasSizes = availableSizes.length > 0;
+  const allSoldOut = hasSizes && availableSizes.every(s => soldOut.has(s));
 
   const handleAdd = () => {
+    if (allSoldOut) return;
     if (hasSizes && !selectedSize) {
       setSizeError(true);
       setTimeout(() => setSizeError(false), 1500);
@@ -71,13 +66,14 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
         </button>
 
         <div className="overflow-y-auto flex-1">
-          {/* Product image */}
+          {/* Product image gallery */}
           <div className="w-full aspect-[4/3] md:aspect-[16/9] overflow-hidden relative bg-muted">
-            {product.imageDataUrl ? (
+            {images.length > 0 ? (
               <img
-                src={product.imageDataUrl}
+                src={images[activeImage] ?? images[0]}
                 alt={product.name}
                 className="w-full h-full object-cover"
+                data-testid="modal-main-image"
               />
             ) : (
               <div
@@ -94,7 +90,30 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                 {product.tag}
               </span>
             )}
+            {allSoldOut && (
+              <span className="absolute bottom-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                نفدت الكمية
+              </span>
+            )}
           </div>
+
+          {/* Thumbnails */}
+          {images.length > 1 && (
+            <div className="flex gap-2 px-5 pt-3 overflow-x-auto">
+              {images.map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveImage(i)}
+                  className={`w-16 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
+                    activeImage === i ? "border-primary shadow-sm" : "border-transparent opacity-70 hover:opacity-100"
+                  }`}
+                  data-testid={`thumb-${i}`}
+                >
+                  <img src={img} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Info */}
           <div className="px-5 pt-5 pb-2 space-y-4">
@@ -137,20 +156,31 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {availableSizes.map(size => (
-                    <button
-                      key={size}
-                      onClick={() => { setSelectedSize(size); setSizeError(false); }}
-                      className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${
-                        selectedSize === size
-                          ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                          : "bg-card text-foreground/70 border-border/60 hover:border-primary/40"
-                      }`}
-                      data-testid={`size-btn-${size}`}
-                    >
-                      {size}
-                    </button>
-                  ))}
+                  {availableSizes.map(size => {
+                    const isSoldOut = soldOut.has(size);
+                    return (
+                      <button
+                        key={size}
+                        disabled={isSoldOut}
+                        onClick={() => { setSelectedSize(size); setSizeError(false); }}
+                        className={`relative px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${
+                          isSoldOut
+                            ? "bg-muted/60 text-foreground/25 border-border/40 line-through cursor-not-allowed"
+                            : selectedSize === size
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            : "bg-card text-foreground/70 border-border/60 hover:border-primary/40"
+                        }`}
+                        data-testid={`size-btn-${size}`}
+                      >
+                        {size}
+                        {isSoldOut && (
+                          <span className="no-underline absolute -top-2 -left-2 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ textDecoration: "none" }}>
+                            نفد
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -161,9 +191,12 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
         <div className="px-5 py-5 border-t border-border/30 bg-background">
           <button
             onClick={handleAdd}
+            disabled={allSoldOut}
             className={`w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 transition-all ${
               added
                 ? "bg-green-500/15 text-green-600 border border-green-400/30"
+                : allSoldOut
+                ? "bg-muted text-foreground/30 cursor-not-allowed"
                 : sizeError
                 ? "bg-red-500/10 text-red-500 border border-red-300/40"
                 : "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 shadow-md"
@@ -172,6 +205,8 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
           >
             {added ? (
               "✓ تمت الإضافة للسلة"
+            ) : allSoldOut ? (
+              "نفدت الكمية"
             ) : (
               <>
                 <Plus className="w-4 h-4" />

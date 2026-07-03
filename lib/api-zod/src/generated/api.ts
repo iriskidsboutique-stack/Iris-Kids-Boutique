@@ -44,7 +44,8 @@ export const ListProductsResponseItem = zod.object({
   "tag": zod.string().nullable(),
   "description": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
-  "imageDataUrl": zod.string()
+  "soldOutSizes": zod.array(zod.string()),
+  "images": zod.array(zod.string())
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)
 
@@ -58,6 +59,9 @@ export const createProductBodyPriceMin = 0;
 
 
 
+export const createProductBodyImagesMax = 6;
+
+
 
 export const CreateProductBody = zod.object({
   "name": zod.string().min(1),
@@ -65,8 +69,9 @@ export const CreateProductBody = zod.object({
   "price": zod.number().min(createProductBodyPriceMin),
   "tag": zod.string().nullish(),
   "description": zod.string().nullish(),
-  "sizes": zod.array(zod.string()),
-  "imageDataUrl": zod.string().min(1)
+  "sizes": zod.array(zod.string()).min(1),
+  "soldOutSizes": zod.array(zod.string()).optional(),
+  "images": zod.array(zod.string().min(1)).min(1).max(createProductBodyImagesMax)
 })
 
 export const CreateProductResponse = zod.object({
@@ -77,7 +82,32 @@ export const CreateProductResponse = zod.object({
   "tag": zod.string().nullable(),
   "description": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
-  "imageDataUrl": zod.string()
+  "soldOutSizes": zod.array(zod.string()),
+  "images": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Update product stock status (admin only)
+ */
+export const UpdateProductParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateProductBody = zod.object({
+  "soldOutSizes": zod.array(zod.string())
+})
+
+export const UpdateProductResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "price": zod.number(),
+  "tag": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "sizes": zod.array(zod.string()),
+  "soldOutSizes": zod.array(zod.string()),
+  "images": zod.array(zod.string())
 })
 
 

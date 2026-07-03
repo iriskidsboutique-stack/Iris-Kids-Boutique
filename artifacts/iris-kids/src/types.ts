@@ -9,7 +9,8 @@ export type Product = {
   category: string;
   description?: string;
   sizes?: string[];
-  imageDataUrl?: string;
+  soldOutSizes?: string[];
+  images?: string[];
   isCustom?: boolean;
 };
 

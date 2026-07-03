@@ -12,3 +12,4 @@ export * from './healthStatus';
 export * from './loginInput';
 export * from './product';
 export * from './productInput';
+export * from './productUpdate';
