@@ -4,7 +4,7 @@ import {
   Search, ShoppingBag, Plus, Minus, X,
   ChevronRight, ChevronLeft, Menu, User, Settings,
 } from "lucide-react";
-import { FaWhatsapp, FaInstagram, FaTiktok } from "react-icons/fa";
+import { FaWhatsapp, FaInstagram, FaTiktok, FaFacebook } from "react-icons/fa";
 
 import logoImg from "@assets/Screenshot_2026-06-26-19-27-37-167_com.miui.gallery-edit_1783084395981.jpg";
 import navyProductsImg from "@assets/IMG_20260626_181816_1783084395996.jpg";
@@ -16,7 +16,7 @@ import type { Product, CartItem } from "./types";
 import { LS_KEY } from "./types";
 
 /* ─── constants ─────────────────────────────── */
-const WA_NUMBER = "972501234567";
+const WA_NUMBER = "972532848832";
 const WA_BASE   = `https://wa.me/${WA_NUMBER}`;
 
 /* ─── data ───────────────────────────────────── */
@@ -881,6 +881,12 @@ export default function App() {
               className="flex items-center gap-2 hover:text-primary-foreground transition-colors" data-testid="link-tiktok">
               <FaTiktok className="w-4 h-4" />
               @iris_kids_boutiqu
+            </a>
+            <span className="hidden sm:inline">·</span>
+            <a href="https://www.facebook.com/share/18mUz39bMf/" target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:text-primary-foreground transition-colors" data-testid="link-facebook">
+              <FaFacebook className="w-4 h-4" />
+              Iris Kids Boutique
             </a>
           </div>
           <p className="text-xs text-primary-foreground/30 mt-2">
