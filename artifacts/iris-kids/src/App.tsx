@@ -34,23 +34,6 @@ const navLinks = [
   { label: "عيد الأضحى",   cat: "عيد الأضحى 2026" },
 ];
 
-/* 3-col × 4-row collage: backgroundSize "300% 400%"
-   col 0→"0%", col 1→"50%", col 2→"100%"
-   row 0→"0%", row 1→"33.3%", row 2→"66.6%", row 3→"100%"      */
-const products: Product[] = [
-  { id:1,  name:"طقم مولود بحري أبيض",   price:89,  tag:"الأكثر مبيعاً", img:navyProductsImg,   pos:"0% 0%",     category:"أطقم للمواليد" },
-  { id:2,  name:"طقم مولود بحري نيلي",   price:95,  tag:"جديد",           img:navyProductsImg,   pos:"50% 0%",    category:"أطقم للمواليد" },
-  { id:3,  name:"طقم نيلي بفيونكة",      price:110, tag:"جديد",           img:navyProductsImg,   pos:"50% 33.3%", category:"أطقم للمواليد" },
-  { id:4,  name:"طقم كريمي فاخر",        price:98,                        img:navyProductsImg,   pos:"0% 66.6%",  category:"أطقم للمواليد" },
-  { id:5,  name:"طقم بنات أبيض دانتيل", price:120, tag:"مميز",           img:navyProductsImg,   pos:"0% 100%",   category:"فساتين مميزة"  },
-  { id:6,  name:"طقم بنات وردي",         price:115,                        img:navyProductsImg,   pos:"50% 100%",  category:"فساتين مميزة"  },
-  { id:7,  name:"رومبر أزرق فاتح",       price:79,                        img:pastelProductsImg, pos:"0% 0%",     category:"أطقم للمواليد" },
-  { id:8,  name:"رومبر كريمي دانتيل",   price:88,  tag:"جديد",           img:pastelProductsImg, pos:"50% 0%",    category:"أطقم للمواليد" },
-  { id:9,  name:"رومبر وردي كلاسيكي",   price:82,                        img:pastelProductsImg, pos:"0% 33.3%",  category:"من أشهر حتى سنة" },
-  { id:10, name:"رومبر أخضر سيج",       price:85,  tag:"مميز",           img:pastelProductsImg, pos:"100% 33.3%",category:"من أشهر حتى سنة" },
-  { id:11, name:"رومبر منقط وردي",      price:75,                        img:pastelProductsImg, pos:"0% 66.6%",  category:"من أشهر حتى سنة" },
-  { id:12, name:"رومبر بنفسجي فاخر",   price:92,  tag:"عيد",            img:pastelProductsImg, pos:"50% 66.6%", category:"عيد الأضحى 2026" },
-];
 
 const heroSlides = [
   {
@@ -344,7 +327,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef                     = useRef<HTMLInputElement>(null);
 
-  const allProducts = [...products, ...customProducts];
+  const allProducts = customProducts;
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 50);
