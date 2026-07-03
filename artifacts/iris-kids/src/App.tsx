@@ -410,101 +410,102 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* ── 1. ANNOUNCEMENT BAR ─────────────────── */}
-      <div className="w-full bg-primary text-primary-foreground py-2.5 relative overflow-hidden" data-testid="announcement-bar">
+      {/* ── 1. ANNOUNCEMENT BAR — Tots style (light) ── */}
+      <div className="w-full bg-background border-b border-border/50 py-2.5 relative overflow-hidden" data-testid="announcement-bar">
         <div className="flex items-center justify-center px-10">
           <button
             onClick={() => setAnnouncement(p => (p - 1 + announcements.length) % announcements.length)}
-            className="absolute right-3 opacity-50 hover:opacity-90 transition-opacity"
+            className="absolute left-4 text-foreground/35 hover:text-foreground/70 transition-colors"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
           <AnimatePresence mode="wait">
             <motion.span
               key={announcement}
-              initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.3 }}
-              className="text-xs md:text-sm font-medium text-center tracking-wide"
+              initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.25 }}
+              className="text-xs md:text-sm text-foreground/70 font-sans tracking-wide text-center"
             >
               {announcements[announcement]}
             </motion.span>
           </AnimatePresence>
           <button
             onClick={() => setAnnouncement(p => (p + 1) % announcements.length)}
-            className="absolute left-3 opacity-50 hover:opacity-90 transition-opacity"
+            className="absolute right-4 text-foreground/35 hover:text-foreground/70 transition-colors"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* ── 2. HEADER ───────────────────────────── */}
+      {/* ── 2. HEADER — exact Tots layout ─────────── */}
+      {/* Visual order (LTR regardless of RTL page): ☰ 🔍 | [LOGO] | 👤 ♡ 🛍 */}
       <header
-        className={`sticky top-0 z-50 w-full bg-background/97 backdrop-blur-md border-b border-secondary/20 transition-shadow duration-300 ${scrolled ? "shadow-md shadow-primary/5" : ""}`}
+        className={`sticky top-0 z-50 w-full bg-background/97 backdrop-blur-md border-b border-border/40 transition-shadow duration-300 ${scrolled ? "shadow-sm" : ""}`}
         data-testid="header"
       >
-        <div className="max-w-screen-xl mx-auto px-4 md:px-8 grid grid-cols-[1fr_auto_1fr] items-center py-3 gap-3">
+        {/* Force LTR visual layout to match Tots, even on RTL page */}
+        <div
+          dir="ltr"
+          className="max-w-screen-xl mx-auto px-5 md:px-10 grid grid-cols-3 items-center py-4 md:py-5"
+        >
+          {/* Col 1 — LEFT: ☰  🔍 */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setMenuOpen(true)}
+              className="hover:opacity-60 transition-opacity"
+              data-testid="btn-menu"
+              aria-label="القائمة"
+            >
+              <Menu className="w-6 h-6 text-foreground/80" strokeWidth={1.6} />
+            </button>
+            <button
+              onClick={() => setSearchOpen(p => !p)}
+              className="hover:opacity-60 transition-opacity"
+              data-testid="btn-search"
+            >
+              <Search className="w-5 h-5 text-foreground/70" strokeWidth={1.6} />
+            </button>
+          </div>
 
-          {/* Right — Nav links */}
-          <nav className="hidden md:flex items-center gap-0.5 justify-end" aria-label="قائمة الأقسام">
-            {navLinks.map(link => (
-              <button
-                key={link.cat}
-                onClick={() => scrollToProducts(link.cat)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
-                  activeNav === link.cat
-                    ? "text-primary font-semibold underline underline-offset-4 decoration-secondary decoration-2"
-                    : "text-foreground/55 hover:text-primary"
-                }`}
-                data-testid={`nav-${link.cat}`}
-              >
-                {link.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* Center — Logo */}
+          {/* Col 2 — CENTER: Logo as shadow silhouette */}
           <button
             onClick={() => { setActiveNav("الكل"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            className="flex flex-col items-center group"
+            className="flex justify-center"
           >
             <img
               src={logoImg}
               alt="Iris Kids Boutique"
-              className={`transition-all duration-300 object-contain ${scrolled ? "w-14 h-14 md:w-16 md:h-16" : "w-20 h-20 md:w-24 md:h-24"}`}
+              className={`object-contain transition-all duration-300 ${scrolled ? "w-14 h-14" : "w-20 h-20 md:w-24 md:h-24"}`}
+              style={{
+                mixBlendMode: "multiply",
+                filter: "grayscale(1) brightness(0.18) contrast(1.4)",
+              }}
             />
           </button>
 
-          {/* Left — Icons */}
-          <div className="flex items-center gap-1.5 justify-start">
-            {/* Hamburger — always visible */}
-            <button
-              onClick={() => setMenuOpen(true)}
-              className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
-              data-testid="btn-menu"
-              aria-label="فتح التفريق"
-            >
-              <Menu className="w-5 h-5 text-foreground/70" />
+          {/* Col 3 — RIGHT: 👤  ♡  🛍 */}
+          <div className="flex items-center gap-3 justify-end">
+            <button className="hover:opacity-60 transition-opacity" data-testid="btn-user">
+              <User className="w-5 h-5 text-foreground/70" strokeWidth={1.6} />
             </button>
-            <button
-              onClick={() => setSearchOpen(p => !p)}
-              className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
-              data-testid="btn-search"
-            >
-              <Search className="w-4.5 h-4.5 text-foreground/60" />
+            <button className="hover:opacity-60 transition-opacity" data-testid="btn-wishlist">
+              <svg className="w-5 h-5 text-foreground/70" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              </svg>
             </button>
             <button
               onClick={() => setCartOpen(true)}
-              className="relative w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
+              className="relative hover:opacity-60 transition-opacity"
               data-testid="btn-cart"
             >
-              <ShoppingBag className="w-4.5 h-4.5 text-foreground/70" />
+              <ShoppingBag className="w-5 h-5 text-foreground/70" strokeWidth={1.6} />
               <AnimatePresence>
                 {cartCount > 0 && (
                   <motion.span
                     key={cartCount}
                     initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                    className="absolute -top-0.5 -left-0.5 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center"
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center"
                     data-testid="cart-badge"
                   >
                     {cartCount}
@@ -512,13 +513,6 @@ export default function App() {
                 )}
               </AnimatePresence>
             </button>
-            <a href={WA_BASE} target="_blank" rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-1.5 bg-secondary/20 text-primary hover:bg-secondary/30 px-3 py-1.5 rounded-full text-sm font-medium transition-colors border border-secondary/30 whitespace-nowrap"
-              data-testid="btn-wa-header"
-            >
-              <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
-              تواصل معنا
-            </a>
           </div>
         </div>
 
@@ -529,7 +523,7 @@ export default function App() {
               initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
               className="border-t border-border/40 overflow-hidden"
             >
-              <div className="max-w-xl mx-auto px-4 py-3 flex items-center gap-3">
+              <div className="max-w-xl mx-auto px-4 py-3 flex items-center gap-3" dir="rtl">
                 <Search className="w-4 h-4 text-foreground/40 shrink-0" />
                 <input
                   ref={searchRef} type="text" placeholder="ابحثي عن منتج..."
@@ -544,23 +538,6 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Mobile nav */}
-        <div className="md:hidden overflow-x-auto flex gap-2 px-4 py-2 border-t border-border/30 scrollbar-hide">
-          {navLinks.map(link => (
-            <button
-              key={link.cat}
-              onClick={() => scrollToProducts(link.cat)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
-                activeNav === link.cat
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-primary border border-border/50"
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
-        </div>
       </header>
 
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
