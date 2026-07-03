@@ -871,16 +871,16 @@ export default function App() {
             <p className="text-primary-foreground/50 text-xs tracking-widest mt-0.5">CHIC CLOTHES FOR LITTLE ONES</p>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 text-sm text-primary-foreground/60">
-            <a href="https://instagram.com/iris_kids_boutique" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.instagram.com/iris_kids_boutique?igsh=eXB0OGl4cGszeXp3" target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-2 hover:text-primary-foreground transition-colors" data-testid="link-instagram">
               <FaInstagram className="w-4 h-4" />
               @iris_kids_boutique
             </a>
             <span className="hidden sm:inline">·</span>
-            <a href="https://tiktok.com/@iris_kids_boutique" target="_blank" rel="noopener noreferrer"
+            <a href="https://www.tiktok.com/@iris_kids_boutiqu" target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-2 hover:text-primary-foreground transition-colors" data-testid="link-tiktok">
               <FaTiktok className="w-4 h-4" />
-              @iris_kids_boutique
+              @iris_kids_boutiqu
             </a>
           </div>
           <p className="text-xs text-primary-foreground/30 mt-2">
