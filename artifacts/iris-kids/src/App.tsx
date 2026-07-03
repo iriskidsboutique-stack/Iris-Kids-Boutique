@@ -468,20 +468,20 @@ export default function App() {
             </button>
           </div>
 
-          {/* Col 2 — CENTER: Logo as shadow silhouette */}
+          {/* Col 2 — CENTER: Brand name text (Tots-style) */}
           <button
             onClick={() => { setActiveNav("الكل"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            className="flex justify-center"
+            className="flex flex-col items-center leading-none"
           >
-            <img
-              src={logoImg}
-              alt="Iris Kids Boutique"
-              className={`object-contain transition-all duration-300 ${scrolled ? "w-14 h-14" : "w-20 h-20 md:w-24 md:h-24"}`}
-              style={{
-                mixBlendMode: "multiply",
-                filter: "grayscale(1) brightness(0.18) contrast(1.4)",
-              }}
-            />
+            <span
+              className={`font-bold text-foreground tracking-tight transition-all duration-300 ${scrolled ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl"}`}
+              style={{ fontFamily: "var(--app-font-display)" }}
+            >
+              Iris Kids Boutique
+            </span>
+            <span className="text-[11px] text-foreground/45 tracking-[0.18em] mt-0.5 font-sans italic">
+              chic clothes for little ones
+            </span>
           </button>
 
           {/* Col 3 — RIGHT: 👤  ♡  🛍 */}
