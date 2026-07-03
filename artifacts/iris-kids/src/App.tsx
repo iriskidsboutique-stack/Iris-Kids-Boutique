@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, ShoppingBag, Plus, Minus, X,
-  ChevronRight, ChevronLeft, Instagram,
+  ChevronRight, ChevronLeft, Instagram, Menu, User,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -124,6 +124,94 @@ const GoldOrnament = () => (
   </div>
 );
 
+/* ─── nav drawer ─────────────────────────────── */
+const drawerLinks = [
+  { label: "الرئيسية",        cat: "home" },
+  { label: "وصل حديثاً",     cat: "الكل" },
+  { label: "أطقم المواليد",  cat: "أطقم للمواليد" },
+  { label: "من أشهر–سنة",    cat: "من أشهر حتى سنة" },
+  { label: "فساتين مميزة",   cat: "فساتين مميزة" },
+  { label: "عيد الأضحى",    cat: "عيد الأضحى 2026" },
+];
+
+function NavDrawer({ onClose, onSelect }: {
+  onClose: () => void;
+  onSelect: (cat: string) => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-[300] flex justify-end" dir="rtl">
+      {/* backdrop */}
+      <motion.div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        onClick={onClose}
+      />
+      {/* drawer panel — slides from right */}
+      <motion.div
+        className="relative w-[82vw] max-w-[340px] h-full bg-background flex flex-col shadow-2xl"
+        initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 280 }}
+        data-testid="nav-drawer"
+      >
+        {/* top bar */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border/40">
+          <img src={logoImg} alt="Iris Kids Boutique" className="w-12 h-12 object-contain" />
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
+            data-testid="btn-close-nav"
+          >
+            <X className="w-5 h-5 text-foreground/50" />
+          </button>
+        </div>
+
+        {/* login row */}
+        <button className="flex items-center justify-end gap-3 px-6 py-4 border-b border-border/30 hover:bg-muted/60 transition-colors">
+          <span className="text-lg font-serif text-primary">تسجيل الدخول</span>
+          <User className="w-5 h-5 text-secondary" strokeWidth={1.5} />
+        </button>
+
+        {/* category links */}
+        <nav className="flex-1 overflow-y-auto py-3">
+          {drawerLinks.map((link, i) => (
+            <motion.button
+              key={link.label}
+              initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.05 + i * 0.05 }}
+              onClick={() => {
+                onSelect(link.cat);
+                onClose();
+              }}
+              className="w-full flex items-center justify-end gap-3 px-6 py-4 text-right border-b border-border/20 hover:bg-muted/50 transition-colors group"
+              data-testid={`drawer-link-${link.cat}`}
+            >
+              <span className="text-xl font-serif text-primary group-hover:text-secondary transition-colors">
+                {link.label}
+              </span>
+              <ChevronLeft className="w-4 h-4 text-foreground/25 group-hover:text-secondary transition-colors" />
+            </motion.button>
+          ))}
+        </nav>
+
+        {/* footer — WhatsApp + language */}
+        <div className="border-t border-border/30 px-5 py-5 space-y-3">
+          <a
+            href={WA_BASE} target="_blank" rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2.5 w-full bg-[#25D366] text-white py-3 rounded-2xl font-bold text-base hover:bg-[#1db954] transition-colors"
+          >
+            <FaWhatsapp className="w-5 h-5" />
+            تواصل معنا على واتساب
+          </a>
+          <div className="flex items-center justify-center gap-2 text-sm text-foreground/40">
+            <span>🌐</span>
+            <span className="font-sans">العربية</span>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 /* ─── cart drawer ────────────────────────────── */
 function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
   cart: CartItem[]; onClose: () => void;
@@ -237,6 +325,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
 export default function App() {
   const [cart, setCart]               = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen]       = useState(false);
+  const [menuOpen, setMenuOpen]       = useState(false);
   const [activeNav, setActiveNav]     = useState("الكل");
   const [heroSlide, setHeroSlide]     = useState(0);
   const [announcement, setAnnouncement] = useState(0);
@@ -294,6 +383,10 @@ export default function App() {
     .filter(p => !searchQuery.trim() || p.name.includes(searchQuery.trim()));
 
   const scrollToProducts = (cat: string) => {
+    if (cat === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setActiveNav(cat);
     setSearchQuery("");
     document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
@@ -301,6 +394,13 @@ export default function App() {
 
   return (
     <div dir="rtl" lang="ar" className="min-h-dvh w-full bg-background text-foreground overflow-x-hidden font-sans">
+
+      {/* Nav Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <NavDrawer onClose={() => setMenuOpen(false)} onSelect={scrollToProducts} />
+        )}
+      </AnimatePresence>
 
       {/* Cart Drawer */}
       <AnimatePresence>
@@ -377,6 +477,15 @@ export default function App() {
 
           {/* Left — Icons */}
           <div className="flex items-center gap-1.5 justify-start">
+            {/* Hamburger — always visible */}
+            <button
+              onClick={() => setMenuOpen(true)}
+              className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
+              data-testid="btn-menu"
+              aria-label="فتح التفريق"
+            >
+              <Menu className="w-5 h-5 text-foreground/70" />
+            </button>
             <button
               onClick={() => setSearchOpen(p => !p)}
               className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center transition-colors"
