@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, ShoppingBag, Plus, Minus, X,
-  ChevronRight, ChevronLeft, Instagram, Menu, User,
+  ChevronRight, ChevronLeft, Instagram, Menu, User, Settings,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -10,23 +10,14 @@ import logoImg from "@assets/Screenshot_2026-06-26-19-27-37-167_com.miui.gallery
 import navyProductsImg from "@assets/IMG_20260626_181816_1783084395996.jpg";
 import pastelProductsImg from "@assets/IMG_20260626_181839_1783084396011.jpg";
 
+import ProductModal from "./ProductModal";
+import AdminPanel from "./AdminPanel";
+import type { Product, CartItem } from "./types";
+import { LS_KEY } from "./types";
+
 /* ─── constants ─────────────────────────────── */
 const WA_NUMBER = "972501234567";
 const WA_BASE   = `https://wa.me/${WA_NUMBER}`;
-
-/* ─── types ─────────────────────────────────── */
-type Product = {
-  id: number;
-  name: string;
-  nameEn?: string;
-  price: number;
-  tag?: string;
-  img: string;
-  /** CSS background-position for the collage crop */
-  pos: string;
-  category: string;
-};
-type CartItem = Product & { qty: number };
 
 /* ─── data ───────────────────────────────────── */
 const announcements = [
@@ -100,7 +91,9 @@ const categoryCards = [
 
 /* ─── helpers ────────────────────────────────── */
 function buildWAMessage(cart: CartItem[]) {
-  const lines = cart.map(i => `• ${i.name} × ${i.qty} — ₪${i.price * i.qty}`);
+  const lines = cart.map(i =>
+    `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${i.price * i.qty}`
+  );
   const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const msg   = [
     "مرحباً إيريس كيدز 👋",
@@ -326,6 +319,12 @@ export default function App() {
   const [cart, setCart]               = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen]       = useState(false);
   const [menuOpen, setMenuOpen]       = useState(false);
+  const [adminOpen, setAdminOpen]     = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [customProducts, setCustomProducts] = useState<Product[]>(() => {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) ?? "[]"); }
+    catch { return []; }
+  });
   const [activeNav, setActiveNav]     = useState("الكل");
   const [heroSlide, setHeroSlide]     = useState(0);
   const [announcement, setAnnouncement] = useState(0);
@@ -334,6 +333,8 @@ export default function App() {
   const [searchOpen, setSearchOpen]   = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef                     = useRef<HTMLInputElement>(null);
+
+  const allProducts = [...products, ...customProducts];
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 50);
@@ -353,13 +354,14 @@ export default function App() {
 
   useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
 
-  const addToCart = useCallback((product: Product) => {
+  const addToCart = useCallback((item: CartItem) => {
     setCart(prev => {
-      const exists = prev.find(i => i.id === product.id);
-      if (exists) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i);
-      return [...prev, { ...product, qty: 1 }];
+      const key = `${item.id}-${item.selectedSize ?? ""}`;
+      const exists = prev.find(i => `${i.id}-${i.selectedSize ?? ""}` === key);
+      if (exists) return prev.map(i => `${i.id}-${i.selectedSize ?? ""}` === key ? { ...i, qty: i.qty + 1 } : i);
+      return [...prev, item];
     });
-    setAddedId(product.id);
+    setAddedId(item.id);
     setTimeout(() => setAddedId(null), 1400);
   }, []);
 
@@ -379,7 +381,7 @@ export default function App() {
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
-  const displayProducts = (activeNav === "الكل" ? products : products.filter(p => p.category === activeNav))
+  const displayProducts = (activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav))
     .filter(p => !searchQuery.trim() || p.name.includes(searchQuery.trim()));
 
   const scrollToProducts = (cat: string) => {
@@ -399,6 +401,28 @@ export default function App() {
       <AnimatePresence>
         {menuOpen && (
           <NavDrawer onClose={() => setMenuOpen(false)} onSelect={scrollToProducts} />
+        )}
+      </AnimatePresence>
+
+      {/* Product Modal */}
+      <AnimatePresence>
+        {selectedProduct && (
+          <ProductModal
+            product={selectedProduct}
+            onClose={() => setSelectedProduct(null)}
+            onAddToCart={(item) => { addToCart(item); }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Admin Panel */}
+      <AnimatePresence>
+        {adminOpen && (
+          <AdminPanel
+            onClose={() => setAdminOpen(false)}
+            customProducts={customProducts}
+            onProductsChange={setCustomProducts}
+          />
         )}
       </AnimatePresence>
 
@@ -685,8 +709,8 @@ export default function App() {
             <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">الأقسام</p>
             {navLinks.map(link => {
               const count = link.cat === "الكل"
-                ? products.length
-                : products.filter(p => p.category === link.cat).length;
+                ? allProducts.length
+                : allProducts.filter(p => p.category === link.cat).length;
               return (
                 <button
                   key={link.cat}
@@ -739,31 +763,44 @@ export default function App() {
                     key={prod.id}
                     initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: idx * 0.05 }}
-                    className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all group"
+                    className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all group cursor-pointer"
                     data-testid={`product-${prod.id}`}
+                    onClick={() => setSelectedProduct(prod)}
                   >
-                    {/* Real product photo (cropped from collage) */}
+                    {/* Product photo */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden">
-                      <div
-                        className="absolute inset-0 group-hover:scale-105 transition-transform duration-500"
-                        style={{
-                          backgroundImage: `url(${prod.img})`,
-                          backgroundSize: "300% 400%",
-                          backgroundPosition: prod.pos,
-                        }}
-                      />
-                      {/* Tag badge */}
+                      {prod.imageDataUrl ? (
+                        <img
+                          src={prod.imageDataUrl}
+                          alt={prod.name}
+                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div
+                          className="absolute inset-0 group-hover:scale-105 transition-transform duration-500"
+                          style={{
+                            backgroundImage: `url(${prod.img})`,
+                            backgroundSize: "300% 400%",
+                            backgroundPosition: prod.pos,
+                          }}
+                        />
+                      )}
                       {prod.tag && (
                         <span className="absolute top-2.5 right-2.5 bg-primary text-primary-foreground text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
                           {prod.tag}
                         </span>
                       )}
-                      {/* Cart qty */}
                       {inCart && (
                         <span className="absolute top-2.5 left-2.5 bg-[#25D366] text-white text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
                           {inCart.qty}
                         </span>
                       )}
+                      {/* "View details" hint overlay */}
+                      <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-300 flex items-center justify-center">
+                        <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-primary text-xs font-semibold px-3 py-1.5 rounded-full shadow">
+                          عرض التفاصيل
+                        </span>
+                      </div>
                     </div>
 
                     {/* Info */}
@@ -773,7 +810,7 @@ export default function App() {
                         <p className="text-foreground/55 text-xs md:text-sm font-sans mt-0.5 font-medium">₪{prod.price}</p>
                       </div>
                       <button
-                        onClick={() => addToCart(prod)}
+                        onClick={e => { e.stopPropagation(); setSelectedProduct(prod); }}
                         className={`w-full py-2.5 rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
                           justAdded
                             ? "bg-[#25D366]/20 text-[#25D366] border border-[#25D366]/30"
@@ -845,6 +882,15 @@ export default function App() {
           <p className="text-xs text-primary-foreground/30 mt-2">
             © {new Date().getFullYear()} Iris Kids Boutique. All rights reserved.
           </p>
+          {/* Admin link — subtle */}
+          <button
+            onClick={() => setAdminOpen(true)}
+            className="flex items-center gap-1.5 text-primary-foreground/20 hover:text-primary-foreground/50 transition-colors text-xs mt-2"
+            data-testid="btn-admin"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            إدارة المنتجات
+          </button>
         </div>
       </footer>
 
