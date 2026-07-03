@@ -570,8 +570,10 @@ export default function App() {
         </div>
       </section>
 
-      {/* ── 5. PRODUCT GRID ─────────────────────── */}
+      {/* ── 5. PRODUCT GRID + SIDEBAR ───────────── */}
       <section id="products" className="py-10 px-4 md:px-8 max-w-screen-xl mx-auto">
+
+        {/* Section heading */}
         <div className="flex items-end justify-between mb-8">
           <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <h2 className="font-serif text-2xl md:text-3xl text-primary font-semibold">
@@ -589,12 +591,55 @@ export default function App() {
           )}
         </div>
 
+        {/* Sidebar + Grid layout */}
+        <div className="flex gap-6 md:gap-8 items-start">
+
+          {/* ── SIDEBAR (right, RTL) ── */}
+          <aside className="hidden md:flex flex-col gap-1 w-[200px] shrink-0 sticky top-[130px] bg-card border border-border/50 rounded-2xl p-4 shadow-sm" data-testid="sidebar">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">الأقسام</p>
+            {navLinks.map(link => {
+              const count = link.cat === "الكل"
+                ? products.length
+                : products.filter(p => p.category === link.cat).length;
+              return (
+                <button
+                  key={link.cat}
+                  onClick={() => { setActiveNav(link.cat); setSearchQuery(""); }}
+                  className={`flex items-center justify-between w-full px-3 py-2.5 rounded-xl text-sm text-right transition-all ${
+                    activeNav === link.cat
+                      ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                      : "text-foreground/65 hover:bg-muted hover:text-primary font-medium"
+                  }`}
+                  data-testid={`sidebar-cat-${link.cat}`}
+                >
+                  <span>{link.label}</span>
+                  <span className={`text-[11px] font-bold tabular-nums ${activeNav === link.cat ? "text-primary-foreground/60" : "text-foreground/30"}`}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+
+            <div className="mt-4 pt-4 border-t border-border/40">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">تواصل معنا</p>
+              <a
+                href={WA_BASE} target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full bg-[#25D366]/10 text-[#1a9e4a] border border-[#25D366]/25 hover:bg-[#25D366]/20 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors"
+              >
+                <FaWhatsapp className="w-4 h-4" />
+                اطلبي الآن
+              </a>
+            </div>
+          </aside>
+
+          {/* ── PRODUCT GRID ── */}
+          <div className="flex-1 min-w-0">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeNav + searchQuery}
             initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-5"
           >
             {displayProducts.length === 0 ? (
               <div className="col-span-full text-center py-20 text-foreground/30">لا توجد نتائج</div>
@@ -659,6 +704,8 @@ export default function App() {
             )}
           </motion.div>
         </AnimatePresence>
+          </div> {/* end product grid div */}
+        </div> {/* end flex sidebar+grid */}
       </section>
 
       {/* ── 6. WHATSAPP CTA ─────────────────────── */}
