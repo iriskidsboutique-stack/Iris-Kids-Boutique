@@ -876,8 +876,6 @@ export default function App() {
               <Instagram className="w-4 h-4" />
               @iris_kids_boutique
             </a>
-            <span>·</span>
-            <span className="font-serif">طمرة، فلسطين</span>
           </div>
           <p className="text-xs text-primary-foreground/30 mt-2">
             © {new Date().getFullYear()} Iris Kids Boutique. All rights reserved.
