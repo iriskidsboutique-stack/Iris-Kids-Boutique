@@ -4,7 +4,7 @@ import { X, Plus, Trash2, Upload, Lock, Package } from "lucide-react";
 import type { Product } from "./types";
 import { CATEGORIES, BABY_SIZES, LS_KEY } from "./types";
 
-const ADMIN_PASSWORD = "iris2026";
+const ADMIN_PASSWORD = "Adeeboz123!";
 
 interface Props {
   onClose: () => void;
