@@ -2,9 +2,9 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, ShoppingBag, Plus, Minus, X,
-  ChevronRight, ChevronLeft, Instagram, Menu, User, Settings,
+  ChevronRight, ChevronLeft, Menu, User, Settings,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp, FaInstagram, FaTiktok } from "react-icons/fa";
 
 import logoImg from "@assets/Screenshot_2026-06-26-19-27-37-167_com.miui.gallery-edit_1783084395981.jpg";
 import navyProductsImg from "@assets/IMG_20260626_181816_1783084395996.jpg";
@@ -870,10 +870,16 @@ export default function App() {
             <p className="font-serif text-lg font-semibold text-primary-foreground">Iris Kids Boutique</p>
             <p className="text-primary-foreground/50 text-xs tracking-widest mt-0.5">CHIC CLOTHES FOR LITTLE ONES</p>
           </div>
-          <div className="flex items-center gap-5 text-sm text-primary-foreground/60">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 text-sm text-primary-foreground/60">
             <a href="https://instagram.com/iris_kids_boutique" target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-1.5 hover:text-primary-foreground transition-colors" data-testid="link-instagram">
-              <Instagram className="w-4 h-4" />
+              className="flex items-center gap-2 hover:text-primary-foreground transition-colors" data-testid="link-instagram">
+              <FaInstagram className="w-4 h-4" />
+              @iris_kids_boutique
+            </a>
+            <span className="hidden sm:inline">·</span>
+            <a href="https://tiktok.com/@iris_kids_boutique" target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:text-primary-foreground transition-colors" data-testid="link-tiktok">
+              <FaTiktok className="w-4 h-4" />
               @iris_kids_boutique
             </a>
           </div>
