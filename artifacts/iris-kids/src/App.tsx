@@ -384,6 +384,14 @@ export default function App() {
 
   useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
 
+  useEffect(() => {
+    if (!searchQuery.trim()) return;
+    const t = setTimeout(() => {
+      document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
   const addToCart = useCallback((item: CartItem) => {
     setCart(prev => {
       const key = `${item.id}-${item.selectedSize ?? ""}`;
@@ -411,8 +419,21 @@ export default function App() {
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
-  const displayProducts = (activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav))
-    .filter(p => !searchQuery.trim() || p.name.includes(searchQuery.trim()));
+  const normalizeArabic = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")   // remove tashkeel + tatweel
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/ة/g, "ه");
+
+  const query = normalizeArabic(searchQuery.trim());
+  const displayProducts = query
+    ? allProducts.filter(p =>
+        normalizeArabic(`${p.name} ${p.category} ${p.description ?? ""} ${p.tag ?? ""}`).includes(query))
+    : (activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav));
 
   const scrollToProducts = (cat: string) => {
     if (cat === "home") {
