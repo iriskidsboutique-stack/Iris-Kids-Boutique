@@ -18,4 +18,8 @@ export interface Product {
   sizes: string[];
   soldOutSizes: string[];
   images: string[];
+  /** @nullable */
+  discountPercent: number | null;
+  /** @nullable */
+  discountColor: string | null;
 }

@@ -36,11 +36,14 @@ type FormState = {
   sizes: string[];
   tag: string;
   images: string[];
+  discountPercent: string;
+  discountColor: string;
 };
 
 const emptyForm: FormState = {
   name: "", category: "", price: "",
   description: "", sizes: [], tag: "", images: [],
+  discountPercent: "", discountColor: "#dc2626",
 };
 
 type SlideForm = {
@@ -67,6 +70,119 @@ const PROMO_COLORS = [
   { hex: "#db2777", label: "زهري" },
   { hex: "#7c3aed", label: "بنفسجي" },
 ];
+
+function RowDiscountEditor({ productId, price, discountPercent, discountColor, pending, onSet }: {
+  productId: number;
+  price: number;
+  discountPercent: number | null;
+  discountColor: string | null;
+  pending: boolean;
+  onSet: (percent: number | null, color: string | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [pct, setPct] = useState(discountPercent ? String(discountPercent) : "");
+  const [color, setColor] = useState(discountColor || "#dc2626");
+  const valid = /^\d+$/.test(pct) && Number(pct) >= 1 && Number(pct) <= 99;
+
+  if (!open) {
+    return (
+      <div className="mt-2 pr-[68px] flex items-center gap-2 flex-wrap">
+        {discountPercent ? (
+          <>
+            <span
+              className="text-[11px] font-bold text-white px-2 py-0.5 rounded-full"
+              style={{ backgroundColor: discountColor || "#dc2626" }}
+            >
+              خصم {discountPercent}%
+            </span>
+            <span className="text-[11px] text-foreground/45">
+              <span className="line-through">₪{price}</span>{" "}
+              <span className="font-bold" style={{ color: discountColor || "#dc2626" }}>
+                ₪{Math.round((price * (100 - discountPercent)) / 100)}
+              </span>
+            </span>
+            <button
+              onClick={() => { setPct(String(discountPercent)); setColor(discountColor || "#dc2626"); setOpen(true); }}
+              className="text-[11px] text-secondary underline underline-offset-2 font-medium"
+              data-testid={`edit-discount-${productId}`}
+            >
+              تعديل
+            </button>
+            <button
+              onClick={() => onSet(null, null)}
+              disabled={pending}
+              className="text-[11px] text-red-400 underline underline-offset-2 font-medium disabled:opacity-40"
+              data-testid={`remove-discount-${productId}`}
+            >
+              إزالة الخصم
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => setOpen(true)}
+            className="text-[11px] text-secondary underline underline-offset-2 font-medium"
+            data-testid={`add-discount-${productId}`}
+          >
+            + إضافة خصم
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 pr-[68px] space-y-2">
+      <div className="flex items-center gap-2">
+        <input
+          type="number" min={1} max={99} placeholder="%"
+          value={pct}
+          onChange={e => setPct(e.target.value)}
+          className="w-20 border border-border rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+          data-testid={`discount-input-${productId}`}
+        />
+        <div className="flex gap-1.5">
+          {PROMO_COLORS.map(c => (
+            <button
+              key={c.hex}
+              type="button"
+              onClick={() => setColor(c.hex)}
+              className={`w-5 h-5 rounded-full border-2 transition-all ${
+                color === c.hex ? "border-primary scale-110" : "border-transparent opacity-70"
+              }`}
+              style={{ backgroundColor: c.hex }}
+              title={c.label}
+            />
+          ))}
+        </div>
+      </div>
+      {valid && (
+        <p className="text-[11px] text-foreground/50">
+          السعر بعد الخصم:{" "}
+          <span className="font-bold" style={{ color }}>
+            ₪{Math.round((price * (100 - Number(pct))) / 100)}
+          </span>{" "}
+          <span className="line-through">₪{price}</span>
+        </p>
+      )}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => { if (valid) { onSet(Number(pct), color); setOpen(false); } }}
+          disabled={!valid || pending}
+          className="text-[11px] bg-primary text-primary-foreground px-3 py-1.5 rounded-lg font-semibold disabled:opacity-40"
+          data-testid={`save-discount-${productId}`}
+        >
+          حفظ الخصم
+        </button>
+        <button
+          onClick={() => setOpen(false)}
+          className="text-[11px] text-foreground/40 underline underline-offset-2"
+        >
+          إلغاء
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminPanel({ onClose }: Props) {
   const [authed, setAuthed]     = useState(false);
@@ -181,6 +297,16 @@ export default function AdminPanel({ onClose }: Props) {
       : [...current, size];
     updateMutation.mutate(
       { id: productId, data: { soldOutSizes: next } },
+      {
+        onSuccess: () => invalidateProducts(),
+        onError: (err) => handleAuthError(err.status),
+      },
+    );
+  };
+
+  const setDiscount = (productId: number, percent: number | null, color: string | null) => {
+    updateMutation.mutate(
+      { id: productId, data: { discountPercent: percent, discountColor: color } },
       {
         onSuccess: () => invalidateProducts(),
         onError: (err) => handleAuthError(err.status),
@@ -310,6 +436,8 @@ export default function AdminPanel({ onClose }: Props) {
           sizes: form.sizes,
           soldOutSizes: [],
           images: form.images,
+          discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
+          discountColor: form.discountPercent ? form.discountColor : null,
         },
       },
       {
@@ -524,6 +652,15 @@ export default function AdminPanel({ onClose }: Props) {
                             </div>
                           </div>
                         )}
+                        <RowDiscountEditor
+                          key={`disc-${prod.id}-${prod.discountPercent ?? "none"}`}
+                          productId={prod.id}
+                          price={prod.price}
+                          discountPercent={prod.discountPercent}
+                          discountColor={prod.discountColor}
+                          pending={updateMutation.isPending}
+                          onSet={(percent, color) => setDiscount(prod.id, percent, color)}
+                        />
                       </div>
                     ))
                   )}
@@ -613,6 +750,47 @@ export default function AdminPanel({ onClose }: Props) {
                         data-testid="input-tag"
                       />
                     </div>
+                  </div>
+
+                  {/* Discount */}
+                  <div className="border border-border/60 rounded-xl p-3.5 bg-muted/20">
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">خصم % (اختياري)</label>
+                    <input
+                      type="number" placeholder="مثال: 20" min={1} max={99}
+                      value={form.discountPercent}
+                      onChange={e => setForm(f => ({ ...f, discountPercent: e.target.value }))}
+                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-discount"
+                    />
+                    {form.discountPercent && (
+                      <div className="mt-2.5">
+                        <p className="text-[10px] text-foreground/40 mb-1.5">لون شارة الخصم:</p>
+                        <div className="flex gap-2 flex-wrap">
+                          {PROMO_COLORS.map(c => (
+                            <button
+                              key={c.hex}
+                              type="button"
+                              onClick={() => setForm(f => ({ ...f, discountColor: c.hex }))}
+                              className={`w-7 h-7 rounded-full border-2 transition-all ${
+                                form.discountColor === c.hex ? "border-primary scale-110" : "border-transparent opacity-70"
+                              }`}
+                              style={{ backgroundColor: c.hex }}
+                              title={c.label}
+                              data-testid={`discount-color-${c.hex}`}
+                            />
+                          ))}
+                        </div>
+                        {form.price && Number(form.discountPercent) >= 1 && Number(form.discountPercent) <= 99 && (
+                          <p className="text-[11px] text-foreground/50 mt-2">
+                            السعر بعد الخصم:{" "}
+                            <span className="font-bold" style={{ color: form.discountColor }}>
+                              ₪{Math.round((Number(form.price) * (100 - Number(form.discountPercent))) / 100)}
+                            </span>{" "}
+                            <span className="line-through">₪{form.price}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Description */}

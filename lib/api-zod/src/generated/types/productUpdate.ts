@@ -7,5 +7,13 @@
  */
 
 export interface ProductUpdate {
-  soldOutSizes: string[];
+  soldOutSizes?: string[];
+  /**
+     * @minimum 1
+     * @maximum 99
+     * @nullable
+     */
+  discountPercent?: number | null;
+  /** @nullable */
+  discountColor?: string | null;
 }

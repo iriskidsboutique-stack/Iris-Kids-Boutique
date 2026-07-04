@@ -34,10 +34,22 @@ export interface Product {
   sizes: string[];
   soldOutSizes: string[];
   images: string[];
+  /** @nullable */
+  discountPercent: number | null;
+  /** @nullable */
+  discountColor: string | null;
 }
 
 export interface ProductUpdate {
-  soldOutSizes: string[];
+  soldOutSizes?: string[];
+  /**
+     * @minimum 1
+     * @maximum 99
+     * @nullable
+     */
+  discountPercent?: number | null;
+  /** @nullable */
+  discountColor?: string | null;
 }
 
 export interface HeroSlide {
@@ -115,5 +127,13 @@ export interface ProductInput {
      * @items.minLength 1
      */
   images: string[];
+  /**
+     * @minimum 1
+     * @maximum 99
+     * @nullable
+     */
+  discountPercent?: number | null;
+  /** @nullable */
+  discountColor?: string | null;
 }
 

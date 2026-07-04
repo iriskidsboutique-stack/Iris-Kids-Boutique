@@ -27,7 +27,7 @@ router.post("/products", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "بيانات المنتج غير صالحة" });
     return;
   }
-  const { name, category, price, tag, description, sizes, soldOutSizes, images } = parsed.data;
+  const { name, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor } = parsed.data;
   const [row] = await db
     .insert(productsTable)
     .values({
@@ -39,6 +39,8 @@ router.post("/products", requireAdmin, async (req, res) => {
       sizes,
       soldOutSizes: soldOutSizes ?? [],
       images,
+      discountPercent: discountPercent ?? null,
+      discountColor: discountPercent ? (discountColor ?? null) : null,
     })
     .returning();
   const data = CreateProductResponse.parse(row);
@@ -57,22 +59,49 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
     return;
   }
   const [existing] = await db
-    .select({ sizes: productsTable.sizes })
+    .select({ sizes: productsTable.sizes, discountPercent: productsTable.discountPercent })
     .from(productsTable)
     .where(eq(productsTable.id, id));
   if (!existing) {
     res.status(404).json({ error: "المنتج غير موجود" });
     return;
   }
-  const validSizes = new Set(existing.sizes);
-  const invalid = parsed.data.soldOutSizes.filter(s => !validSizes.has(s));
-  if (invalid.length > 0) {
-    res.status(400).json({ error: "مقاسات غير موجودة في هذا المنتج" });
+  const updates: Partial<{
+    soldOutSizes: string[];
+    discountPercent: number | null;
+    discountColor: string | null;
+  }> = {};
+  if (parsed.data.soldOutSizes !== undefined) {
+    const validSizes = new Set(existing.sizes);
+    const invalid = parsed.data.soldOutSizes.filter(s => !validSizes.has(s));
+    if (invalid.length > 0) {
+      res.status(400).json({ error: "مقاسات غير موجودة في هذا المنتج" });
+      return;
+    }
+    updates.soldOutSizes = parsed.data.soldOutSizes;
+  }
+  if (parsed.data.discountPercent !== undefined) {
+    updates.discountPercent = parsed.data.discountPercent;
+    if (parsed.data.discountPercent === null) {
+      updates.discountColor = null;
+    }
+  }
+  if (parsed.data.discountColor !== undefined && parsed.data.discountPercent !== null) {
+    const willHaveDiscount =
+      parsed.data.discountPercent !== undefined
+        ? parsed.data.discountPercent !== null
+        : existing.discountPercent !== null;
+    if (willHaveDiscount) {
+      updates.discountColor = parsed.data.discountColor;
+    }
+  }
+  if (Object.keys(updates).length === 0) {
+    res.status(400).json({ error: "لا توجد بيانات للتحديث" });
     return;
   }
   const [row] = await db
     .update(productsTable)
-    .set({ soldOutSizes: parsed.data.soldOutSizes })
+    .set(updates)
     .where(eq(productsTable.id, id))
     .returning();
   if (!row) {

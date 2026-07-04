@@ -13,7 +13,7 @@ import pastelProductsImg from "@assets/IMG_20260626_181839_1783084396011.jpg";
 import { useListProducts, useListHeroSlides, useListCategories } from "@workspace/api-client-react";
 import ProductModal from "./ProductModal";
 import AdminPanel from "./AdminPanel";
-import type { Product, CartItem } from "./types";
+import { effectivePrice, type Product, type CartItem } from "./types";
 
 /* ─── constants ─────────────────────────────── */
 const WA_NUMBER = "972532848832";
@@ -68,9 +68,9 @@ const fallbackCardImages = [
 /* ─── helpers ────────────────────────────────── */
 function buildWAMessage(cart: CartItem[]) {
   const lines = cart.map(i =>
-    `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${i.price * i.qty}`
+    `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (خصم ${i.discountPercent}%)` : ""}`
   );
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const msg   = [
     "مرحباً إيريس كيدز 👋",
     "أريد طلب المنتجات التالية:",
@@ -185,7 +185,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
   cart: CartItem[]; onClose: () => void;
   onAdd: (key: string) => void; onRemove: (key: string) => void; onDelete: (key: string) => void;
 }) {
-  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const count = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
@@ -248,7 +248,14 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
                   <div>
                     <p className="font-serif text-sm font-semibold text-primary leading-snug">{item.name}</p>
                     <p className="text-xs text-foreground/50 mt-0.5 font-sans">
-                      ₪{item.price} / قطعة
+                      {item.discountPercent ? (
+                        <>
+                          <span className="line-through text-foreground/30">₪{item.price}</span>{" "}
+                          <span className="font-bold" style={{ color: item.discountColor || "#dc2626" }}>₪{effectivePrice(item)}</span> / قطعة
+                        </>
+                      ) : (
+                        <>₪{item.price} / قطعة</>
+                      )}
                       {item.selectedSize && <span className="text-secondary font-medium"> • {item.selectedSize}</span>}
                     </p>
                   </div>
@@ -267,7 +274,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
                   <button onClick={() => onDelete(key)} className="text-foreground/20 hover:text-red-400 transition-colors" data-testid={`delete-item-${item.id}`}>
                     <X className="w-4 h-4" />
                   </button>
-                  <p className="font-bold text-primary text-base">₪{item.price * item.qty}</p>
+                  <p className="font-bold text-primary text-base">₪{effectivePrice(item) * item.qty}</p>
                 </div>
               </div>
               );
@@ -322,6 +329,8 @@ export default function App() {
     soldOutSizes: p.soldOutSizes,
     images: p.images,
     isCustom: true,
+    discountPercent: p.discountPercent,
+    discountColor: p.discountColor,
   }));
   const [activeNav, setActiveNav]     = useState("الكل");
   const [heroSlide, setHeroSlide]     = useState(0);
@@ -850,11 +859,19 @@ export default function App() {
                           }}
                         />
                       )}
-                      {prod.tag && (
+                      {prod.discountPercent ? (
+                        <span
+                          className="absolute top-2.5 right-2.5 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md"
+                          style={{ backgroundColor: prod.discountColor || "#dc2626" }}
+                          data-testid={`discount-badge-${prod.id}`}
+                        >
+                          خصم {prod.discountPercent}%
+                        </span>
+                      ) : prod.tag ? (
                         <span className="absolute top-2.5 right-2.5 bg-primary text-primary-foreground text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
                           {prod.tag}
                         </span>
-                      )}
+                      ) : null}
                       {inCart && (
                         <span className="absolute top-2.5 left-2.5 bg-[#25D366] text-white text-[11px] font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
                           {inCart.qty}
@@ -872,7 +889,14 @@ export default function App() {
                     <div className="p-3 space-y-2.5">
                       <div>
                         <h3 className="font-serif text-sm md:text-[15px] font-semibold text-primary leading-snug">{prod.name}</h3>
-                        <p className="text-foreground/55 text-xs md:text-sm font-sans mt-0.5 font-medium">₪{prod.price}</p>
+                        {prod.discountPercent ? (
+                          <p className="text-xs md:text-sm font-sans mt-0.5 font-medium flex items-center gap-1.5">
+                            <span className="line-through text-foreground/35">₪{prod.price}</span>
+                            <span className="font-bold" style={{ color: prod.discountColor || "#dc2626" }}>₪{effectivePrice(prod)}</span>
+                          </p>
+                        ) : (
+                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-0.5 font-medium">₪{prod.price}</p>
+                        )}
                       </div>
                       <button
                         onClick={e => { e.stopPropagation(); setSelectedProduct(prod); }}
@@ -979,7 +1003,7 @@ export default function App() {
             data-testid="btn-floating-cart"
           >
             <ShoppingBag className="w-4 h-4" />
-            السلة ({cartCount}) — ₪{cart.reduce((s, i) => s + i.price * i.qty, 0)}
+            السلة ({cartCount}) — ₪{cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0)}
           </motion.button>
         )}
       </AnimatePresence>

@@ -26,4 +26,12 @@ export interface ProductInput {
      * @items.minLength 1
      */
   images: string[];
+  /**
+     * @minimum 1
+     * @maximum 99
+     * @nullable
+     */
+  discountPercent?: number | null;
+  /** @nullable */
+  discountColor?: string | null;
 }

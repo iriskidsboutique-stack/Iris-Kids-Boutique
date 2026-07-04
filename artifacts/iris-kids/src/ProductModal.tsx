@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, Plus } from "lucide-react";
-import type { Product, CartItem } from "./types";
+import { effectivePrice, type Product, type CartItem } from "./types";
 
 interface Props {
   product: Product;
@@ -85,11 +85,19 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                 }}
               />
             )}
-            {product.tag && (
+            {product.discountPercent ? (
+              <span
+                className="absolute top-3 right-3 text-white text-sm font-bold px-3 py-1 rounded-full shadow"
+                style={{ backgroundColor: product.discountColor || "#dc2626" }}
+                data-testid="modal-discount-badge"
+              >
+                خصم {product.discountPercent}%
+              </span>
+            ) : product.tag ? (
               <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full shadow">
                 {product.tag}
               </span>
-            )}
+            ) : null}
             {allSoldOut && (
               <span className="absolute bottom-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
                 نفدت الكمية
@@ -122,9 +130,24 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
               <h2 className="font-serif text-2xl font-bold text-primary leading-snug">
                 {product.name}
               </h2>
-              <span className="font-serif text-2xl font-bold text-primary shrink-0">
-                ₪{product.price}
-              </span>
+              {product.discountPercent ? (
+                <span className="shrink-0 flex flex-col items-end">
+                  <span className="font-serif text-base text-foreground/40 line-through leading-tight">
+                    ₪{product.price}
+                  </span>
+                  <span
+                    className="font-serif text-2xl font-bold leading-tight"
+                    style={{ color: product.discountColor || "#dc2626" }}
+                    data-testid="modal-discounted-price"
+                  >
+                    ₪{effectivePrice(product)}
+                  </span>
+                </span>
+              ) : (
+                <span className="font-serif text-2xl font-bold text-primary shrink-0">
+                  ₪{product.price}
+                </span>
+              )}
             </div>
 
             {/* Category */}

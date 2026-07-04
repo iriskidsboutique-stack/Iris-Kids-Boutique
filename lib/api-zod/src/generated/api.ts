@@ -45,7 +45,9 @@ export const ListProductsResponseItem = zod.object({
   "description": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
   "soldOutSizes": zod.array(zod.string()),
-  "images": zod.array(zod.string())
+  "images": zod.array(zod.string()),
+  "discountPercent": zod.number().nullable(),
+  "discountColor": zod.string().nullable()
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)
 
@@ -61,6 +63,8 @@ export const createProductBodyPriceMin = 0;
 
 export const createProductBodyImagesMax = 6;
 
+export const createProductBodyDiscountPercentMax = 99;
+
 
 
 export const CreateProductBody = zod.object({
@@ -71,7 +75,9 @@ export const CreateProductBody = zod.object({
   "description": zod.string().nullish(),
   "sizes": zod.array(zod.string()).min(1),
   "soldOutSizes": zod.array(zod.string()).optional(),
-  "images": zod.array(zod.string().min(1)).min(1).max(createProductBodyImagesMax)
+  "images": zod.array(zod.string().min(1)).min(1).max(createProductBodyImagesMax),
+  "discountPercent": zod.number().min(1).max(createProductBodyDiscountPercentMax).nullish(),
+  "discountColor": zod.string().nullish()
 })
 
 export const CreateProductResponse = zod.object({
@@ -83,7 +89,9 @@ export const CreateProductResponse = zod.object({
   "description": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
   "soldOutSizes": zod.array(zod.string()),
-  "images": zod.array(zod.string())
+  "images": zod.array(zod.string()),
+  "discountPercent": zod.number().nullable(),
+  "discountColor": zod.string().nullable()
 })
 
 
@@ -94,8 +102,14 @@ export const UpdateProductParams = zod.object({
   "id": zod.coerce.number()
 })
 
+export const updateProductBodyDiscountPercentMax = 99;
+
+
+
 export const UpdateProductBody = zod.object({
-  "soldOutSizes": zod.array(zod.string())
+  "soldOutSizes": zod.array(zod.string()).optional(),
+  "discountPercent": zod.number().min(1).max(updateProductBodyDiscountPercentMax).nullish(),
+  "discountColor": zod.string().nullish()
 })
 
 export const UpdateProductResponse = zod.object({
@@ -107,7 +121,9 @@ export const UpdateProductResponse = zod.object({
   "description": zod.string().nullable(),
   "sizes": zod.array(zod.string()),
   "soldOutSizes": zod.array(zod.string()),
-  "images": zod.array(zod.string())
+  "images": zod.array(zod.string()),
+  "discountPercent": zod.number().nullable(),
+  "discountColor": zod.string().nullable()
 })
 
 
