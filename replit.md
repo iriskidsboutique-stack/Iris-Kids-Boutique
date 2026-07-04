@@ -23,8 +23,9 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Where things live
 
 - `artifacts/iris-kids` — Arabic RTL storefront (React + Vite)
-- `artifacts/api-server` — Express API: admin login + products CRUD (`src/routes/admin.ts`, `src/routes/products.ts`, auth helpers in `src/lib/adminAuth.ts`)
-- `lib/db/src/schema/products.ts` — products table (source of truth for DB schema)
+- `artifacts/api-server` — Express API: admin login + products CRUD (`src/routes/admin.ts`, `src/routes/products.ts`, auth helpers in `src/lib/adminAuth.ts`) + hero slides & categories CRUD (`src/routes/siteContent.ts`)
+- `lib/db/src/schema/products.ts` — products table; `lib/db/src/schema/siteContent.ts` — hero_slides + categories tables
+- Hero slides & categories are admin-editable; storefront falls back to 2 built-in slides when hero_slides is empty. Category rename cascades to products; delete is blocked while products reference it.
 - `lib/api-spec/openapi.yaml` — API contract (regenerate hooks/schemas via codegen after edits)
 
 ## Admin auth

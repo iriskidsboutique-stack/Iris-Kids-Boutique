@@ -40,6 +40,61 @@ export interface ProductUpdate {
   soldOutSizes: string[];
 }
 
+export interface HeroSlide {
+  id: number;
+  image: string;
+  title: string;
+  /** @nullable */
+  subtitle: string | null;
+  /** @nullable */
+  promoText: string | null;
+  /** @nullable */
+  promoColor: string | null;
+  /** @nullable */
+  ctaText: string | null;
+  /** @nullable */
+  category: string | null;
+  sortOrder: number;
+}
+
+export interface HeroSlideInput {
+  /** @minLength 1 */
+  image: string;
+  /** @minLength 1 */
+  title: string;
+  /** @nullable */
+  subtitle?: string | null;
+  /** @nullable */
+  promoText?: string | null;
+  /** @nullable */
+  promoColor?: string | null;
+  /** @nullable */
+  ctaText?: string | null;
+  /** @nullable */
+  category?: string | null;
+  sortOrder?: number;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  /** @nullable */
+  nameEn: string | null;
+  /** @nullable */
+  image: string | null;
+  sortOrder: number;
+}
+
+export interface CategoryInput {
+  /** @minLength 1 */
+  name: string;
+  /** @nullable */
+  nameEn?: string | null;
+  /** @nullable */
+  image?: string | null;
+  sortOrder?: number;
+}
+
 export interface ProductInput {
   /** @minLength 1 */
   name: string;

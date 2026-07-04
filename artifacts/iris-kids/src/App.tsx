@@ -10,7 +10,7 @@ import logoImg from "@assets/Screenshot_2026-06-26-19-27-37-167_com.miui.gallery
 import navyProductsImg from "@assets/IMG_20260626_181816_1783084395996.jpg";
 import pastelProductsImg from "@assets/IMG_20260626_181839_1783084396011.jpg";
 
-import { useListProducts } from "@workspace/api-client-react";
+import { useListProducts, useListHeroSlides, useListCategories } from "@workspace/api-client-react";
 import ProductModal from "./ProductModal";
 import AdminPanel from "./AdminPanel";
 import type { Product, CartItem } from "./types";
@@ -22,20 +22,22 @@ const WA_BASE   = `https://wa.me/${WA_NUMBER}`;
 /* ─── data ───────────────────────────────────── */
 const announcements = [
   "🚚 توصيل لجميع المناطق — اطلبي عبر واتساب",
-  "✨ تشكيلة عيد الأضحى 2026 متاحة الآن",
   "🌸 أطقم المواليد — جودة فاخرة وراحة تامة",
 ];
 
-const navLinks = [
-  { label: "الكل",          cat: "الكل" },
-  { label: "أطقم للمواليد", cat: "أطقم للمواليد" },
-  { label: "من أشهر–سنة",   cat: "من أشهر حتى سنة" },
-  { label: "فساتين مميزة",  cat: "فساتين مميزة" },
-  { label: "عيد الأضحى",   cat: "عيد الأضحى 2026" },
-];
+type Slide = {
+  img: string;
+  pos: string;
+  overlay: string;
+  title: string;
+  subtitle?: string | null;
+  cta?: string | null;
+  cat?: string | null;
+  promoText?: string | null;
+  promoColor?: string | null;
+};
 
-
-const heroSlides = [
+const defaultHeroSlides: Slide[] = [
   {
     img:      navyProductsImg,
     pos:      "50% 30%",
@@ -54,22 +56,13 @@ const heroSlides = [
     cta:      "تسوقي الآن",
     cat:      "فساتين مميزة",
   },
-  {
-    img:      pastelProductsImg,
-    pos:      "50% 80%",
-    overlay:  "from-primary/55 via-primary/20 to-transparent",
-    title:    "عيد الأضحى 2026",
-    subtitle: "أطقم احتفالية فاخرة لأجمل المناسبات",
-    cta:      "اطلبي الآن",
-    cat:      "عيد الأضحى 2026",
-  },
 ];
 
-const categoryCards = [
-  { label:"أطقم للمواليد", sub:"Newborn Collection", img:navyProductsImg,   pos:"50% 15%", cat:"أطقم للمواليد" },
-  { label:"من أشهر حتى سنة", sub:"3 Months – 1 Year", img:pastelProductsImg, pos:"50% 50%", cat:"من أشهر حتى سنة" },
-  { label:"فساتين مميزة",  sub:"Special Dresses",     img:navyProductsImg,   pos:"50% 90%", cat:"فساتين مميزة" },
-  { label:"عيد الأضحى",   sub:"Eid Collection 2026", img:pastelProductsImg, pos:"50% 85%", cat:"عيد الأضحى 2026" },
+const fallbackCardImages = [
+  { img: navyProductsImg,   pos: "50% 15%" },
+  { img: pastelProductsImg, pos: "50% 50%" },
+  { img: navyProductsImg,   pos: "50% 90%" },
+  { img: pastelProductsImg, pos: "50% 85%" },
 ];
 
 /* ─── helpers ────────────────────────────────── */
@@ -101,19 +94,16 @@ const GoldOrnament = () => (
 );
 
 /* ─── nav drawer ─────────────────────────────── */
-const drawerLinks = [
-  { label: "الرئيسية",        cat: "home" },
-  { label: "وصل حديثاً",     cat: "الكل" },
-  { label: "أطقم المواليد",  cat: "أطقم للمواليد" },
-  { label: "من أشهر–سنة",    cat: "من أشهر حتى سنة" },
-  { label: "فساتين مميزة",   cat: "فساتين مميزة" },
-  { label: "عيد الأضحى",    cat: "عيد الأضحى 2026" },
-];
-
-function NavDrawer({ onClose, onSelect }: {
+function NavDrawer({ links, onClose, onSelect }: {
+  links: { label: string; cat: string }[];
   onClose: () => void;
   onSelect: (cat: string) => void;
 }) {
+  const drawerLinks = [
+    { label: "الرئيسية",    cat: "home" },
+    { label: "وصل حديثاً", cat: "الكل" },
+    ...links,
+  ];
   return (
     <div className="fixed inset-0 z-[300] flex justify-end" dir="rtl">
       {/* backdrop */}
@@ -317,6 +307,8 @@ export default function App() {
   const [adminOpen, setAdminOpen]     = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const { data: apiProducts } = useListProducts();
+  const { data: apiSlides } = useListHeroSlides();
+  const { data: apiCategories } = useListCategories();
   const customProducts: Product[] = (apiProducts ?? []).map(p => ({
     id: p.id,
     name: p.name,
@@ -342,6 +334,37 @@ export default function App() {
 
   const allProducts = customProducts;
 
+  const heroSlides: Slide[] = (apiSlides && apiSlides.length > 0)
+    ? apiSlides.map(s => ({
+        img: s.image,
+        pos: "50% 50%",
+        overlay: "from-primary/55 via-primary/20 to-transparent",
+        title: s.title,
+        subtitle: s.subtitle,
+        cta: s.ctaText,
+        cat: s.category,
+        promoText: s.promoText,
+        promoColor: s.promoColor,
+      }))
+    : defaultHeroSlides;
+
+  const categories = apiCategories ?? [];
+  const categoryLinks = categories.map(c => ({ label: c.name, cat: c.name }));
+  const navLinks = [{ label: "الكل", cat: "الكل" }, ...categoryLinks];
+  const categoryCards = categories.map((c, i) => {
+    const fallback = fallbackCardImages[i % fallbackCardImages.length]!;
+    return {
+      label: c.name,
+      sub: c.nameEn ?? "",
+      img: c.image ?? fallback.img,
+      pos: c.image ? "50% 50%" : fallback.pos,
+      cat: c.name,
+    };
+  });
+
+  const safeHeroIndex = heroSlide % heroSlides.length;
+  const currentSlide = heroSlides[safeHeroIndex]!;
+
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", fn);
@@ -349,9 +372,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const t = setInterval(() => setHeroSlide(p => (p + 1) % heroSlides.length), 5000);
     return () => clearInterval(t);
-  }, []);
+  }, [heroSlides.length]);
 
   useEffect(() => {
     const t = setInterval(() => setAnnouncement(p => (p + 1) % announcements.length), 4000);
@@ -406,7 +430,7 @@ export default function App() {
       {/* Nav Drawer */}
       <AnimatePresence>
         {menuOpen && (
-          <NavDrawer onClose={() => setMenuOpen(false)} onSelect={scrollToProducts} />
+          <NavDrawer links={categoryLinks} onClose={() => setMenuOpen(false)} onSelect={scrollToProducts} />
         )}
       </AnimatePresence>
 
@@ -570,7 +594,7 @@ export default function App() {
       <section className="relative w-full h-[56vh] md:h-[78vh] overflow-hidden group" data-testid="hero">
         <AnimatePresence mode="wait">
           <motion.div
-            key={heroSlide}
+            key={safeHeroIndex}
             initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 1.1 }}
             className="absolute inset-0"
@@ -579,18 +603,32 @@ export default function App() {
             <div
               className="absolute inset-0"
               style={{
-                backgroundImage: `url(${heroSlides[heroSlide].img})`,
+                backgroundImage: `url(${currentSlide.img})`,
                 backgroundSize: "cover",
-                backgroundPosition: heroSlides[heroSlide].pos,
+                backgroundPosition: currentSlide.pos,
               }}
             />
             {/* Navy gradient overlay — left side (RTL: text is on the right) */}
-            <div className={`absolute inset-0 bg-gradient-to-l ${heroSlides[heroSlide].overlay}`} />
+            <div className={`absolute inset-0 bg-gradient-to-l ${currentSlide.overlay}`} />
             {/* Bottom fade */}
             <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
 
             {/* Text — bottom right (RTL start) */}
             <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-10 md:pb-16 max-w-lg text-right">
+              {currentSlide.promoText && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}
+                  className="inline-block mb-3"
+                >
+                  <span
+                    className="inline-block px-4 py-1.5 rounded-full text-white font-bold text-sm md:text-base shadow-lg animate-pulse"
+                    style={{ backgroundColor: currentSlide.promoColor || "#dc2626" }}
+                    data-testid="hero-promo-badge"
+                  >
+                    {currentSlide.promoText}
+                  </span>
+                </motion.div>
+              )}
               <motion.p
                 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                 className="text-primary-foreground/80 text-xs md:text-sm uppercase tracking-[0.2em] mb-2 font-sans"
@@ -602,22 +640,26 @@ export default function App() {
                 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-3"
                 style={{ fontFamily: "var(--app-font-display)" }}
               >
-                {heroSlides[heroSlide].title}
+                {currentSlide.title}
               </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
-                className="text-white/75 text-sm md:text-lg mb-7 font-sans leading-relaxed"
-              >
-                {heroSlides[heroSlide].subtitle}
-              </motion.p>
-              <motion.button
-                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
-                onClick={() => scrollToProducts(heroSlides[heroSlide].cat)}
-                className="bg-white/95 text-primary px-8 py-3 rounded-full font-semibold text-sm md:text-base hover:bg-white transition-all hover:-translate-y-0.5 shadow-lg"
-                data-testid={`hero-cta-${heroSlide}`}
-              >
-                {heroSlides[heroSlide].cta}
-              </motion.button>
+              {currentSlide.subtitle && (
+                <motion.p
+                  initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
+                  className="text-white/75 text-sm md:text-lg mb-7 font-sans leading-relaxed"
+                >
+                  {currentSlide.subtitle}
+                </motion.p>
+              )}
+              {currentSlide.cat && (
+                <motion.button
+                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
+                  onClick={() => scrollToProducts(currentSlide.cat!)}
+                  className="bg-white/95 text-primary px-8 py-3 rounded-full font-semibold text-sm md:text-base hover:bg-white transition-all hover:-translate-y-0.5 shadow-lg"
+                  data-testid={`hero-cta-${safeHeroIndex}`}
+                >
+                  {currentSlide.cta || "تسوقي الآن"}
+                </motion.button>
+              )}
             </div>
           </motion.div>
         </AnimatePresence>
@@ -638,7 +680,7 @@ export default function App() {
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
           {heroSlides.map((_, i) => (
             <button key={i} onClick={() => setHeroSlide(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${heroSlide === i ? "w-8 bg-white" : "w-1.5 bg-white/50 hover:bg-white/70"}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${safeHeroIndex === i ? "w-8 bg-white" : "w-1.5 bg-white/50 hover:bg-white/70"}`}
               data-testid={`hero-dot-${i}`} />
           ))}
         </div>

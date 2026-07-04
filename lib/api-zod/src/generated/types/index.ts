@@ -8,7 +8,11 @@
 
 export * from './adminSession';
 export * from './apiMessage';
+export * from './category';
+export * from './categoryInput';
 export * from './healthStatus';
+export * from './heroSlide';
+export * from './heroSlideInput';
 export * from './loginInput';
 export * from './product';
 export * from './productInput';

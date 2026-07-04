@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { X, Plus, Trash2, Upload, Lock, Package, LogOut } from "lucide-react";
+import { X, Plus, Trash2, Upload, Lock, Package, LogOut, Image as ImageIcon, LayoutGrid, Pencil } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useAdminLogin,
@@ -9,8 +9,17 @@ import {
   useUpdateProduct,
   useDeleteProduct,
   getListProductsQueryKey,
+  useListHeroSlides,
+  useCreateHeroSlide,
+  useUpdateHeroSlide,
+  useDeleteHeroSlide,
+  getListHeroSlidesQueryKey,
+  useListCategories,
+  useCreateCategory,
+  useUpdateCategory,
+  useDeleteCategory,
+  getListCategoriesQueryKey,
 } from "@workspace/api-client-react";
-import { CATEGORIES } from "./types";
 
 const TOKEN_KEY = "iris_admin_token";
 const MAX_IMAGES = 6;
@@ -30,34 +39,87 @@ type FormState = {
 };
 
 const emptyForm: FormState = {
-  name: "", category: CATEGORIES[0], price: "",
+  name: "", category: "", price: "",
   description: "", sizes: [], tag: "", images: [],
 };
+
+type SlideForm = {
+  id: number | null;
+  image: string;
+  title: string;
+  subtitle: string;
+  promoText: string;
+  promoColor: string;
+  ctaText: string;
+  category: string;
+};
+
+const emptySlide: SlideForm = {
+  id: null, image: "", title: "", subtitle: "",
+  promoText: "", promoColor: "#dc2626", ctaText: "", category: "",
+};
+
+const PROMO_COLORS = [
+  { hex: "#dc2626", label: "أحمر" },
+  { hex: "#ea580c", label: "برتقالي" },
+  { hex: "#ca8a04", label: "ذهبي" },
+  { hex: "#16a34a", label: "أخضر" },
+  { hex: "#db2777", label: "زهري" },
+  { hex: "#7c3aed", label: "بنفسجي" },
+];
 
 export default function AdminPanel({ onClose }: Props) {
   const [authed, setAuthed]     = useState(false);
   const [pw, setPw]             = useState("");
   const [pwError, setPwError]   = useState(false);
   const [view, setView]         = useState<"list" | "add">("list");
+  const [section, setSection]   = useState<"products" | "slides" | "cats">("products");
   const [form, setForm]         = useState<FormState>(emptyForm);
   const [sizeInput, setSizeInput] = useState("");
   const [saved, setSaved]       = useState(false);
   const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
 
+  const [slideForm, setSlideForm] = useState<SlideForm | null>(null);
+  const [slideError, setSlideError] = useState("");
+  const slideFileRef = useRef<HTMLInputElement>(null);
+
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatNameEn, setNewCatNameEn] = useState("");
+  const [editCat, setEditCat] = useState<{ id: number; name: string; nameEn: string } | null>(null);
+  const [catError, setCatError] = useState("");
+
   const queryClient = useQueryClient();
   const { data: products } = useListProducts();
+  const { data: slides } = useListHeroSlides();
+  const { data: cats } = useListCategories();
   const loginMutation  = useAdminLogin();
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
   const deleteMutation = useDeleteProduct();
+  const createSlideMutation = useCreateHeroSlide();
+  const updateSlideMutation = useUpdateHeroSlide();
+  const deleteSlideMutation = useDeleteHeroSlide();
+  const createCatMutation = useCreateCategory();
+  const updateCatMutation = useUpdateCategory();
+  const deleteCatMutation = useDeleteCategory();
 
   useEffect(() => {
     if (sessionStorage.getItem(TOKEN_KEY)) setAuthed(true);
   }, []);
 
+  useEffect(() => {
+    if (cats && cats.length > 0) {
+      setForm(f => f.category ? f : { ...f, category: cats[0]!.name });
+    }
+  }, [cats]);
+
   const invalidateProducts = () =>
     queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() });
+  const invalidateSlides = () =>
+    queryClient.invalidateQueries({ queryKey: getListHeroSlidesQueryKey() });
+  const invalidateCats = () =>
+    queryClient.invalidateQueries({ queryKey: getListCategoriesQueryKey() });
 
   const logout = () => {
     sessionStorage.removeItem(TOKEN_KEY);
@@ -126,7 +188,113 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const canSave = form.name.trim() && form.price && form.images.length > 0 && form.sizes.length > 0;
+  /* ── hero slide handlers ── */
+  const handleSlideImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const url = ev.target?.result as string;
+      setSlideForm(f => f ? { ...f, image: url } : f);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const canSaveSlide = !!(slideForm && slideForm.image && slideForm.title.trim());
+
+  const saveSlide = () => {
+    if (!slideForm || !canSaveSlide) return;
+    setSlideError("");
+    const data = {
+      image: slideForm.image,
+      title: slideForm.title.trim(),
+      subtitle: slideForm.subtitle.trim() || null,
+      promoText: slideForm.promoText.trim() || null,
+      promoColor: slideForm.promoText.trim() ? slideForm.promoColor : null,
+      ctaText: slideForm.ctaText.trim() || null,
+      category: slideForm.category || null,
+    };
+    const opts = {
+      onSuccess: () => { invalidateSlides(); setSlideForm(null); },
+      onError: (err: { status?: number }) => {
+        handleAuthError(err.status);
+        setSlideError(err.status === 401 ? "انتهت الجلسة — سجّلي الدخول مجدداً" : "حدث خطأ أثناء الحفظ");
+      },
+    };
+    if (slideForm.id === null) {
+      createSlideMutation.mutate({ data }, opts);
+    } else {
+      updateSlideMutation.mutate({ id: slideForm.id, data }, opts);
+    }
+  };
+
+  const deleteSlide = (id: number) => {
+    deleteSlideMutation.mutate(
+      { id },
+      {
+        onSuccess: () => invalidateSlides(),
+        onError: (err) => handleAuthError(err.status),
+      },
+    );
+  };
+
+  /* ── category handlers ── */
+  const addCategory = () => {
+    const name = newCatName.trim();
+    if (!name || createCatMutation.isPending) return;
+    setCatError("");
+    createCatMutation.mutate(
+      { data: { name, nameEn: newCatNameEn.trim() || null, sortOrder: (cats?.length ?? 0) + 1 } },
+      {
+        onSuccess: () => { invalidateCats(); setNewCatName(""); setNewCatNameEn(""); },
+        onError: (err) => {
+          handleAuthError(err.status);
+          setCatError((err.data as { error?: string } | null)?.error ?? "حدث خطأ أثناء الإضافة");
+        },
+      },
+    );
+  };
+
+  const saveCategory = () => {
+    if (!editCat || !editCat.name.trim() || updateCatMutation.isPending) return;
+    setCatError("");
+    const existing = cats?.find(c => c.id === editCat.id);
+    updateCatMutation.mutate(
+      {
+        id: editCat.id,
+        data: {
+          name: editCat.name.trim(),
+          nameEn: editCat.nameEn.trim() || null,
+          image: existing?.image ?? null,
+          sortOrder: existing?.sortOrder ?? 0,
+        },
+      },
+      {
+        onSuccess: () => { invalidateCats(); invalidateProducts(); setEditCat(null); },
+        onError: (err) => {
+          handleAuthError(err.status);
+          setCatError((err.data as { error?: string } | null)?.error ?? "حدث خطأ أثناء التعديل");
+        },
+      },
+    );
+  };
+
+  const deleteCategory = (id: number) => {
+    setCatError("");
+    deleteCatMutation.mutate(
+      { id },
+      {
+        onSuccess: () => invalidateCats(),
+        onError: (err) => {
+          handleAuthError(err.status);
+          setCatError((err.data as { error?: string } | null)?.error ?? "حدث خطأ أثناء الحذف");
+        },
+      },
+    );
+  };
+
+  const canSave = form.name.trim() && form.price && form.category && form.images.length > 0 && form.sizes.length > 0;
 
   const handleSave = () => {
     if (!canSave || createMutation.isPending) return;
@@ -148,7 +316,7 @@ export default function AdminPanel({ onClose }: Props) {
         onSuccess: () => {
           invalidateProducts();
           setSaved(true);
-          setTimeout(() => { setSaved(false); setForm(emptyForm); setView("list"); }, 900);
+          setTimeout(() => { setSaved(false); setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setView("list"); }, 900);
         },
         onError: (err) => {
           handleAuthError(err.status);
@@ -245,27 +413,57 @@ export default function AdminPanel({ onClose }: Props) {
         {/* ── AUTHED: product management ── */}
         {authed && (
           <>
-            {/* Sub-nav */}
+            {/* Section tabs */}
             <div className="flex border-b border-border/40 shrink-0">
               <button
-                onClick={() => setView("list")}
-                className={`flex-1 py-3 text-sm font-medium transition-colors ${view === "list" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                onClick={() => setSection("products")}
+                className={`flex-1 py-3 text-sm font-medium flex items-center justify-center gap-1.5 transition-colors ${section === "products" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                data-testid="tab-products"
               >
+                <Package className="w-3.5 h-3.5" />
                 المنتجات ({products?.length ?? 0})
               </button>
               <button
-                onClick={() => setView("add")}
-                className={`flex-1 py-3 text-sm font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                onClick={() => setSection("slides")}
+                className={`flex-1 py-3 text-sm font-medium flex items-center justify-center gap-1.5 transition-colors ${section === "slides" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                data-testid="tab-slides"
               >
-                <Plus className="w-3.5 h-3.5" />
-                إضافة منتج
+                <ImageIcon className="w-3.5 h-3.5" />
+                الواجهة
+              </button>
+              <button
+                onClick={() => setSection("cats")}
+                className={`flex-1 py-3 text-sm font-medium flex items-center justify-center gap-1.5 transition-colors ${section === "cats" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                data-testid="tab-categories"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                الأقسام
               </button>
             </div>
+
+            {/* Products sub-nav */}
+            {section === "products" && (
+              <div className="flex border-b border-border/40 shrink-0">
+                <button
+                  onClick={() => setView("list")}
+                  className={`flex-1 py-2.5 text-xs font-medium transition-colors ${view === "list" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                >
+                  قائمة المنتجات
+                </button>
+                <button
+                  onClick={() => setView("add")}
+                  className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  إضافة منتج
+                </button>
+              </div>
+            )}
 
             <div className="overflow-y-auto flex-1">
 
               {/* LIST VIEW */}
-              {view === "list" && (
+              {section === "products" && view === "list" && (
                 <div className="py-3">
                   {!products || products.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 py-14 text-foreground/30">
@@ -333,7 +531,7 @@ export default function AdminPanel({ onClose }: Props) {
               )}
 
               {/* ADD FORM */}
-              {view === "add" && (
+              {section === "products" && view === "add" && (
                 <div className="px-5 py-5 space-y-4">
                   {/* Images upload */}
                   <div>
@@ -391,7 +589,7 @@ export default function AdminPanel({ onClose }: Props) {
                       className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
                       data-testid="select-category"
                     >
-                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                      {(cats ?? []).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                     </select>
                   </div>
 
@@ -471,10 +669,324 @@ export default function AdminPanel({ onClose }: Props) {
                   </div>
                 </div>
               )}
+
+              {/* ── HERO SLIDES SECTION ── */}
+              {section === "slides" && !slideForm && (
+                <div className="py-3">
+                  <div className="px-5 pb-2">
+                    <button
+                      onClick={() => { setSlideError(""); setSlideForm(emptySlide); }}
+                      className="w-full py-3 rounded-2xl border-2 border-dashed border-primary/40 text-primary text-sm font-semibold flex items-center justify-center gap-2 hover:bg-primary/5 transition-colors"
+                      data-testid="btn-add-slide"
+                    >
+                      <Plus className="w-4 h-4" />
+                      إضافة شريحة جديدة
+                    </button>
+                  </div>
+                  {(!slides || slides.length === 0) ? (
+                    <div className="flex flex-col items-center gap-3 py-10 text-foreground/30">
+                      <ImageIcon className="w-12 h-12" strokeWidth={1} />
+                      <p className="text-sm">لا توجد شرائح — تُعرض الشرائح الافتراضية في الموقع</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-border/30">
+                      {slides.map(s => (
+                        <div key={s.id} className="flex items-center gap-3 px-5 py-3" data-testid={`slide-row-${s.id}`}>
+                          <div className="w-16 h-12 rounded-lg overflow-hidden bg-muted shrink-0">
+                            <img src={s.image} alt={s.title} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold truncate">{s.title}</p>
+                            {s.promoText && (
+                              <span
+                                className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-white text-[10px] font-bold"
+                                style={{ backgroundColor: s.promoColor || "#dc2626" }}
+                              >
+                                {s.promoText}
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            onClick={() => {
+                              setSlideError("");
+                              setSlideForm({
+                                id: s.id,
+                                image: s.image,
+                                title: s.title,
+                                subtitle: s.subtitle ?? "",
+                                promoText: s.promoText ?? "",
+                                promoColor: s.promoColor ?? "#dc2626",
+                                ctaText: s.ctaText ?? "",
+                                category: s.category ?? "",
+                              });
+                            }}
+                            className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors"
+                            data-testid={`btn-edit-slide-${s.id}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => deleteSlide(s.id)}
+                            className="p-2 rounded-lg text-foreground/40 hover:text-red-500 hover:bg-red-500/5 transition-colors"
+                            data-testid={`btn-delete-slide-${s.id}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ── SLIDE FORM ── */}
+              {section === "slides" && slideForm && (
+                <div className="px-5 py-5 space-y-4">
+                  <button
+                    onClick={() => setSlideForm(null)}
+                    className="text-xs text-foreground/50 hover:text-foreground/80 transition-colors"
+                    data-testid="btn-back-slides"
+                  >
+                    → رجوع للقائمة
+                  </button>
+
+                  {/* Image */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">صورة الشريحة *</label>
+                    {slideForm.image ? (
+                      <div className="relative rounded-2xl overflow-hidden">
+                        <img src={slideForm.image} alt="" className="w-full h-40 object-cover" />
+                        <button
+                          onClick={() => slideFileRef.current?.click()}
+                          className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5"
+                        >
+                          <Upload className="w-3 h-3" />
+                          تغيير الصورة
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => slideFileRef.current?.click()}
+                        className="w-full h-40 rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-2 text-foreground/40 hover:border-primary/40 hover:text-primary transition-colors"
+                        data-testid="btn-upload-slide-image"
+                      >
+                        <Upload className="w-6 h-6" />
+                        <span className="text-xs">اضغطي لرفع صورة</span>
+                      </button>
+                    )}
+                    <input ref={slideFileRef} type="file" accept="image/*" className="hidden" onChange={handleSlideImage} />
+                  </div>
+
+                  {/* Title */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">العنوان الرئيسي *</label>
+                    <input
+                      value={slideForm.title}
+                      onChange={e => setSlideForm(f => f ? { ...f, title: e.target.value } : f)}
+                      placeholder="مثال: تشكيلة الصيف الجديدة"
+                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-slide-title"
+                    />
+                  </div>
+
+                  {/* Subtitle */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">النص الفرعي</label>
+                    <input
+                      value={slideForm.subtitle}
+                      onChange={e => setSlideForm(f => f ? { ...f, subtitle: e.target.value } : f)}
+                      placeholder="وصف قصير يظهر تحت العنوان"
+                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-slide-subtitle"
+                    />
+                  </div>
+
+                  {/* Promo text + color */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">نص العرض / الخصم</label>
+                    <input
+                      value={slideForm.promoText}
+                      onChange={e => setSlideForm(f => f ? { ...f, promoText: e.target.value } : f)}
+                      placeholder="مثال: خصم 30% على كل الأطقم 🔥"
+                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-slide-promo"
+                    />
+                    {slideForm.promoText.trim() && (
+                      <div className="mt-2.5">
+                        <p className="text-[10px] text-foreground/40 mb-1.5">لون الشارة:</p>
+                        <div className="flex gap-2 flex-wrap">
+                          {PROMO_COLORS.map(c => (
+                            <button
+                              key={c.hex}
+                              onClick={() => setSlideForm(f => f ? { ...f, promoColor: c.hex } : f)}
+                              className={`w-8 h-8 rounded-full transition-all ${slideForm.promoColor === c.hex ? "ring-2 ring-offset-2 ring-primary scale-110" : "hover:scale-105"}`}
+                              style={{ backgroundColor: c.hex }}
+                              title={c.label}
+                              data-testid={`promo-color-${c.hex.slice(1)}`}
+                            />
+                          ))}
+                        </div>
+                        <div className="mt-2.5">
+                          <span
+                            className="inline-block px-4 py-1.5 rounded-full text-white font-bold text-sm animate-pulse"
+                            style={{ backgroundColor: slideForm.promoColor }}
+                          >
+                            {slideForm.promoText}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* CTA */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">نص الزر</label>
+                      <input
+                        value={slideForm.ctaText}
+                        onChange={e => setSlideForm(f => f ? { ...f, ctaText: e.target.value } : f)}
+                        placeholder="تسوقي الآن"
+                        className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                        data-testid="input-slide-cta"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">يفتح قسم</label>
+                      <select
+                        value={slideForm.category}
+                        onChange={e => setSlideForm(f => f ? { ...f, category: e.target.value } : f)}
+                        className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                        data-testid="select-slide-category"
+                      >
+                        <option value="">بدون زر</option>
+                        <option value="الكل">كل المنتجات</option>
+                        {(cats ?? []).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  {slideError && <p className="text-center text-sm text-red-500">{slideError}</p>}
+
+                  <button
+                    onClick={saveSlide}
+                    disabled={!canSaveSlide || createSlideMutation.isPending || updateSlideMutation.isPending}
+                    className="w-full py-4 rounded-2xl font-bold text-base bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-md transition-all"
+                    data-testid="btn-save-slide"
+                  >
+                    {(createSlideMutation.isPending || updateSlideMutation.isPending) ? "جاري الحفظ..." : slideForm.id === null ? "إضافة الشريحة" : "حفظ التعديلات"}
+                  </button>
+                  <p className="text-center text-xs text-foreground/30">المطلوب: صورة + عنوان</p>
+                </div>
+              )}
+
+              {/* ── CATEGORIES SECTION ── */}
+              {section === "cats" && (
+                <div className="px-5 py-5 space-y-4">
+                  {/* Add new */}
+                  <div className="border border-border rounded-2xl p-4 space-y-2.5">
+                    <p className="text-xs font-semibold text-foreground/50 uppercase tracking-widest">إضافة قسم جديد</p>
+                    <input
+                      value={newCatName}
+                      onChange={e => setNewCatName(e.target.value)}
+                      placeholder="اسم القسم بالعربية *"
+                      className="w-full border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-new-cat-name"
+                    />
+                    <input
+                      value={newCatNameEn}
+                      onChange={e => setNewCatNameEn(e.target.value)}
+                      placeholder="الاسم بالإنجليزية (اختياري)"
+                      className="w-full border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      dir="ltr"
+                      data-testid="input-new-cat-name-en"
+                    />
+                    <button
+                      onClick={addCategory}
+                      disabled={!newCatName.trim() || createCatMutation.isPending}
+                      className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors flex items-center justify-center gap-1.5"
+                      data-testid="btn-add-category"
+                    >
+                      <Plus className="w-4 h-4" />
+                      {createCatMutation.isPending ? "جاري الإضافة..." : "إضافة القسم"}
+                    </button>
+                  </div>
+
+                  {catError && <p className="text-center text-sm text-red-500">{catError}</p>}
+
+                  {/* List */}
+                  <div className="divide-y divide-border/30 border border-border/40 rounded-2xl overflow-hidden">
+                    {(cats ?? []).map(c => (
+                      <div key={c.id} className="px-4 py-3" data-testid={`cat-row-${c.id}`}>
+                        {editCat?.id === c.id ? (
+                          <div className="space-y-2">
+                            <input
+                              value={editCat.name}
+                              onChange={e => setEditCat(ec => ec ? { ...ec, name: e.target.value } : ec)}
+                              className="w-full border border-border rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20 bg-card"
+                              data-testid={`input-edit-cat-name-${c.id}`}
+                            />
+                            <input
+                              value={editCat.nameEn}
+                              onChange={e => setEditCat(ec => ec ? { ...ec, nameEn: e.target.value } : ec)}
+                              placeholder="الاسم بالإنجليزية"
+                              dir="ltr"
+                              className="w-full border border-border rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20 bg-card"
+                              data-testid={`input-edit-cat-name-en-${c.id}`}
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                onClick={saveCategory}
+                                disabled={!editCat.name.trim() || updateCatMutation.isPending}
+                                className="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-40"
+                                data-testid={`btn-save-cat-${c.id}`}
+                              >
+                                {updateCatMutation.isPending ? "جاري الحفظ..." : "حفظ"}
+                              </button>
+                              <button
+                                onClick={() => { setEditCat(null); setCatError(""); }}
+                                className="flex-1 py-2 rounded-xl border border-border text-xs font-semibold text-foreground/60"
+                              >
+                                إلغاء
+                              </button>
+                            </div>
+                            <p className="text-[10px] text-foreground/40">تغيير الاسم سيحدّث كل المنتجات المرتبطة بهذا القسم تلقائياً</p>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-3">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-semibold truncate">{c.name}</p>
+                              {c.nameEn && <p className="text-[11px] text-foreground/40" dir="ltr">{c.nameEn}</p>}
+                            </div>
+                            <button
+                              onClick={() => { setCatError(""); setEditCat({ id: c.id, name: c.name, nameEn: c.nameEn ?? "" }); }}
+                              className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors"
+                              data-testid={`btn-edit-cat-${c.id}`}
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => deleteCategory(c.id)}
+                              disabled={deleteCatMutation.isPending}
+                              className="p-2 rounded-lg text-foreground/40 hover:text-red-500 hover:bg-red-500/5 transition-colors disabled:opacity-40"
+                              data-testid={`btn-delete-cat-${c.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {(cats ?? []).length === 0 && (
+                      <p className="px-4 py-6 text-center text-sm text-foreground/40">لا توجد أقسام بعد</p>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-foreground/40 text-center">لا يمكن حذف قسم يحتوي على منتجات — انقلي المنتجات لقسم آخر أولاً</p>
+                </div>
+              )}
             </div>
 
             {/* Save button (only in add view) */}
-            {view === "add" && (
+            {section === "products" && view === "add" && (
               <div className="px-5 py-5 border-t border-border/30 shrink-0">
                 {saveError && (
                   <p className="text-center text-sm text-red-500 mb-2">{saveError}</p>

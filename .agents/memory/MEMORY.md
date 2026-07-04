@@ -1,0 +1,1 @@
+- [Drizzle push TTY](drizzle-push-tty.md) — `pnpm --filter @workspace/db run push` hangs without a TTY; create new tables via SQL directly instead.

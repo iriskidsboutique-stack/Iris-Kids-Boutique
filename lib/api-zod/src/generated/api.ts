@@ -121,3 +121,167 @@ export const DeleteProductParams = zod.object({
 export const DeleteProductResponse = zod.void()
 
 
+/**
+ * @summary List hero slides
+ */
+export const ListHeroSlidesResponseItem = zod.object({
+  "id": zod.number(),
+  "image": zod.string(),
+  "title": zod.string(),
+  "subtitle": zod.string().nullable(),
+  "promoText": zod.string().nullable(),
+  "promoColor": zod.string().nullable(),
+  "ctaText": zod.string().nullable(),
+  "category": zod.string().nullable(),
+  "sortOrder": zod.number()
+})
+export const ListHeroSlidesResponse = zod.array(ListHeroSlidesResponseItem)
+
+
+/**
+ * @summary Create a hero slide (admin only)
+ */
+
+
+
+
+export const CreateHeroSlideBody = zod.object({
+  "image": zod.string().min(1),
+  "title": zod.string().min(1),
+  "subtitle": zod.string().nullish(),
+  "promoText": zod.string().nullish(),
+  "promoColor": zod.string().nullish(),
+  "ctaText": zod.string().nullish(),
+  "category": zod.string().nullish(),
+  "sortOrder": zod.number().optional()
+})
+
+export const CreateHeroSlideResponse = zod.object({
+  "id": zod.number(),
+  "image": zod.string(),
+  "title": zod.string(),
+  "subtitle": zod.string().nullable(),
+  "promoText": zod.string().nullable(),
+  "promoColor": zod.string().nullable(),
+  "ctaText": zod.string().nullable(),
+  "category": zod.string().nullable(),
+  "sortOrder": zod.number()
+})
+
+
+/**
+ * @summary Update a hero slide (admin only)
+ */
+export const UpdateHeroSlideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+export const UpdateHeroSlideBody = zod.object({
+  "image": zod.string().min(1),
+  "title": zod.string().min(1),
+  "subtitle": zod.string().nullish(),
+  "promoText": zod.string().nullish(),
+  "promoColor": zod.string().nullish(),
+  "ctaText": zod.string().nullish(),
+  "category": zod.string().nullish(),
+  "sortOrder": zod.number().optional()
+})
+
+export const UpdateHeroSlideResponse = zod.object({
+  "id": zod.number(),
+  "image": zod.string(),
+  "title": zod.string(),
+  "subtitle": zod.string().nullable(),
+  "promoText": zod.string().nullable(),
+  "promoColor": zod.string().nullable(),
+  "ctaText": zod.string().nullable(),
+  "category": zod.string().nullable(),
+  "sortOrder": zod.number()
+})
+
+
+/**
+ * @summary Delete a hero slide (admin only)
+ */
+export const DeleteHeroSlideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteHeroSlideResponse = zod.void()
+
+
+/**
+ * @summary List categories
+ */
+export const ListCategoriesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "nameEn": zod.string().nullable(),
+  "image": zod.string().nullable(),
+  "sortOrder": zod.number()
+})
+export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem)
+
+
+/**
+ * @summary Create a category (admin only)
+ */
+
+
+
+export const CreateCategoryBody = zod.object({
+  "name": zod.string().min(1),
+  "nameEn": zod.string().nullish(),
+  "image": zod.string().nullish(),
+  "sortOrder": zod.number().optional()
+})
+
+export const CreateCategoryResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "nameEn": zod.string().nullable(),
+  "image": zod.string().nullable(),
+  "sortOrder": zod.number()
+})
+
+
+/**
+ * @summary Update a category (admin only)
+ */
+export const UpdateCategoryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const UpdateCategoryBody = zod.object({
+  "name": zod.string().min(1),
+  "nameEn": zod.string().nullish(),
+  "image": zod.string().nullish(),
+  "sortOrder": zod.number().optional()
+})
+
+export const UpdateCategoryResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "nameEn": zod.string().nullable(),
+  "image": zod.string().nullable(),
+  "sortOrder": zod.number()
+})
+
+
+/**
+ * @summary Delete a category (admin only)
+ */
+export const DeleteCategoryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteCategoryResponse = zod.void()
+
+
