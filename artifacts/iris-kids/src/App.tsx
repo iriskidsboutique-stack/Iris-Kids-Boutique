@@ -713,7 +713,7 @@ export default function App() {
               <motion.h1
                 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
                 className="text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-[1.1] mb-4 drop-shadow-md w-full"
-                style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"], textAlign: "center" }}
+                style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
               >
                 {currentSlide.title}
               </motion.h1>
