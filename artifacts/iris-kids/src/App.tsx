@@ -292,7 +292,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
             <a
               href={buildWAMessage(cart)}
               target="_blank" rel="noopener noreferrer"
-              className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-white py-4 rounded-2xl font-bold text-lg hover:bg-[#1db954] transition-colors shadow-md"
+              className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-white py-4 rounded-2xl font-bold text-lg hover:bg-[#1db954] active:scale-95 active:opacity-80 transition-all shadow-md"
               data-testid="btn-send-order"
             >
               <FaWhatsapp className="w-6 h-6" />
@@ -558,15 +558,15 @@ export default function App() {
           {/* Col 2 — CENTER: Brand name text (Tots-style) */}
           <button
             onClick={() => { setActiveNav("الكل"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            className="flex flex-col items-center leading-none"
+            className="flex flex-col items-center text-center leading-none"
           >
             <span
               className={`font-bold text-foreground tracking-tight transition-all duration-300 ${scrolled ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl"}`}
-              style={{ fontFamily: "var(--app-font-display)" }}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               Iris Kids Boutique
             </span>
-            <span className="text-[11px] text-foreground/45 tracking-[0.18em] mt-0.5 font-sans italic">
+            <span className="text-[11px] text-foreground/45 tracking-[0.18em] mt-0.5 font-sans italic text-center w-full">
               chic clothes for little ones
             </span>
           </button>
@@ -721,7 +721,7 @@ export default function App() {
               {currentSlide.subtitle && (
                 <motion.p
                   initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}
-                  className="text-white/75 text-xs md:text-sm font-light mb-7 font-sans leading-loose drop-shadow tracking-wide"
+                  className="text-white text-xs md:text-sm font-medium mb-7 font-sans leading-loose drop-shadow tracking-wide"
                 >
                   {currentSlide.subtitle.split("\n").map((line, i, arr) => (
                     <span key={i}>
@@ -735,7 +735,7 @@ export default function App() {
                 <motion.button
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
                   onClick={() => scrollToProducts(currentSlide.cat!)}
-                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base transition-all hover:-translate-y-0.5 shadow-lg hover:bg-white/10 backdrop-blur-sm"
+                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base transition-all hover:-translate-y-0.5 active:scale-95 active:opacity-80 shadow-lg hover:bg-white/10 backdrop-blur-sm"
                   style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
                   data-testid={`hero-cta-${safeHeroIndex}`}
                 >
@@ -1005,7 +1005,7 @@ export default function App() {
               href={WA_BASE} target="_blank" rel="noopener noreferrer"
               animate={{ boxShadow: ["0 0 0 0 rgba(37,211,102,0.5)", "0 0 0 18px rgba(37,211,102,0)"] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="inline-flex items-center gap-3 bg-[#25D366] text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-[#1db954] transition-colors shadow-xl"
+              className="inline-flex items-center gap-3 bg-[#25D366] text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-[#1db954] active:scale-95 active:opacity-80 transition-all shadow-xl"
               data-testid="btn-wa-cta"
             >
               <FaWhatsapp className="w-6 h-6" />
@@ -1063,7 +1063,7 @@ export default function App() {
           <motion.button
             initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
             onClick={() => setCartOpen(true)}
-            className="fixed bottom-5 left-5 z-50 flex items-center gap-2.5 bg-primary text-primary-foreground px-5 py-3.5 rounded-full shadow-xl font-semibold text-sm hover:bg-primary/90 transition-colors border border-secondary/20"
+            className="fixed bottom-5 left-5 z-50 flex items-center gap-2.5 bg-primary text-primary-foreground px-5 py-3.5 rounded-full shadow-xl font-semibold text-sm hover:bg-primary/90 active:scale-95 active:opacity-80 transition-all border border-secondary/20"
             data-testid="btn-floating-cart"
           >
             <ShoppingBag className="w-4 h-4" />
