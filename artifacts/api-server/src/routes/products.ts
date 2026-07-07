@@ -59,20 +59,32 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
     return;
   }
   const [existing] = await db
-    .select({ sizes: productsTable.sizes, discountPercent: productsTable.discountPercent })
+    .select()
     .from(productsTable)
     .where(eq(productsTable.id, id));
   if (!existing) {
     res.status(404).json({ error: "المنتج غير موجود" });
     return;
   }
-  const updates: Partial<{
-    soldOutSizes: string[];
-    discountPercent: number | null;
-    discountColor: string | null;
-  }> = {};
+
+  const updates: Partial<typeof existing> = {};
+
+  if (parsed.data.name !== undefined)        updates.name        = parsed.data.name;
+  if (parsed.data.category !== undefined)    updates.category    = parsed.data.category;
+  if (parsed.data.price !== undefined)       updates.price       = parsed.data.price;
+  if (parsed.data.tag !== undefined)         updates.tag         = parsed.data.tag;
+  if (parsed.data.description !== undefined) updates.description = parsed.data.description;
+  if (parsed.data.images !== undefined)      updates.images      = parsed.data.images;
+
+  if (parsed.data.sizes !== undefined) {
+    updates.sizes = parsed.data.sizes;
+    // Clear soldOutSizes that no longer exist in the new sizes list
+    const newSet = new Set(parsed.data.sizes);
+    updates.soldOutSizes = existing.soldOutSizes.filter(s => newSet.has(s));
+  }
+
   if (parsed.data.soldOutSizes !== undefined) {
-    const validSizes = new Set(existing.sizes);
+    const validSizes = new Set(updates.sizes ?? existing.sizes);
     const invalid = parsed.data.soldOutSizes.filter(s => !validSizes.has(s));
     if (invalid.length > 0) {
       res.status(400).json({ error: "مقاسات غير موجودة في هذا المنتج" });
@@ -80,25 +92,24 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
     }
     updates.soldOutSizes = parsed.data.soldOutSizes;
   }
+
   if (parsed.data.discountPercent !== undefined) {
     updates.discountPercent = parsed.data.discountPercent;
-    if (parsed.data.discountPercent === null) {
-      updates.discountColor = null;
-    }
+    if (parsed.data.discountPercent === null) updates.discountColor = null;
   }
-  if (parsed.data.discountColor !== undefined && parsed.data.discountPercent !== null) {
+  if (parsed.data.discountColor !== undefined) {
     const willHaveDiscount =
       parsed.data.discountPercent !== undefined
         ? parsed.data.discountPercent !== null
         : existing.discountPercent !== null;
-    if (willHaveDiscount) {
-      updates.discountColor = parsed.data.discountColor;
-    }
+    if (willHaveDiscount) updates.discountColor = parsed.data.discountColor;
   }
+
   if (Object.keys(updates).length === 0) {
     res.status(400).json({ error: "لا توجد بيانات للتحديث" });
     return;
   }
+
   const [row] = await db
     .update(productsTable)
     .set(updates)

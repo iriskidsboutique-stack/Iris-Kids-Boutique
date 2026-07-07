@@ -7,6 +7,18 @@
  */
 
 export interface ProductUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @minLength 1 */
+  category?: string;
+  /** @minimum 0 */
+  price?: number;
+  /** @nullable */
+  tag?: string | null;
+  /** @nullable */
+  description?: string | null;
+  sizes?: string[];
+  images?: string[];
   soldOutSizes?: string[];
   /**
      * @minimum 1

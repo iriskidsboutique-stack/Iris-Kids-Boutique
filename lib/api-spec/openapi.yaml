@@ -466,6 +466,27 @@ components:
     ProductUpdate:
       type: object
       properties:
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        price:
+          type: number
+          minimum: 0
+        tag:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        sizes:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         soldOutSizes:
           type: array
           items:

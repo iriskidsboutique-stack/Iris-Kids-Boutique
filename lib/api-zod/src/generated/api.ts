@@ -102,11 +102,22 @@ export const UpdateProductParams = zod.object({
   "id": zod.coerce.number()
 })
 
+
+
+export const updateProductBodyPriceMin = 0;
+
 export const updateProductBodyDiscountPercentMax = 99;
 
 
 
 export const UpdateProductBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "category": zod.string().min(1).optional(),
+  "price": zod.number().min(updateProductBodyPriceMin).optional(),
+  "tag": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "sizes": zod.array(zod.string()).optional(),
+  "images": zod.array(zod.string()).optional(),
   "soldOutSizes": zod.array(zod.string()).optional(),
   "discountPercent": zod.number().min(1).max(updateProductBodyDiscountPercentMax).nullish(),
   "discountColor": zod.string().nullish()

@@ -188,7 +188,8 @@ export default function AdminPanel({ onClose }: Props) {
   const [authed, setAuthed]     = useState(false);
   const [pw, setPw]             = useState("");
   const [pwError, setPwError]   = useState(false);
-  const [view, setView]         = useState<"list" | "add">("list");
+  const [view, setView]         = useState<"list" | "add" | "edit">("list");
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [section, setSection]   = useState<"products" | "slides" | "cats">("products");
   const [form, setForm]         = useState<FormState>(emptyForm);
   const [sizeInput, setSizeInput] = useState("");
@@ -454,6 +455,57 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
+  const startEdit = (prod: { id: number; name: string; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null }) => {
+    setEditingProductId(prod.id);
+    setSizeInput("");
+    setSaved(false);
+    setSaveError("");
+    setForm({
+      name: prod.name,
+      category: prod.category,
+      price: String(prod.price),
+      description: prod.description ?? "",
+      sizes: [...prod.sizes],
+      tag: prod.tag ?? "",
+      images: [...prod.images],
+      discountPercent: prod.discountPercent ? String(prod.discountPercent) : "",
+      discountColor: prod.discountColor ?? "#dc2626",
+    });
+    setView("edit");
+  };
+
+  const handleEdit = () => {
+    if (!canSave || updateMutation.isPending || editingProductId === null) return;
+    setSaveError("");
+    updateMutation.mutate(
+      {
+        id: editingProductId,
+        data: {
+          name: form.name.trim(),
+          category: form.category,
+          price: Number(form.price),
+          tag: form.tag.trim() || null,
+          description: form.description.trim() || null,
+          sizes: form.sizes,
+          images: form.images,
+          discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
+          discountColor: form.discountPercent ? form.discountColor : null,
+        },
+      },
+      {
+        onSuccess: () => {
+          invalidateProducts();
+          setSaved(true);
+          setTimeout(() => { setSaved(false); setEditingProductId(null); setView("list"); }, 900);
+        },
+        onError: (err) => {
+          handleAuthError(err.status);
+          setSaveError(err.status === 401 ? "انتهت الجلسة — سجّلي الدخول مجدداً" : "حدث خطأ أثناء الحفظ — حاولي مرة أخرى");
+        },
+      },
+    );
+  };
+
   const handleDelete = (id: number) => {
     deleteMutation.mutate(
       { id },
@@ -573,13 +625,13 @@ export default function AdminPanel({ onClose }: Props) {
             {section === "products" && (
               <div className="flex border-b border-border/40 shrink-0">
                 <button
-                  onClick={() => setView("list")}
+                  onClick={() => { setView("list"); setEditingProductId(null); }}
                   className={`flex-1 py-2.5 text-xs font-medium transition-colors ${view === "list" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
                 >
                   قائمة المنتجات
                 </button>
                 <button
-                  onClick={() => setView("add")}
+                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
                   className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -617,6 +669,14 @@ export default function AdminPanel({ onClose }: Props) {
                             <p className="font-serif text-sm font-semibold text-primary truncate">{prod.name}</p>
                             <p className="text-xs text-foreground/40 font-sans">{prod.category} • ₪{prod.price}</p>
                           </div>
+                          <button
+                            onClick={() => startEdit(prod)}
+                            className="w-8 h-8 rounded-full hover:bg-primary/10 text-foreground/25 hover:text-primary flex items-center justify-center transition-colors shrink-0"
+                            data-testid={`edit-product-${prod.id}`}
+                            title="تعديل المنتج"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
                           <button
                             onClick={() => handleDelete(prod.id)}
                             disabled={deleteMutation.isPending}
@@ -668,7 +728,7 @@ export default function AdminPanel({ onClose }: Props) {
               )}
 
               {/* ADD FORM */}
-              {section === "products" && view === "add" && (
+              {section === "products" && (view === "add" || view === "edit") && (
                 <div className="px-5 py-5 space-y-4">
                   {/* Images upload */}
                   <div>
@@ -1163,15 +1223,15 @@ export default function AdminPanel({ onClose }: Props) {
               )}
             </div>
 
-            {/* Save button (only in add view) */}
-            {section === "products" && view === "add" && (
+            {/* Save button (add or edit view) */}
+            {section === "products" && (view === "add" || view === "edit") && (
               <div className="px-5 py-5 border-t border-border/30 shrink-0">
                 {saveError && (
                   <p className="text-center text-sm text-red-500 mb-2">{saveError}</p>
                 )}
                 <button
-                  onClick={handleSave}
-                  disabled={!canSave || createMutation.isPending}
+                  onClick={view === "edit" ? handleEdit : handleSave}
+                  disabled={!canSave || createMutation.isPending || updateMutation.isPending}
                   className={`w-full py-4 rounded-2xl font-bold text-base transition-all flex items-center justify-center gap-2 ${
                     saved
                       ? "bg-green-500/15 text-green-600"
@@ -1179,7 +1239,9 @@ export default function AdminPanel({ onClose }: Props) {
                   }`}
                   data-testid="btn-save-product"
                 >
-                  {saved ? "✓ تم الحفظ" : createMutation.isPending ? "جاري الحفظ..." : (
+                  {saved ? "✓ تم الحفظ" : (createMutation.isPending || updateMutation.isPending) ? "جاري الحفظ..." : view === "edit" ? (
+                    <><Pencil className="w-4 h-4" />حفظ التعديلات</>
+                  ) : (
                     <><Plus className="w-4 h-4" />حفظ المنتج</>
                   )}
                 </button>

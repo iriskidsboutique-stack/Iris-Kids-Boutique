@@ -797,75 +797,44 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          {categoryCards.map((card, i) => {
-            /* ── Featured card (first category only — sample design) ── */
-            if (i === 0) return (
-              <motion.button
-                key={card.label}
-                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }} transition={{ duration: 0.5, delay: 0 }}
-                onClick={() => scrollToProducts(card.cat)}
-                className="relative aspect-[2/3] rounded-2xl overflow-hidden group cursor-pointer shadow-md hover:shadow-2xl active:scale-95 transition-all duration-300"
-                data-testid={`cat-card-${i}`}
-              >
-                {/* Full-bleed cover photo */}
-                <img
-                  src={card.img}
-                  alt={card.label}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  style={{ objectPosition: card.pos }}
-                  draggable={false}
-                />
-                {/* Rich bottom gradient for text legibility */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-                {/* Text block — bottom right, RTL */}
-                <div className="absolute bottom-0 inset-x-0 px-4 py-5 text-right">
-                  {/* English label + gold underline */}
+          {categoryCards.map((card, i) => (
+            <motion.button
+              key={card.label}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
+              onClick={() => scrollToProducts(card.cat)}
+              className="relative aspect-[2/3] rounded-2xl overflow-hidden group cursor-pointer shadow-md hover:shadow-2xl active:scale-95 transition-all duration-300"
+              data-testid={`cat-card-${i}`}
+            >
+              {/* Full-bleed cover photo */}
+              <img
+                src={card.img}
+                alt={card.label}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                style={{ objectPosition: card.pos }}
+                draggable={false}
+              />
+              {/* Rich bottom gradient for text legibility */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+              {/* Text block — bottom right, RTL */}
+              <div className="absolute bottom-0 inset-x-0 px-4 py-5 text-right">
+                {card.sub && (
                   <div className="inline-flex flex-col items-end mb-2">
                     <p className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.32em] font-sans">
-                      {card.sub || "Newborn Collection"}
+                      {card.sub}
                     </p>
                     <span className="block h-px w-full opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
                   </div>
-                  {/* Arabic category name — large serif */}
-                  <p
-                    className="text-white font-bold text-2xl md:text-3xl leading-tight drop-shadow-md"
-                    style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
-                  >
-                    {card.label}
-                  </p>
-                </div>
-              </motion.button>
-            );
-
-            /* ── Regular cards (unchanged) ── */
-            return (
-              <motion.button
-                key={card.label}
-                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.1 }}
-                onClick={() => scrollToProducts(card.cat)}
-                className="relative aspect-[2/3] rounded-2xl overflow-hidden group cursor-pointer shadow-sm hover:shadow-xl transition-shadow"
-                data-testid={`cat-card-${i}`}
-              >
-                {/* Real photo background */}
-                <div
-                  className="absolute inset-0 transition-transform duration-700 group-hover:scale-105"
-                  style={{
-                    backgroundImage: `url(${card.img})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: card.pos,
-                  }}
-                />
-                {/* Bottom label overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/75 via-primary/10 to-transparent" />
-                <div className="absolute bottom-0 inset-x-0 px-4 py-5 text-right">
-                  <p className="font-serif text-white font-semibold text-base md:text-lg leading-snug">{card.label}</p>
-                  <p className="text-white/60 text-[10px] md:text-xs font-sans tracking-widest mt-0.5">{card.sub}</p>
-                </div>
-              </motion.button>
-            );
-          })}
+                )}
+                <p
+                  className="text-white font-bold text-2xl md:text-3xl leading-tight drop-shadow-md"
+                  style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
+                >
+                  {card.label}
+                </p>
+              </div>
+            </motion.button>
+          ))}
         </div>
       </section>
 
