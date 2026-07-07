@@ -698,13 +698,17 @@ export default function App() {
                   </span>
                 </motion.div>
               )}
-              {/* Label */}
-              <motion.p
+              {/* Label + gold underline */}
+              <motion.div
                 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.35em] mb-2.5 font-sans drop-shadow"
+                className="mb-3 inline-flex flex-col items-end gap-1"
               >
-                Iris Kids Boutique
-              </motion.p>
+                <p className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.35em] font-sans drop-shadow">
+                  Iris Kids Boutique
+                </p>
+                {/* Gold divider line */}
+                <span className="block h-px w-10 opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
+              </motion.div>
               {/* Main title — serif display font for boutique feel */}
               <motion.h1
                 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
@@ -731,7 +735,8 @@ export default function App() {
                 <motion.button
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
                   onClick={() => scrollToProducts(currentSlide.cat!)}
-                  className="bg-white/95 text-primary px-8 py-3 rounded-full font-semibold text-sm md:text-base hover:bg-white transition-all hover:-translate-y-0.5 shadow-lg"
+                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base transition-all hover:-translate-y-0.5 shadow-lg hover:bg-white/10 backdrop-blur-sm"
+                  style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
                   data-testid={`hero-cta-${safeHeroIndex}`}
                 >
                   {currentSlide.cta || "تسوقي الآن"}
