@@ -13,9 +13,21 @@
     <meta name="twitter:title" content="Iris Kids Boutique" />
     <meta name="twitter:description" content="Iris Kids Boutique — built on Replit. Update this description to reflect the app." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Preconnect to Google Fonts servers as early as possible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!--
+      Load ALL fonts via <link> in HTML (not CSS @import) so the browser
+      discovers and fetches them at the earliest possible point in the
+      render pipeline — before any CSS file is even parsed.
+      display=swap keeps text visible immediately with a fallback font.
+    -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap"
+    />
   </head>
   <body>
     <div id="root"></div>

@@ -1,5 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap');
 @import "tailwindcss";
+
+/*
+  Fonts are loaded via <link> in index.html (not @import here) so the browser
+  discovers them as early as possible. display=swap is set on the Google Fonts URL.
+
+  The @font-face below overrides the built-in "Georgia" metrics to approximate
+  Cormorant Garamond Italic, minimising layout shift (CLS) while the web font loads.
+  size-adjust scales the fallback glyph box so line heights and widths stay close
+  to the final rendered size.
+*/
+@font-face {
+  font-family: "Georgia";
+  src: local("Georgia");
+  font-style: italic;
+  font-weight: 400 700;
+  size-adjust: 93%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
