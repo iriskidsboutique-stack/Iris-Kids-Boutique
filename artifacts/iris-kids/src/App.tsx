@@ -534,10 +534,10 @@ export default function App() {
         {/* Force LTR visual layout to match Tots, even on RTL page */}
         <div
           dir="ltr"
-          className="max-w-screen-xl mx-auto px-5 md:px-10 grid grid-cols-3 items-center py-4 md:py-5"
+          className="max-w-screen-xl mx-auto px-5 md:px-10 flex items-center py-4 md:py-5"
         >
-          {/* Col 1 — LEFT: ☰  🔍 */}
-          <div className="flex items-center gap-3">
+          {/* Col 1 — LEFT: ☰  🔍 — flex-1 ensures symmetric width with Col 3 */}
+          <div className="flex items-center gap-3 flex-1">
             <button
               onClick={() => setMenuOpen(true)}
               className="hover:opacity-60 transition-opacity"
@@ -573,8 +573,8 @@ export default function App() {
             </span>
           </button>
 
-          {/* Col 3 — RIGHT: 👤  ♡  🛍 */}
-          <div className="flex items-center gap-3 justify-end">
+          {/* Col 3 — RIGHT: 👤  ♡  🛍 — flex-1 matches Col 1 width for true center */}
+          <div className="flex items-center gap-3 justify-end flex-1">
             <button className="hover:opacity-60 transition-opacity" data-testid="btn-user">
               <User className="w-5 h-5 text-foreground/70" strokeWidth={1.6} />
             </button>
