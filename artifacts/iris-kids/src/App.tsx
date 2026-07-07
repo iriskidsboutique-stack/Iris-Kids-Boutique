@@ -314,7 +314,7 @@ export default function App() {
   const [adminOpen, setAdminOpen]     = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const { data: apiProducts } = useListProducts();
-  const { data: apiSlides } = useListHeroSlides();
+  const { data: apiSlides, isLoading: isHeroLoading } = useListHeroSlides();
   const { data: apiCategories } = useListCategories();
   const customProducts: Product[] = (apiProducts ?? []).map(p => ({
     id: p.id,
@@ -630,8 +630,14 @@ export default function App() {
       </header>
 
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
+      {isHeroLoading && (
+        <div
+          className="relative w-full h-[62vh] md:h-[80vh] bg-primary/10 animate-pulse"
+          data-testid="hero-skeleton"
+        />
+      )}
       <section
-        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none"
+        className={`relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none${isHeroLoading ? " hidden" : ""}`}
         style={{ touchAction: "pan-y" }}
         data-testid="hero"
         onTouchStart={e => { heroDragStart.current = e.touches[0]!.clientX; }}
