@@ -698,25 +698,33 @@ export default function App() {
                   </span>
                 </motion.div>
               )}
+              {/* Label */}
               <motion.p
                 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                className="text-white/80 text-xs md:text-sm uppercase tracking-[0.2em] mb-2 font-sans drop-shadow"
+                className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.35em] mb-2.5 font-sans drop-shadow"
               >
                 Iris Kids Boutique
               </motion.p>
+              {/* Main title — serif display font for boutique feel */}
               <motion.h1
                 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
-                className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-3 drop-shadow-md"
+                className="text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-[1.1] mb-4 drop-shadow-md"
                 style={{ fontFamily: "var(--app-font-display)" }}
               >
                 {currentSlide.title}
               </motion.h1>
+              {/* Subtitle — lighter weight, smaller, does not compete with title */}
               {currentSlide.subtitle && (
                 <motion.p
                   initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}
-                  className="text-white/85 text-sm md:text-lg mb-7 font-sans leading-relaxed drop-shadow"
+                  className="text-white/75 text-xs md:text-sm font-light mb-7 font-sans leading-loose drop-shadow tracking-wide"
                 >
-                  {currentSlide.subtitle}
+                  {currentSlide.subtitle.split("\n").map((line, i, arr) => (
+                    <span key={i}>
+                      {line}
+                      {i < arr.length - 1 && <br />}
+                    </span>
+                  ))}
                 </motion.p>
               )}
               {currentSlide.cat && (
