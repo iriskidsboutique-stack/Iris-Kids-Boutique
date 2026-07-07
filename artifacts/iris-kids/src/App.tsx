@@ -334,12 +334,14 @@ export default function App() {
   }));
   const [activeNav, setActiveNav]     = useState("الكل");
   const [heroSlide, setHeroSlide]     = useState(0);
+  const [heroTimerKey, setHeroTimerKey] = useState(0);
   const [announcement, setAnnouncement] = useState(0);
   const [addedId, setAddedId]         = useState<number | null>(null);
   const [scrolled, setScrolled]       = useState(false);
   const [searchOpen, setSearchOpen]   = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef                     = useRef<HTMLInputElement>(null);
+  const heroDragStart                 = useRef<number | null>(null);
 
   const allProducts = customProducts;
 
@@ -380,11 +382,16 @@ export default function App() {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
+  const goToSlide = useCallback((idx: number) => {
+    setHeroSlide(idx);
+    setHeroTimerKey(k => k + 1);
+  }, []);
+
   useEffect(() => {
     if (heroSlides.length <= 1) return;
     const t = setInterval(() => setHeroSlide(p => (p + 1) % heroSlides.length), 5000);
     return () => clearInterval(t);
-  }, [heroSlides.length]);
+  }, [heroSlides.length, heroTimerKey]);
 
   useEffect(() => {
     const t = setInterval(() => setAnnouncement(p => (p + 1) % announcements.length), 4000);
@@ -621,33 +628,52 @@ export default function App() {
       </header>
 
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
-      <section className="relative w-full h-[56vh] md:h-[78vh] overflow-hidden group" data-testid="hero">
-        <AnimatePresence mode="wait">
+      <section
+        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none"
+        data-testid="hero"
+        onPointerDown={e => { heroDragStart.current = e.clientX; }}
+        onPointerUp={e => {
+          if (heroDragStart.current === null) return;
+          const dx = e.clientX - heroDragStart.current;
+          if (Math.abs(dx) > 48) {
+            goToSlide(dx < 0
+              ? (safeHeroIndex + 1) % heroSlides.length
+              : (safeHeroIndex - 1 + heroSlides.length) % heroSlides.length
+            );
+          }
+          heroDragStart.current = null;
+        }}
+        onPointerLeave={() => { heroDragStart.current = null; }}
+      >
+        <AnimatePresence mode="sync">
           <motion.div
             key={safeHeroIndex}
-            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 1.1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.75, ease: "easeInOut" }}
             className="absolute inset-0"
           >
-            {/* Real photo background */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: `url(${currentSlide.img})`,
-                backgroundSize: "cover",
-                backgroundPosition: currentSlide.pos,
-              }}
+            {/* Photo — object-fit cover for uniform crop regardless of source ratio */}
+            <img
+              src={currentSlide.img}
+              alt={currentSlide.title}
+              className="absolute inset-0 w-full h-full object-cover"
+              style={{ objectPosition: currentSlide.pos }}
+              draggable={false}
             />
-            {/* Navy gradient overlay — left side (RTL: text is on the right) */}
+
+            {/* Side gradient overlay (navy) */}
             <div className={`absolute inset-0 bg-gradient-to-l ${currentSlide.overlay}`} />
-            {/* Bottom fade */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent" />
+
+            {/* Bottom text-contrast gradient — ensures legibility on light/white photos */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
 
             {/* Text — bottom right (RTL start) */}
-            <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-10 md:pb-16 max-w-lg text-right">
+            <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-14 md:pb-20 max-w-lg text-right">
               {currentSlide.promoText && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }}
+                  initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}
                   className="inline-block mb-3"
                 >
                   <span
@@ -660,29 +686,29 @@ export default function App() {
                 </motion.div>
               )}
               <motion.p
-                initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                className="text-primary-foreground/80 text-xs md:text-sm uppercase tracking-[0.2em] mb-2 font-sans"
+                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                className="text-white/80 text-xs md:text-sm uppercase tracking-[0.2em] mb-2 font-sans drop-shadow"
               >
                 Iris Kids Boutique
               </motion.p>
               <motion.h1
-                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-                className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-3"
+                initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
+                className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight mb-3 drop-shadow-md"
                 style={{ fontFamily: "var(--app-font-display)" }}
               >
                 {currentSlide.title}
               </motion.h1>
               {currentSlide.subtitle && (
                 <motion.p
-                  initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
-                  className="text-white/75 text-sm md:text-lg mb-7 font-sans leading-relaxed"
+                  initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}
+                  className="text-white/85 text-sm md:text-lg mb-7 font-sans leading-relaxed drop-shadow"
                 >
                   {currentSlide.subtitle}
                 </motion.p>
               )}
               {currentSlide.cat && (
                 <motion.button
-                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
                   onClick={() => scrollToProducts(currentSlide.cat!)}
                   className="bg-white/95 text-primary px-8 py-3 rounded-full font-semibold text-sm md:text-base hover:bg-white transition-all hover:-translate-y-0.5 shadow-lg"
                   data-testid={`hero-cta-${safeHeroIndex}`}
@@ -695,23 +721,35 @@ export default function App() {
         </AnimatePresence>
 
         {/* Arrows */}
-        <button onClick={() => setHeroSlide(p => (p - 1 + heroSlides.length) % heroSlides.length)}
+        <button
+          onClick={() => goToSlide((safeHeroIndex - 1 + heroSlides.length) % heroSlides.length)}
           className="absolute right-3 md:right-5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-white"
-          data-testid="btn-hero-prev">
+          data-testid="btn-hero-prev"
+        >
           <ChevronRight className="w-5 h-5 text-primary" />
         </button>
-        <button onClick={() => setHeroSlide(p => (p + 1) % heroSlides.length)}
+        <button
+          onClick={() => goToSlide((safeHeroIndex + 1) % heroSlides.length)}
           className="absolute left-3 md:left-5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-white"
-          data-testid="btn-hero-next">
+          data-testid="btn-hero-next"
+        >
           <ChevronLeft className="w-5 h-5 text-primary" />
         </button>
 
-        {/* Dots */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        {/* Dots — visible round indicators */}
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5">
           {heroSlides.map((_, i) => (
-            <button key={i} onClick={() => setHeroSlide(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${safeHeroIndex === i ? "w-8 bg-white" : "w-1.5 bg-white/50 hover:bg-white/70"}`}
-              data-testid={`hero-dot-${i}`} />
+            <button
+              key={i}
+              onClick={() => goToSlide(i)}
+              aria-label={`الشريحة ${i + 1}`}
+              className={`rounded-full transition-all duration-400 ${
+                safeHeroIndex === i
+                  ? "w-3 h-3 bg-white shadow"
+                  : "w-2.5 h-2.5 bg-white/40 border border-white/50 hover:bg-white/65"
+              }`}
+              data-testid={`hero-dot-${i}`}
+            />
           ))}
         </div>
       </section>
