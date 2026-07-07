@@ -630,10 +630,23 @@ export default function App() {
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
       <section
         className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none"
+        style={{ touchAction: "pan-y" }}
         data-testid="hero"
-        onPointerDown={e => { heroDragStart.current = e.clientX; }}
-        onPointerUp={e => {
+        onTouchStart={e => { heroDragStart.current = e.touches[0]!.clientX; }}
+        onTouchEnd={e => {
           if (heroDragStart.current === null) return;
+          const dx = e.changedTouches[0]!.clientX - heroDragStart.current;
+          if (Math.abs(dx) > 48) {
+            goToSlide(dx < 0
+              ? (safeHeroIndex + 1) % heroSlides.length
+              : (safeHeroIndex - 1 + heroSlides.length) % heroSlides.length
+            );
+          }
+          heroDragStart.current = null;
+        }}
+        onPointerDown={e => { if (e.pointerType !== "touch") heroDragStart.current = e.clientX; }}
+        onPointerUp={e => {
+          if (e.pointerType === "touch" || heroDragStart.current === null) return;
           const dx = e.clientX - heroDragStart.current;
           if (Math.abs(dx) > 48) {
             goToSlide(dx < 0
@@ -643,7 +656,7 @@ export default function App() {
           }
           heroDragStart.current = null;
         }}
-        onPointerLeave={() => { heroDragStart.current = null; }}
+        onPointerLeave={e => { if (e.pointerType !== "touch") heroDragStart.current = null; }}
       >
         <AnimatePresence mode="sync">
           <motion.div
