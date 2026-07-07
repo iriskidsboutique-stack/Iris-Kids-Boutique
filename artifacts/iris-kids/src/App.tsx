@@ -566,7 +566,9 @@ export default function App() {
             >
               Iris Kids Boutique
             </span>
-            <span className="text-[11px] text-foreground/45 tracking-[0.18em] mt-0.5 font-sans italic text-center w-full">
+            <span className="text-[11px] text-foreground/45 tracking-[0.18em] mt-0.5 text-center w-full"
+              style={{ fontFamily: "'Cormorant Garamond', 'Playfair Display', Georgia, serif", fontStyle: "italic", fontWeight: 400 }}
+            >
               chic clothes for little ones
             </span>
           </button>
