@@ -706,8 +706,8 @@ export default function App() {
                 <p className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.35em] font-sans drop-shadow">
                   Iris Kids Boutique
                 </p>
-                {/* Gold divider line */}
-                <span className="block h-px w-10 opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
+                {/* Gold divider line — matches label width */}
+                <span className="block h-px w-full opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
               </motion.div>
               {/* Main title — serif display font for boutique feel */}
               <motion.h1
