@@ -196,6 +196,7 @@ export default function AdminPanel({ onClose }: Props) {
   const [saved, setSaved]       = useState(false);
   const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
+  const catImgRef               = useRef<HTMLInputElement>(null);
 
   const [slideForm, setSlideForm] = useState<SlideForm | null>(null);
   const [slideError, setSlideError] = useState("");
@@ -203,7 +204,7 @@ export default function AdminPanel({ onClose }: Props) {
 
   const [newCatName, setNewCatName] = useState("");
   const [newCatNameEn, setNewCatNameEn] = useState("");
-  const [editCat, setEditCat] = useState<{ id: number; name: string; nameEn: string } | null>(null);
+  const [editCat, setEditCat] = useState<{ id: number; name: string; nameEn: string; image: string | null } | null>(null);
   const [catError, setCatError] = useState("");
 
   const queryClient = useQueryClient();
@@ -291,6 +292,18 @@ export default function AdminPanel({ onClose }: Props) {
 
   const removeImage = (idx: number) =>
     setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
+
+  const handleCatImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const url = ev.target?.result as string;
+      setEditCat(ec => ec ? { ...ec, image: url } : ec);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const toggleSoldOut = (productId: number, size: string, current: string[]) => {
     const next = current.includes(size)
@@ -393,7 +406,7 @@ export default function AdminPanel({ onClose }: Props) {
         data: {
           name: editCat.name.trim(),
           nameEn: editCat.nameEn.trim() || null,
-          image: existing?.image ?? null,
+          image: editCat.image,
           sortOrder: existing?.sortOrder ?? 0,
         },
       },
@@ -1155,8 +1168,45 @@ export default function AdminPanel({ onClose }: Props) {
                   <div className="divide-y divide-border/30 border border-border/40 rounded-2xl overflow-hidden">
                     {(cats ?? []).map(c => (
                       <div key={c.id} className="px-4 py-3" data-testid={`cat-row-${c.id}`}>
+                        {/* hidden file input — one per panel, shared */}
+                        {editCat?.id === c.id && (
+                          <input ref={catImgRef} type="file" accept="image/*" onChange={handleCatImage} className="hidden" data-testid={`input-cat-img-${c.id}`} />
+                        )}
                         {editCat?.id === c.id ? (
-                          <div className="space-y-2">
+                          <div className="space-y-3">
+                            {/* Cover image upload */}
+                            <div>
+                              <p className="text-[10px] font-semibold text-foreground/40 uppercase tracking-widest mb-1.5">صورة الغلاف في صفحة التشكيلات</p>
+                              {editCat.image ? (
+                                <div className="relative w-full aspect-[3/2] rounded-xl overflow-hidden bg-muted">
+                                  <img src={editCat.image} alt="" className="w-full h-full object-cover" />
+                                  <div className="absolute inset-0 flex items-end justify-between gap-2 p-2">
+                                    <button
+                                      onClick={() => catImgRef.current?.click()}
+                                      className="flex-1 py-1.5 rounded-lg bg-black/60 text-white text-[11px] font-medium flex items-center justify-center gap-1 hover:bg-black/80 transition-colors"
+                                    >
+                                      <Upload className="w-3 h-3" />
+                                      تغيير الصورة
+                                    </button>
+                                    <button
+                                      onClick={() => setEditCat(ec => ec ? { ...ec, image: null } : ec)}
+                                      className="px-3 py-1.5 rounded-lg bg-red-500/80 text-white text-[11px] font-medium hover:bg-red-600 transition-colors"
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <button
+                                  onClick={() => catImgRef.current?.click()}
+                                  className="w-full aspect-[3/2] rounded-xl border-2 border-dashed border-border hover:border-secondary/60 transition-colors flex flex-col items-center justify-center gap-1.5 bg-muted/30"
+                                  data-testid={`btn-upload-cat-img-${c.id}`}
+                                >
+                                  <ImageIcon className="w-6 h-6 text-foreground/25" />
+                                  <span className="text-xs text-foreground/40">انقري لرفع صورة الغلاف</span>
+                                </button>
+                              )}
+                            </div>
                             <input
                               value={editCat.name}
                               onChange={e => setEditCat(ec => ec ? { ...ec, name: e.target.value } : ec)}
@@ -1191,12 +1241,19 @@ export default function AdminPanel({ onClose }: Props) {
                           </div>
                         ) : (
                           <div className="flex items-center gap-3">
+                            {/* Thumbnail preview */}
+                            <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted shrink-0 border border-border/40">
+                              {c.image
+                                ? <img src={c.image} alt="" className="w-full h-full object-cover" />
+                                : <div className="w-full h-full flex items-center justify-center"><ImageIcon className="w-5 h-5 text-foreground/20" /></div>
+                              }
+                            </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold truncate">{c.name}</p>
                               {c.nameEn && <p className="text-[11px] text-foreground/40" dir="ltr">{c.nameEn}</p>}
                             </div>
                             <button
-                              onClick={() => { setCatError(""); setEditCat({ id: c.id, name: c.name, nameEn: c.nameEn ?? "" }); }}
+                              onClick={() => { setCatError(""); setEditCat({ id: c.id, name: c.name, nameEn: c.nameEn ?? "", image: c.image ?? null }); }}
                               className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors"
                               data-testid={`btn-edit-cat-${c.id}`}
                             >
