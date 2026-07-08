@@ -9,19 +9,9 @@ interface Props {
   onAddToCart: (item: CartItem) => void;
 }
 
-/** Split description into keyword chips — stored as pipe-separated by admin */
-function descriptionToChips(text: string): string[] {
+/** Split description into tags — stored as pipe-separated by admin */
+function descriptionToTags(text: string): string[] {
   return text.split("|").map(s => s.trim()).filter(Boolean);
-}
-
-/** Wrap number+percent so bidi can't move % to the front */
-function renderChipText(text: string) {
-  const parts = text.split(/(\d+[%٪])/g);
-  return parts.map((part, i) =>
-    /^\d+[%٪]$/.test(part)
-      ? <span key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{part}</span>
-      : part
-  );
 }
 
 export default function ProductModal({ product, onClose, onAddToCart }: Props) {
@@ -182,20 +172,15 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
               {product.category}
             </span>
 
-            {/* 3. Description chips — gold luxury tags */}
-            {product.description && (
-              <div className="flex flex-wrap gap-2" dir="rtl">
-                {descriptionToChips(product.description).map((chip, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center px-4 py-1.5 rounded-full font-serif text-sm font-semibold tracking-wide transition-all"
-                    style={{
-                      border: "1.5px solid hsl(38 52% 60%)",
-                      color: "hsl(38 42% 38%)",
-                      background: "transparent",
-                    }}
-                  >
-                    {renderChipText(chip)}
+            {/* 3. Description tags — emoji + text inline strip */}
+            {product.description && descriptionToTags(product.description).length > 0 && (
+              <div className="flex flex-wrap items-center text-sm leading-relaxed" dir="rtl">
+                {descriptionToTags(product.description).map((tag, i, arr) => (
+                  <span key={i} className="inline-flex items-center">
+                    <span style={{ color: "hsl(220 20% 32%)" }}>{tag}</span>
+                    {i < arr.length - 1 && (
+                      <span className="mx-2 select-none font-light" style={{ color: "hsl(220 15% 70%)" }}>|</span>
+                    )}
                   </span>
                 ))}
               </div>

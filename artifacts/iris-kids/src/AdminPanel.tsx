@@ -195,6 +195,7 @@ export default function AdminPanel({ onClose }: Props) {
   const [form, setForm]         = useState<FormState>(emptyForm);
   const [sizeInput, setSizeInput] = useState("");
   const [descChipInput, setDescChipInput] = useState("");
+  const [descEmojiInput, setDescEmojiInput] = useState("");
   const [saved, setSaved]       = useState(false);
   const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
@@ -280,10 +281,13 @@ export default function AdminPanel({ onClose }: Props) {
     setForm(f => ({ ...f, sizes: f.sizes.filter(x => x !== s) }));
 
   const addDescChip = () => {
-    const c = descChipInput.trim();
-    if (!c) return;
+    const emoji = descEmojiInput.trim();
+    const text = descChipInput.trim();
+    if (!text) return;
+    const c = emoji ? `${emoji} ${text}` : text;
     setForm(f => f.description.includes(c) ? f : { ...f, description: [...f.description, c] });
     setDescChipInput("");
+    setDescEmojiInput("");
   };
 
   const removeDescChip = (c: string) =>
@@ -898,12 +902,22 @@ export default function AdminPanel({ onClose }: Props) {
                     )}
                   </div>
 
-                  {/* Description chips */}
+                  {/* Description tags */}
                   <div>
                     <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">
                       وصف المنتج — تگات
                     </label>
                     <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="😊"
+                        value={descEmojiInput}
+                        onChange={e => setDescEmojiInput(e.target.value)}
+                        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addDescChip(); } }}
+                        className="w-14 text-center border border-border rounded-xl px-2 py-2.5 text-lg outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card shrink-0"
+                        aria-label="إيموجي"
+                        maxLength={4}
+                      />
                       <input
                         type="text"
                         placeholder="مثال: قطن ١٠٠٪"
@@ -923,21 +937,22 @@ export default function AdminPanel({ onClose }: Props) {
                       </button>
                     </div>
                     {form.description.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2.5">
-                        {form.description.map(chip => (
-                          <span
-                            key={chip}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold font-serif"
-                            style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 42% 38%)", background: "hsl(38 52% 60% / 0.10)" }}
-                          >
-                            {chip}
-                            <button
-                              onClick={() => removeDescChip(chip)}
-                              className="text-foreground/40 hover:text-red-500 transition-colors leading-none"
-                              aria-label="حذف"
-                            >
-                              ×
-                            </button>
+                      <div className="flex flex-wrap items-center gap-x-0 gap-y-2 mt-3 text-sm" style={{ color: "hsl(220 20% 32%)" }}>
+                        {form.description.map((tag, i, arr) => (
+                          <span key={tag} className="inline-flex items-center">
+                            <span className="inline-flex items-center gap-1">
+                              {tag}
+                              <button
+                                onClick={() => removeDescChip(tag)}
+                                className="text-foreground/30 hover:text-red-500 transition-colors leading-none text-xs ms-0.5"
+                                aria-label="حذف"
+                              >
+                                ×
+                              </button>
+                            </span>
+                            {i < arr.length - 1 && (
+                              <span className="mx-2 select-none font-light" style={{ color: "hsl(220 15% 70%)" }}>|</span>
+                            )}
                           </span>
                         ))}
                       </div>
