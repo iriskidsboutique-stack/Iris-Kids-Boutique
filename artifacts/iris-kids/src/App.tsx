@@ -542,9 +542,9 @@ export default function App() {
         {/* Force LTR visual layout to match Tots, even on RTL page */}
         <div
           dir="ltr"
-          className="max-w-screen-xl mx-auto px-5 md:px-10 grid grid-cols-[1fr_auto_1fr] items-center py-4 md:py-5"
+          className="max-w-screen-xl mx-auto px-5 md:px-10 relative flex items-center justify-between py-4 md:py-5"
         >
-          {/* Col 1 — LEFT: ☰  🔍 */}
+          {/* LEFT: ☰  🔍 */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMenuOpen(true)}
@@ -563,10 +563,10 @@ export default function App() {
             </button>
           </div>
 
-          {/* Col 2 — CENTER: Brand name text — justify-self-center guarantees pixel-perfect centering */}
+          {/* CENTER: Brand — absolutely centered so it's never affected by side icon counts */}
           <button
             onClick={() => { setActiveNav("الكل"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            className="justify-self-center flex flex-col items-center text-center leading-none"
+            className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center leading-none pointer-events-auto"
           >
             <span
               className={`font-bold text-foreground tracking-tight transition-all duration-300 ${scrolled ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl"}`}
