@@ -692,11 +692,11 @@ export default function App() {
               draggable={false}
             />
 
-            {/* Side gradient overlay (navy) */}
-            <div className={`absolute inset-0 bg-gradient-to-l ${currentSlide.overlay}`} />
+            {/* Side gradient overlay (navy) — very subtle, right side only */}
+            <div className="absolute inset-y-0 right-0 w-2/3 bg-gradient-to-l from-black/30 via-black/8 to-transparent" />
 
-            {/* Bottom text-contrast gradient — only darkens bottom third where text sits */}
-            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            {/* Bottom text-contrast gradient — only bottom half where text sits */}
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 via-black/8 to-transparent" />
 
             {/* Text — bottom right (RTL start) */}
             <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-14 md:pb-20 max-w-lg text-right">
