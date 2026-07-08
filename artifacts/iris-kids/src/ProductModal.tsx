@@ -176,7 +176,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
             {product.description && descriptionToTags(product.description).length > 0 && (
               <div
                 className="flex flex-wrap text-sm"
-                style={{ alignItems: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
+                style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
                 dir="rtl"
               >
                 {descriptionToTags(product.description).map((tag, i, arr) => (
