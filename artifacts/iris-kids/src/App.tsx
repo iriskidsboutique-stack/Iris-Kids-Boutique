@@ -41,7 +41,7 @@ const defaultHeroSlides: Slide[] = [
   {
     img:      navyProductsImg,
     pos:      "50% 30%",
-    overlay:  "from-primary/60 via-primary/20 to-transparent",
+    overlay:  "from-primary/18 via-primary/5 to-transparent",
     title:    "أطقم المواليد",
     subtitle: "أناقة من اليوم الأول — قطن ناعم وتفاصيل راقية",
     cta:      "اكتشفي التشكيلة",
@@ -50,7 +50,7 @@ const defaultHeroSlides: Slide[] = [
   {
     img:      pastelProductsImg,
     pos:      "50% 40%",
-    overlay:  "from-primary/50 via-primary/15 to-transparent",
+    overlay:  "from-primary/15 via-primary/5 to-transparent",
     title:    "تشكيلة البنات",
     subtitle: "ألوان باستيل ناعمة — رومبر وفساتين مميزة",
     cta:      "تسوقي الآن",
@@ -349,7 +349,7 @@ export default function App() {
     ? apiSlides.map(s => ({
         img: s.image,
         pos: "50% 50%",
-        overlay: "from-primary/55 via-primary/20 to-transparent",
+        overlay: "from-primary/15 via-primary/5 to-transparent",
         title: s.title,
         subtitle: s.subtitle,
         cta: s.ctaText,
@@ -695,8 +695,8 @@ export default function App() {
             {/* Side gradient overlay (navy) */}
             <div className={`absolute inset-0 bg-gradient-to-l ${currentSlide.overlay}`} />
 
-            {/* Bottom text-contrast gradient — ensures legibility on light/white photos */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
+            {/* Bottom text-contrast gradient — only darkens bottom third where text sits */}
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
             {/* Text — bottom right (RTL start) */}
             <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-14 md:pb-20 max-w-lg text-right">
