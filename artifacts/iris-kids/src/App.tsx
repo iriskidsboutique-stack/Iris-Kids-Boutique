@@ -980,18 +980,24 @@ export default function App() {
                     {/* Info */}
                     <div className="p-3 space-y-2.5 text-center">
                       <div>
-                        <h3 className="font-serif text-sm md:text-[15px] font-semibold text-primary leading-snug">{prod.name}</h3>
+                        {/* unicode-bidi:isolate + dir=rtl prevents mixed Arabic/English names from reordering */}
+                        <h3
+                          className="font-serif text-sm md:text-[15px] font-semibold text-primary leading-snug"
+                          dir="rtl"
+                          style={{ unicodeBidi: "isolate" }}
+                        >{prod.name}</h3>
                         {prod.discountPercent ? (
-                          <div className="flex items-center justify-center gap-2 mt-1">
+                          <div className="flex items-center justify-center gap-2 mt-1" dir="ltr">
                             <span className="line-through text-foreground/35 text-xs md:text-sm font-sans">₪{prod.price}</span>
                             <span className="font-bold text-sm md:text-base font-sans" style={{ color: prod.discountColor || "#dc2626" }}>₪{effectivePrice(prod)}</span>
                           </div>
                         ) : (
-                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-1 font-medium">₪{prod.price}</p>
+                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-1 font-medium" dir="ltr">₪{prod.price}</p>
                         )}
                       </div>
                       <button
                         onClick={e => { e.stopPropagation(); setSelectedProduct(prod); }}
+                        dir="rtl"
                         className={`w-full py-2.5 rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
                           justAdded
                             ? "bg-[#25D366]/20 text-[#25D366] border border-[#25D366]/30"
@@ -999,7 +1005,8 @@ export default function App() {
                         }`}
                         data-testid={`add-to-cart-${prod.id}`}
                       >
-                        {justAdded ? "✓ تمت الإضافة" : (<><Plus className="w-3.5 h-3.5" />أضيفي للسلة</>)}
+                        {/* RTL: text first in JSX → appears on right; icon second → appears on left */}
+                        {justAdded ? "✓ تمت الإضافة" : (<>أضيفي للسلة<Plus className="w-3.5 h-3.5" /></>)}
                       </button>
                     </div>
                   </motion.div>
