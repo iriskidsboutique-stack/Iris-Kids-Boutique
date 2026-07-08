@@ -9,6 +9,16 @@ interface Props {
   onAddToCart: (item: CartItem) => void;
 }
 
+/** Wrap number+percent patterns so bidi algorithm can't move the % to the front */
+function renderDescription(text: string) {
+  const parts = text.split(/(\d+%)/g);
+  return parts.map((part, i) =>
+    /^\d+%$/.test(part)
+      ? <span key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{part}</span>
+      : part
+  );
+}
+
 export default function ProductModal({ product, onClose, onAddToCart }: Props) {
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
@@ -125,43 +135,53 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
 
           {/* Info */}
           <div className="px-5 pt-5 pb-2 space-y-4">
-            {/* Name + price */}
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="font-serif text-2xl font-bold text-primary leading-snug">
-                {product.name}
-              </h2>
-              {product.discountPercent ? (
-                <span className="shrink-0 flex flex-col items-end">
-                  <span className="font-serif text-base text-foreground/40 line-through leading-tight">
-                    ₪{product.price}
-                  </span>
-                  <span
-                    className="font-serif text-2xl font-bold leading-tight"
-                    style={{ color: product.discountColor || "#dc2626" }}
-                    data-testid="modal-discounted-price"
-                  >
-                    ₪{effectivePrice(product)}
-                  </span>
+
+            {/* 1. Title */}
+            <h2
+              className="font-serif text-2xl font-bold text-primary leading-snug"
+              dir="rtl"
+              style={{ unicodeBidi: "isolate" }}
+            >
+              {product.name}
+            </h2>
+
+            {/* 2. Price — directly under title, right-aligned, side-by-side */}
+            {product.discountPercent ? (
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="font-bold text-2xl font-sans shrink-0 whitespace-nowrap"
+                  dir="ltr"
+                  style={{ color: product.discountColor || "#dc2626" }}
+                  data-testid="modal-discounted-price"
+                >
+                  ₪{effectivePrice(product)}
                 </span>
-              ) : (
-                <span className="font-serif text-2xl font-bold text-primary shrink-0">
+                <span
+                  className="text-base text-foreground/40 line-through font-sans shrink-0 whitespace-nowrap"
+                  dir="ltr"
+                >
                   ₪{product.price}
                 </span>
-              )}
-            </div>
+              </div>
+            ) : (
+              <span
+                className="font-sans text-2xl font-bold text-primary block whitespace-nowrap"
+                dir="ltr"
+              >
+                ₪{product.price}
+              </span>
+            )}
 
-            {/* Category */}
+            {/* Category pill */}
             <span className="inline-block text-xs text-foreground/40 border border-border/50 rounded-full px-3 py-1 font-sans">
               {product.category}
             </span>
 
-            {/* Description */}
+            {/* 3. Description — plain text, no box */}
             {product.description && (
-              <div className="bg-muted/50 rounded-2xl p-4">
-                <p className="text-sm md:text-base text-foreground/70 leading-relaxed font-sans">
-                  {product.description}
-                </p>
-              </div>
+              <p className="text-sm md:text-base text-foreground/70 leading-relaxed font-sans">
+                {renderDescription(product.description)}
+              </p>
             )}
 
             {/* Size selector */}
@@ -215,6 +235,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
           <button
             onClick={handleAdd}
             disabled={allSoldOut}
+            dir="rtl"
             className={`w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2.5 transition-all ${
               added
                 ? "bg-green-500/15 text-green-600 border border-green-400/30"
@@ -232,8 +253,8 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
               "نفدت الكمية"
             ) : (
               <>
-                <Plus className="w-4 h-4" />
                 أضيفي للسلة
+                <Plus className="w-4 h-4" />
                 {selectedSize && (
                   <span className="text-primary-foreground/60 text-sm font-normal">
                     — {selectedSize}
