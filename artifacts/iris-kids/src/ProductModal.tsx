@@ -9,11 +9,19 @@ interface Props {
   onAddToCart: (item: CartItem) => void;
 }
 
-/** Wrap number+percent patterns so bidi algorithm can't move the % to the front */
-function renderDescription(text: string) {
-  const parts = text.split(/(\d+%)/g);
+/** Split description into keyword chips */
+function descriptionToChips(text: string): string[] {
+  return text
+    .split(/[،,،\-\/|•·\n]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+/** Wrap number+percent so bidi can't move % to the front */
+function renderChipText(text: string) {
+  const parts = text.split(/(\d+[%٪])/g);
   return parts.map((part, i) =>
-    /^\d+%$/.test(part)
+    /^\d+[%٪]$/.test(part)
       ? <span key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>{part}</span>
       : part
   );
@@ -177,11 +185,23 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
               {product.category}
             </span>
 
-            {/* 3. Description — plain text, no box */}
+            {/* 3. Description chips — gold luxury tags */}
             {product.description && (
-              <p className="text-sm md:text-base text-foreground/70 leading-relaxed font-sans">
-                {renderDescription(product.description)}
-              </p>
+              <div className="flex flex-wrap gap-2" dir="rtl">
+                {descriptionToChips(product.description).map((chip, i) => (
+                  <span
+                    key={i}
+                    className="inline-flex items-center px-4 py-1.5 rounded-full font-serif text-sm font-semibold tracking-wide transition-all"
+                    style={{
+                      border: "1.5px solid hsl(38 52% 60%)",
+                      color: "hsl(38 42% 38%)",
+                      background: "hsl(38 52% 60% / 0.10)",
+                    }}
+                  >
+                    {renderChipText(chip)}
+                  </span>
+                ))}
+              </div>
             )}
 
             {/* Size selector */}
