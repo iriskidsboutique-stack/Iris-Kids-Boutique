@@ -174,12 +174,30 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
 
             {/* 3. Description tags — emoji + text inline strip */}
             {product.description && descriptionToTags(product.description).length > 0 && (
-              <div className="flex flex-wrap items-center text-sm leading-relaxed" dir="rtl">
+              <div
+                className="flex flex-wrap text-sm"
+                style={{ alignItems: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
+                dir="rtl"
+              >
                 {descriptionToTags(product.description).map((tag, i, arr) => (
-                  <span key={i} className="inline-flex items-center">
-                    <span style={{ color: "hsl(220 20% 32%)" }}>{tag}</span>
+                  <span
+                    key={i}
+                    style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}>{tag}</span>
                     {i < arr.length - 1 && (
-                      <span className="mx-2 select-none font-light" style={{ color: "hsl(220 15% 70%)" }}>|</span>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          lineHeight: 1,
+                          margin: "0 8px",
+                          color: "hsl(220 15% 70%)",
+                          fontWeight: 300,
+                          userSelect: "none",
+                        }}
+                      >|</span>
                     )}
                   </span>
                 ))}
