@@ -987,12 +987,19 @@ export default function App() {
                           style={{ unicodeBidi: "isolate" }}
                         >{prod.name}</h3>
                         {prod.discountPercent ? (
-                          <div className="flex items-center justify-center gap-2 mt-1" dir="ltr">
-                            <span className="line-through text-foreground/35 text-xs md:text-sm font-sans">₪{prod.price}</span>
-                            <span className="font-bold text-sm md:text-base font-sans" style={{ color: prod.discountColor || "#dc2626" }}>₪{effectivePrice(prod)}</span>
+                          <div className="flex items-center justify-center gap-2 mt-1">
+                            <span
+                              className="font-bold text-sm md:text-base font-sans shrink-0 whitespace-nowrap"
+                              dir="ltr"
+                              style={{ color: prod.discountColor || "#dc2626" }}
+                            >₪{effectivePrice(prod)}</span>
+                            <span
+                              className="line-through text-foreground/35 text-xs font-sans shrink-0 whitespace-nowrap"
+                              dir="ltr"
+                            >₪{prod.price}</span>
                           </div>
                         ) : (
-                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-1 font-medium" dir="ltr">₪{prod.price}</p>
+                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-1 font-medium whitespace-nowrap" dir="ltr">₪{prod.price}</p>
                         )}
                       </div>
                       <button
