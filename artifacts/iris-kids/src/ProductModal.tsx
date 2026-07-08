@@ -175,7 +175,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
 
             {/* 3. Description tags — icon/emoji + text strip, framed by thin dividers */}
             {product.description && descriptionToTags(product.description).length > 0 && (
-              <div className="border-y border-border/60 py-3.5">
+              <div className="border-b border-border/60 pb-3.5">
                 <div
                   className="flex flex-wrap text-base md:text-lg"
                   style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
@@ -189,8 +189,8 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                         style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}
                       >
                         <span style={{ display: "inline-flex", alignItems: "center", lineHeight: 1, gap: "7px" }}>
-                          {Icon && <Icon style={{ width: "1.2em", height: "1.2em", flexShrink: 0 }} strokeWidth={1.5} />}
                           <span className="font-serif" style={{ lineHeight: 1 }}>{text}</span>
+                          {Icon && <Icon style={{ width: "1.2em", height: "1.2em", flexShrink: 0 }} strokeWidth={1.5} />}
                         </span>
                         {i < arr.length - 1 && (
                           <span
