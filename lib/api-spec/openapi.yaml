@@ -198,6 +198,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiMessage"
+  /hero-slides/reorder:
+    post:
+      operationId: reorderHeroSlides
+      tags: [site]
+      summary: Reorder hero slides (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeroSlideReorderInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
   /hero-slides/{id}:
     put:
       operationId: updateHeroSlide
@@ -391,6 +417,15 @@ components:
       type: http
       scheme: bearer
   schemas:
+    HeroSlideReorderInput:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          description: Slide IDs in desired display order
     HealthStatus:
       type: object
       properties:

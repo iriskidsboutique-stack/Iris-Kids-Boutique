@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { X, Plus, Trash2, Upload, Lock, Package, LogOut, Image as ImageIcon, LayoutGrid, Pencil } from "lucide-react";
+import { X, Plus, Trash2, Upload, Lock, Package, LogOut, Image as ImageIcon, LayoutGrid, Pencil, ChevronUp, ChevronDown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useAdminLogin,
@@ -13,6 +13,7 @@ import {
   useCreateHeroSlide,
   useUpdateHeroSlide,
   useDeleteHeroSlide,
+  useReorderHeroSlides,
   getListHeroSlidesQueryKey,
   useListCategories,
   useCreateCategory,
@@ -219,6 +220,7 @@ export default function AdminPanel({ onClose }: Props) {
   const createSlideMutation = useCreateHeroSlide();
   const updateSlideMutation = useUpdateHeroSlide();
   const deleteSlideMutation = useDeleteHeroSlide();
+  const reorderSlideMutation = useReorderHeroSlides();
   const createCatMutation = useCreateCategory();
   const updateCatMutation = useUpdateCategory();
   const deleteCatMutation = useDeleteCategory();
@@ -383,6 +385,24 @@ export default function AdminPanel({ onClose }: Props) {
   const deleteSlide = (id: number) => {
     deleteSlideMutation.mutate(
       { id },
+      {
+        onSuccess: () => invalidateSlides(),
+        onError: (err) => handleAuthError(err.status),
+      },
+    );
+  };
+
+  const moveSlide = (id: number, dir: "up" | "down") => {
+    if (!slides || slides.length < 2) return;
+    const idx = slides.findIndex(s => s.id === id);
+    if (idx === -1) return;
+    if (dir === "up" && idx === 0) return;
+    if (dir === "down" && idx === slides.length - 1) return;
+    const newOrder = [...slides.map(s => s.id)];
+    const swapWith = dir === "up" ? idx - 1 : idx + 1;
+    [newOrder[idx], newOrder[swapWith]] = [newOrder[swapWith]!, newOrder[idx]!];
+    reorderSlideMutation.mutate(
+      { data: { ids: newOrder } },
       {
         onSuccess: () => invalidateSlides(),
         onError: (err) => handleAuthError(err.status),
@@ -987,9 +1007,30 @@ export default function AdminPanel({ onClose }: Props) {
                     </div>
                   ) : (
                     <div className="divide-y divide-border/30">
-                      {slides.map(s => (
-                        <div key={s.id} className="flex items-center gap-3 px-5 py-3" data-testid={`slide-row-${s.id}`}>
-                          <div className="w-16 h-12 rounded-lg overflow-hidden bg-muted shrink-0">
+                      {slides.map((s, idx) => (
+                        <div key={s.id} className="flex items-center gap-2 px-5 py-3" data-testid={`slide-row-${s.id}`}>
+                          {/* Reorder arrows */}
+                          <div className="flex flex-col gap-0.5 shrink-0">
+                            <button
+                              onClick={() => moveSlide(s.id, "up")}
+                              disabled={idx === 0 || reorderSlideMutation.isPending}
+                              className="p-0.5 rounded text-foreground/30 hover:text-primary disabled:opacity-20 transition-colors"
+                              title="تحريك لأعلى"
+                              data-testid={`btn-slide-up-${s.id}`}
+                            >
+                              <ChevronUp className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => moveSlide(s.id, "down")}
+                              disabled={idx === slides.length - 1 || reorderSlideMutation.isPending}
+                              className="p-0.5 rounded text-foreground/30 hover:text-primary disabled:opacity-20 transition-colors"
+                              title="تحريك لأسفل"
+                              data-testid={`btn-slide-down-${s.id}`}
+                            >
+                              <ChevronDown className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <div className="w-14 h-10 rounded-lg overflow-hidden bg-muted shrink-0">
                             <img src={s.image} alt={s.title} className="w-full h-full object-cover" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -1017,14 +1058,14 @@ export default function AdminPanel({ onClose }: Props) {
                                 category: s.category ?? "",
                               });
                             }}
-                            className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors"
+                            className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors shrink-0"
                             data-testid={`btn-edit-slide-${s.id}`}
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => deleteSlide(s.id)}
-                            className="p-2 rounded-lg text-foreground/40 hover:text-red-500 hover:bg-red-500/5 transition-colors"
+                            className="p-2 rounded-lg text-foreground/40 hover:text-red-500 hover:bg-red-500/5 transition-colors shrink-0"
                             data-testid={`btn-delete-slide-${s.id}`}
                           >
                             <Trash2 className="w-4 h-4" />

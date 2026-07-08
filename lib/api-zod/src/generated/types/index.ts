@@ -13,6 +13,7 @@ export * from './categoryInput';
 export * from './healthStatus';
 export * from './heroSlide';
 export * from './heroSlideInput';
+export * from './heroSlideReorderInput';
 export * from './loginInput';
 export * from './product';
 export * from './productInput';

@@ -197,6 +197,18 @@ export const CreateHeroSlideResponse = zod.object({
 
 
 /**
+ * @summary Reorder hero slides (admin only)
+ */
+export const ReorderHeroSlidesBody = zod.object({
+  "ids": zod.array(zod.number()).describe('Slide IDs in desired display order')
+})
+
+export const ReorderHeroSlidesResponse = zod.object({
+  "error": zod.string()
+})
+
+
+/**
  * @summary Update a hero slide (admin only)
  */
 export const UpdateHeroSlideParams = zod.object({

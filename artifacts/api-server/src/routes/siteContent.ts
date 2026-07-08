@@ -50,6 +50,23 @@ router.post("/hero-slides", requireAdmin, async (req, res) => {
   res.status(201).json(CreateHeroSlideResponse.parse(row));
 });
 
+router.post("/hero-slides/reorder", requireAdmin, async (req, res) => {
+  const { ids } = req.body as { ids?: unknown };
+  if (!Array.isArray(ids) || ids.some(x => !Number.isInteger(x))) {
+    res.status(400).json({ error: "ids must be an array of integers" });
+    return;
+  }
+  await db.transaction(async (tx) => {
+    for (let i = 0; i < ids.length; i++) {
+      await tx
+        .update(heroSlidesTable)
+        .set({ sortOrder: i })
+        .where(eq(heroSlidesTable.id, ids[i] as number));
+    }
+  });
+  res.json({ message: "ok" });
+});
+
 router.put("/hero-slides/:id", requireAdmin, async (req, res) => {
   const id = Number(req.params["id"]);
   if (!Number.isInteger(id)) {

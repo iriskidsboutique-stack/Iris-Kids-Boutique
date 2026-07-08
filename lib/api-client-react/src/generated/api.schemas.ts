@@ -5,6 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface HeroSlideReorderInput {
+  /** Slide IDs in desired display order */
+  ids: number[];
+}
+
 export interface HealthStatus {
   status: string;
 }

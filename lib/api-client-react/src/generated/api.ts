@@ -27,6 +27,7 @@ import type {
   HealthStatus,
   HeroSlide,
   HeroSlideInput,
+  HeroSlideReorderInput,
   LoginInput,
   Product,
   ProductInput,
@@ -642,6 +643,76 @@ export const useCreateHeroSlide = <TError = ErrorType<ApiMessage>,
         TContext
       > => {
       return useMutation(getCreateHeroSlideMutationOptions(options));
+    }
+
+export const getReorderHeroSlidesUrl = () => {
+
+
+
+
+  return `/api/hero-slides/reorder`
+}
+
+/**
+ * @summary Reorder hero slides (admin only)
+ */
+export const reorderHeroSlides = async (heroSlideReorderInput: HeroSlideReorderInput, options?: RequestInit): Promise<ApiMessage> => {
+
+  return customFetch<ApiMessage>(getReorderHeroSlidesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(heroSlideReorderInput)
+  }
+);}
+
+
+
+
+export const getReorderHeroSlidesMutationOptions = <TError = ErrorType<ApiMessage>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reorderHeroSlides>>, TError,{data: BodyType<HeroSlideReorderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reorderHeroSlides>>, TError,{data: BodyType<HeroSlideReorderInput>}, TContext> => {
+
+const mutationKey = ['reorderHeroSlides'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reorderHeroSlides>>, {data: BodyType<HeroSlideReorderInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  reorderHeroSlides(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReorderHeroSlidesMutationResult = NonNullable<Awaited<ReturnType<typeof reorderHeroSlides>>>
+    export type ReorderHeroSlidesMutationBody = BodyType<HeroSlideReorderInput>
+    export type ReorderHeroSlidesMutationError = ErrorType<ApiMessage>
+
+    /**
+ * @summary Reorder hero slides (admin only)
+ */
+export const useReorderHeroSlides = <TError = ErrorType<ApiMessage>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reorderHeroSlides>>, TError,{data: BodyType<HeroSlideReorderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reorderHeroSlides>>,
+        TError,
+        {data: BodyType<HeroSlideReorderInput>},
+        TContext
+      > => {
+      return useMutation(getReorderHeroSlidesMutationOptions(options));
     }
 
 export const getUpdateHeroSlideUrl = (id: number,) => {
