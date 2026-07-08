@@ -362,13 +362,21 @@ export default function App() {
   const categories = apiCategories ?? [];
   const categoryLinks = categories.map(c => ({ label: c.name, cat: c.name }));
   const navLinks = [{ label: "الكل", cat: "الكل" }, ...categoryLinks];
+
+  // Build a map: category name → first available product image (used as auto-fallback)
+  const catFirstImg = (apiProducts ?? []).reduce<Record<string, string>>((acc, p) => {
+    if (!acc[p.category] && p.images.length > 0) acc[p.category] = p.images[0]!;
+    return acc;
+  }, {});
+
   const categoryCards = categories.map((c, i) => {
-    const fallback = fallbackCardImages[i % fallbackCardImages.length]!;
+    const staticFallback = fallbackCardImages[i % fallbackCardImages.length]!;
+    const autoImg = c.image ?? catFirstImg[c.name] ?? staticFallback.img;
     return {
       label: c.name,
       sub: c.nameEn ?? "",
-      img: c.image ?? fallback.img,
-      pos: c.image ? "50% 50%" : fallback.pos,
+      img: autoImg,
+      pos: "50% 30%",
       cat: c.name,
     };
   });
@@ -534,10 +542,10 @@ export default function App() {
         {/* Force LTR visual layout to match Tots, even on RTL page */}
         <div
           dir="ltr"
-          className="max-w-screen-xl mx-auto px-5 md:px-10 flex items-center py-4 md:py-5"
+          className="max-w-screen-xl mx-auto px-5 md:px-10 grid grid-cols-[1fr_auto_1fr] items-center py-4 md:py-5"
         >
-          {/* Col 1 — LEFT: ☰  🔍 — flex-1 ensures symmetric width with Col 3 */}
-          <div className="flex items-center gap-3 flex-1">
+          {/* Col 1 — LEFT: ☰  🔍 */}
+          <div className="flex items-center gap-3">
             <button
               onClick={() => setMenuOpen(true)}
               className="hover:opacity-60 transition-opacity"
@@ -555,10 +563,10 @@ export default function App() {
             </button>
           </div>
 
-          {/* Col 2 — CENTER: Brand name text (Tots-style) */}
+          {/* Col 2 — CENTER: Brand name text — justify-self-center guarantees pixel-perfect centering */}
           <button
             onClick={() => { setActiveNav("الكل"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            className="flex flex-col items-center text-center leading-none"
+            className="justify-self-center flex flex-col items-center text-center leading-none"
           >
             <span
               className={`font-bold text-foreground tracking-tight transition-all duration-300 ${scrolled ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl"}`}
@@ -573,8 +581,8 @@ export default function App() {
             </span>
           </button>
 
-          {/* Col 3 — RIGHT: 👤  ♡  🛍 — flex-1 matches Col 1 width for true center */}
-          <div className="flex items-center gap-3 justify-end flex-1">
+          {/* Col 3 — RIGHT: 👤  ♡  🛍 */}
+          <div className="flex items-center gap-3 justify-end">
             <button className="hover:opacity-60 transition-opacity" data-testid="btn-user">
               <User className="w-5 h-5 text-foreground/70" strokeWidth={1.6} />
             </button>
@@ -817,17 +825,17 @@ export default function App() {
               {/* Rich bottom gradient for text legibility */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
               {/* Text block — bottom right, RTL */}
-              <div className="absolute bottom-0 inset-x-0 px-4 py-5 text-right">
+              <div className="absolute bottom-0 inset-x-0 px-3 py-4 text-right">
                 {card.sub && (
-                  <div className="inline-flex flex-col items-end mb-2">
-                    <p className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.32em] font-sans">
+                  <div className="inline-flex flex-col items-end mb-1.5">
+                    <p className="text-white/65 text-[9px] uppercase tracking-[0.28em] font-sans leading-none">
                       {card.sub}
                     </p>
-                    <span className="block h-px w-full opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
+                    <span className="block h-px w-full mt-1 opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
                   </div>
                 )}
                 <p
-                  className="text-white font-bold text-2xl md:text-3xl leading-tight drop-shadow-md"
+                  className={`text-white font-bold leading-snug drop-shadow-md ${card.label.length > 12 ? "text-lg md:text-xl" : "text-xl md:text-2xl"}`}
                   style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
                 >
                   {card.label}
