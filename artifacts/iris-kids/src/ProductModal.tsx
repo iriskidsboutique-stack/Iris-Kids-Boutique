@@ -175,7 +175,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
             {/* 3. Description tags — emoji + text inline strip */}
             {product.description && descriptionToTags(product.description).length > 0 && (
               <div
-                className="flex flex-wrap text-sm"
+                className="flex flex-wrap text-base md:text-lg"
                 style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
                 dir="rtl"
               >
@@ -192,7 +192,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                           display: "inline-flex",
                           alignItems: "center",
                           lineHeight: 1,
-                          margin: "0 8px",
+                          margin: "0 12px",
                           color: "hsl(220 15% 70%)",
                           fontWeight: 300,
                           userSelect: "none",
