@@ -978,16 +978,16 @@ export default function App() {
                     </div>
 
                     {/* Info */}
-                    <div className="p-3 space-y-2.5">
+                    <div className="p-3 space-y-2.5 text-center">
                       <div>
                         <h3 className="font-serif text-sm md:text-[15px] font-semibold text-primary leading-snug">{prod.name}</h3>
                         {prod.discountPercent ? (
-                          <p className="text-xs md:text-sm font-sans mt-0.5 font-medium flex items-center gap-1.5">
-                            <span className="line-through text-foreground/35">₪{prod.price}</span>
-                            <span className="font-bold" style={{ color: prod.discountColor || "#dc2626" }}>₪{effectivePrice(prod)}</span>
-                          </p>
+                          <div className="flex items-center justify-center gap-2 mt-1">
+                            <span className="line-through text-foreground/35 text-xs md:text-sm font-sans">₪{prod.price}</span>
+                            <span className="font-bold text-sm md:text-base font-sans" style={{ color: prod.discountColor || "#dc2626" }}>₪{effectivePrice(prod)}</span>
+                          </div>
                         ) : (
-                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-0.5 font-medium">₪{prod.price}</p>
+                          <p className="text-foreground/55 text-xs md:text-sm font-sans mt-1 font-medium">₪{prod.price}</p>
                         )}
                       </div>
                       <button
