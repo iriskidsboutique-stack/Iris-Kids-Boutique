@@ -21,6 +21,7 @@ import {
   useDeleteCategory,
   getListCategoriesQueryKey,
 } from "@workspace/api-client-react";
+import { TAG_ICONS, parseTag } from "./tagIcons";
 
 const TOKEN_KEY = "iris_admin_token";
 const MAX_IMAGES = 6;
@@ -196,6 +197,7 @@ export default function AdminPanel({ onClose }: Props) {
   const [sizeInput, setSizeInput] = useState("");
   const [descChipInput, setDescChipInput] = useState("");
   const [descEmojiInput, setDescEmojiInput] = useState("");
+  const [descIconToken, setDescIconToken] = useState("");
   const [saved, setSaved]       = useState(false);
   const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
@@ -284,10 +286,12 @@ export default function AdminPanel({ onClose }: Props) {
     const emoji = descEmojiInput.trim();
     const text = descChipInput.trim();
     if (!text) return;
-    const c = emoji ? `${emoji} ${text}` : text;
+    const prefix = descIconToken ? `[${descIconToken}]` : emoji;
+    const c = prefix ? `${prefix} ${text}` : text;
     setForm(f => f.description.includes(c) ? f : { ...f, description: [...f.description, c] });
     setDescChipInput("");
     setDescEmojiInput("");
+    setDescIconToken("");
   };
 
   const removeDescChip = (c: string) =>
@@ -507,13 +511,15 @@ export default function AdminPanel({ onClose }: Props) {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
+    setDescEmojiInput("");
+    setDescIconToken("");
     setSaved(false);
     setSaveError("");
     setForm({
       name: prod.name,
       category: prod.category,
       price: String(prod.price),
-      description: (prod.description ?? "").split("|").filter(Boolean),
+      description: (prod.description ?? "").split("|").map(s => s.trim()).filter(Boolean),
       sizes: [...prod.sizes],
       tag: prod.tag ?? "",
       images: [...prod.images],
@@ -680,7 +686,7 @@ export default function AdminPanel({ onClose }: Props) {
                   قائمة المنتجات
                 </button>
                 <button
-                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setDescChipInput(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
+                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setDescChipInput(""); setDescEmojiInput(""); setDescIconToken(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
                   className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -907,12 +913,30 @@ export default function AdminPanel({ onClose }: Props) {
                     <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">
                       وصف المنتج — تگات
                     </label>
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {Object.entries(TAG_ICONS).map(([token, Icon]) => (
+                        <button
+                          key={token}
+                          type="button"
+                          onClick={() => { setDescIconToken(t => t === token ? "" : token); setDescEmojiInput(""); }}
+                          className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${
+                            descIconToken === token
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border text-foreground/50 hover:border-primary/40 hover:text-primary"
+                          }`}
+                          aria-label={token}
+                          data-testid={`btn-tag-icon-${token}`}
+                        >
+                          <Icon className="w-4.5 h-4.5" strokeWidth={1.5} style={{ width: 18, height: 18 }} />
+                        </button>
+                      ))}
+                    </div>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         placeholder="😊"
                         value={descEmojiInput}
-                        onChange={e => setDescEmojiInput(e.target.value)}
+                        onChange={e => { setDescEmojiInput(e.target.value); if (e.target.value) setDescIconToken(""); }}
                         onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addDescChip(); } }}
                         className="w-14 text-center border border-border rounded-xl px-2 py-2.5 text-lg outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card shrink-0"
                         aria-label="إيموجي"
@@ -938,23 +962,27 @@ export default function AdminPanel({ onClose }: Props) {
                     </div>
                     {form.description.length > 0 && (
                       <div className="flex flex-wrap items-center gap-x-0 gap-y-2 mt-3 text-sm" style={{ color: "hsl(220 20% 32%)" }}>
-                        {form.description.map((tag, i, arr) => (
-                          <span key={tag} className="inline-flex items-center">
-                            <span className="inline-flex items-center gap-1">
-                              {tag}
-                              <button
-                                onClick={() => removeDescChip(tag)}
-                                className="text-foreground/30 hover:text-red-500 transition-colors leading-none text-xs ms-0.5"
-                                aria-label="حذف"
-                              >
-                                ×
-                              </button>
+                        {form.description.map((tag, i, arr) => {
+                          const { icon: Icon, text } = parseTag(tag);
+                          return (
+                            <span key={tag} className="inline-flex items-center">
+                              <span className="inline-flex items-center gap-1.5">
+                                {Icon && <Icon style={{ width: "1.15em", height: "1.15em", flexShrink: 0 }} strokeWidth={1.5} />}
+                                <span className="font-serif">{text}</span>
+                                <button
+                                  onClick={() => removeDescChip(tag)}
+                                  className="text-foreground/30 hover:text-red-500 transition-colors leading-none text-xs ms-0.5"
+                                  aria-label="حذف"
+                                >
+                                  ×
+                                </button>
+                              </span>
+                              {i < arr.length - 1 && (
+                                <span className="mx-2 select-none font-light" style={{ color: "hsl(220 15% 70%)" }}>|</span>
+                              )}
                             </span>
-                            {i < arr.length - 1 && (
-                              <span className="mx-2 select-none font-light" style={{ color: "hsl(220 15% 70%)" }}>|</span>
-                            )}
-                          </span>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
                   </div>

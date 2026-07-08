@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, Plus } from "lucide-react";
 import { effectivePrice, type Product, type CartItem } from "./types";
+import { parseTag } from "./tagIcons";
 
 interface Props {
   product: Product;
@@ -172,35 +173,43 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
               {product.category}
             </span>
 
-            {/* 3. Description tags — emoji + text inline strip */}
+            {/* 3. Description tags — icon/emoji + text strip, framed by thin dividers */}
             {product.description && descriptionToTags(product.description).length > 0 && (
-              <div
-                className="flex flex-wrap text-base md:text-lg"
-                style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
-                dir="rtl"
-              >
-                {descriptionToTags(product.description).map((tag, i, arr) => (
-                  <span
-                    key={i}
-                    style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}
-                  >
-                    <span style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}>{tag}</span>
-                    {i < arr.length - 1 && (
+              <div className="border-y border-border/60 py-3.5">
+                <div
+                  className="flex flex-wrap text-base md:text-lg"
+                  style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
+                  dir="rtl"
+                >
+                  {descriptionToTags(product.description).map((tag, i, arr) => {
+                    const { icon: Icon, text } = parseTag(tag);
+                    return (
                       <span
-                        aria-hidden="true"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          lineHeight: 1,
-                          margin: "0 12px",
-                          color: "hsl(220 15% 70%)",
-                          fontWeight: 300,
-                          userSelect: "none",
-                        }}
-                      >|</span>
-                    )}
-                  </span>
-                ))}
+                        key={i}
+                        style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}
+                      >
+                        <span style={{ display: "inline-flex", alignItems: "center", lineHeight: 1, gap: "7px" }}>
+                          {Icon && <Icon style={{ width: "1.2em", height: "1.2em", flexShrink: 0 }} strokeWidth={1.5} />}
+                          <span className="font-serif" style={{ lineHeight: 1 }}>{text}</span>
+                        </span>
+                        {i < arr.length - 1 && (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              lineHeight: 1,
+                              margin: "0 12px",
+                              color: "hsl(220 15% 70%)",
+                              fontWeight: 300,
+                              userSelect: "none",
+                            }}
+                          >|</span>
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
