@@ -32,7 +32,7 @@ type FormState = {
   name: string;
   category: string;
   price: string;
-  description: string;
+  description: string[];
   sizes: string[];
   tag: string;
   images: string[];
@@ -42,7 +42,7 @@ type FormState = {
 
 const emptyForm: FormState = {
   name: "", category: "", price: "",
-  description: "", sizes: [], tag: "", images: [],
+  description: [], sizes: [], tag: "", images: [],
   discountPercent: "", discountColor: "#dc2626",
 };
 
@@ -193,6 +193,7 @@ export default function AdminPanel({ onClose }: Props) {
   const [section, setSection]   = useState<"products" | "slides" | "cats">("products");
   const [form, setForm]         = useState<FormState>(emptyForm);
   const [sizeInput, setSizeInput] = useState("");
+  const [descChipInput, setDescChipInput] = useState("");
   const [saved, setSaved]       = useState(false);
   const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
@@ -275,6 +276,16 @@ export default function AdminPanel({ onClose }: Props) {
 
   const removeSize = (s: string) =>
     setForm(f => ({ ...f, sizes: f.sizes.filter(x => x !== s) }));
+
+  const addDescChip = () => {
+    const c = descChipInput.trim();
+    if (!c) return;
+    setForm(f => f.description.includes(c) ? f : { ...f, description: [...f.description, c] });
+    setDescChipInput("");
+  };
+
+  const removeDescChip = (c: string) =>
+    setForm(f => ({ ...f, description: f.description.filter(x => x !== c) }));
 
   const handleImages = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -446,7 +457,7 @@ export default function AdminPanel({ onClose }: Props) {
           category: form.category,
           price: Number(form.price),
           tag: form.tag.trim() || null,
-          description: form.description.trim() || null,
+          description: form.description.length ? form.description.join("|") : null,
           sizes: form.sizes,
           soldOutSizes: [],
           images: form.images,
@@ -471,13 +482,14 @@ export default function AdminPanel({ onClose }: Props) {
   const startEdit = (prod: { id: number; name: string; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
+    setDescChipInput("");
     setSaved(false);
     setSaveError("");
     setForm({
       name: prod.name,
       category: prod.category,
       price: String(prod.price),
-      description: prod.description ?? "",
+      description: (prod.description ?? "").split("|").filter(Boolean),
       sizes: [...prod.sizes],
       tag: prod.tag ?? "",
       images: [...prod.images],
@@ -498,7 +510,7 @@ export default function AdminPanel({ onClose }: Props) {
           category: form.category,
           price: Number(form.price),
           tag: form.tag.trim() || null,
-          description: form.description.trim() || null,
+          description: form.description.length ? form.description.join("|") : null,
           sizes: form.sizes,
           images: form.images,
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
@@ -644,7 +656,7 @@ export default function AdminPanel({ onClose }: Props) {
                   قائمة المنتجات
                 </button>
                 <button
-                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
+                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setDescChipInput(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
                   className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -866,16 +878,50 @@ export default function AdminPanel({ onClose }: Props) {
                     )}
                   </div>
 
-                  {/* Description */}
+                  {/* Description chips */}
                   <div>
-                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">وصف المنتج</label>
-                    <textarea
-                      placeholder="مثال: طقم مولود من قطن 100% ناعم — يشمل بودي وسروال وقبعة مع تفاصيل دانتيل أنيقة"
-                      value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                      rows={3}
-                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card resize-none leading-relaxed"
-                      data-testid="input-description"
-                    />
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">
+                      وصف المنتج — تگات
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="مثال: قطن ١٠٠٪"
+                        value={descChipInput}
+                        onChange={e => setDescChipInput(e.target.value)}
+                        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addDescChip(); } }}
+                        className="flex-1 border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                        data-testid="input-desc-chip"
+                      />
+                      <button
+                        onClick={addDescChip}
+                        disabled={!descChipInput.trim()}
+                        className="px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 hover:bg-primary/90 transition-colors"
+                        data-testid="btn-add-desc-chip"
+                      >
+                        إضافة
+                      </button>
+                    </div>
+                    {form.description.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2.5">
+                        {form.description.map(chip => (
+                          <span
+                            key={chip}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold font-serif"
+                            style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 42% 38%)", background: "hsl(38 52% 60% / 0.10)" }}
+                          >
+                            {chip}
+                            <button
+                              onClick={() => removeDescChip(chip)}
+                              className="text-foreground/40 hover:text-red-500 transition-colors leading-none"
+                              aria-label="حذف"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Sizes — manual entry */}

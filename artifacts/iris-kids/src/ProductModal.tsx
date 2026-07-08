@@ -9,12 +9,9 @@ interface Props {
   onAddToCart: (item: CartItem) => void;
 }
 
-/** Split description into keyword chips */
+/** Split description into keyword chips — stored as pipe-separated by admin */
 function descriptionToChips(text: string): string[] {
-  return text
-    .split(/[،,،\-\/|•·\n]+/)
-    .map(s => s.trim())
-    .filter(Boolean);
+  return text.split("|").map(s => s.trim()).filter(Boolean);
 }
 
 /** Wrap number+percent so bidi can't move % to the front */
@@ -195,7 +192,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                     style={{
                       border: "1.5px solid hsl(38 52% 60%)",
                       color: "hsl(38 42% 38%)",
-                      background: "hsl(38 52% 60% / 0.10)",
+                      background: "transparent",
                     }}
                   >
                     {renderChipText(chip)}
