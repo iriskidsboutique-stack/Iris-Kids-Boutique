@@ -39,6 +39,7 @@ export const AdminLoginResponse = zod.object({
 export const ListProductsResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "nameHe": zod.string().nullable(),
   "category": zod.string(),
   "price": zod.number(),
   "tag": zod.string().nullable(),
@@ -69,6 +70,7 @@ export const createProductBodyDiscountPercentMax = 99;
 
 export const CreateProductBody = zod.object({
   "name": zod.string().min(1),
+  "nameHe": zod.string().nullish(),
   "category": zod.string().min(1),
   "price": zod.number().min(createProductBodyPriceMin),
   "tag": zod.string().nullish(),
@@ -83,6 +85,7 @@ export const CreateProductBody = zod.object({
 export const CreateProductResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "nameHe": zod.string().nullable(),
   "category": zod.string(),
   "price": zod.number(),
   "tag": zod.string().nullable(),
@@ -112,6 +115,7 @@ export const updateProductBodyDiscountPercentMax = 99;
 
 export const UpdateProductBody = zod.object({
   "name": zod.string().min(1).optional(),
+  "nameHe": zod.string().nullish(),
   "category": zod.string().min(1).optional(),
   "price": zod.number().min(updateProductBodyPriceMin).optional(),
   "tag": zod.string().nullish(),
@@ -126,6 +130,7 @@ export const UpdateProductBody = zod.object({
 export const UpdateProductResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
+  "nameHe": zod.string().nullable(),
   "category": zod.string(),
   "price": zod.number(),
   "tag": zod.string().nullable(),
@@ -155,10 +160,14 @@ export const ListHeroSlidesResponseItem = zod.object({
   "id": zod.number(),
   "image": zod.string(),
   "title": zod.string(),
+  "titleHe": zod.string().nullable(),
   "subtitle": zod.string().nullable(),
+  "subtitleHe": zod.string().nullable(),
   "promoText": zod.string().nullable(),
+  "promoTextHe": zod.string().nullable(),
   "promoColor": zod.string().nullable(),
   "ctaText": zod.string().nullable(),
+  "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
   "sortOrder": zod.number()
 })
@@ -175,10 +184,14 @@ export const ListHeroSlidesResponse = zod.array(ListHeroSlidesResponseItem)
 export const CreateHeroSlideBody = zod.object({
   "image": zod.string().min(1),
   "title": zod.string().min(1),
+  "titleHe": zod.string().nullish(),
   "subtitle": zod.string().nullish(),
+  "subtitleHe": zod.string().nullish(),
   "promoText": zod.string().nullish(),
+  "promoTextHe": zod.string().nullish(),
   "promoColor": zod.string().nullish(),
   "ctaText": zod.string().nullish(),
+  "ctaTextHe": zod.string().nullish(),
   "category": zod.string().nullish(),
   "sortOrder": zod.number().optional()
 })
@@ -187,10 +200,14 @@ export const CreateHeroSlideResponse = zod.object({
   "id": zod.number(),
   "image": zod.string(),
   "title": zod.string(),
+  "titleHe": zod.string().nullable(),
   "subtitle": zod.string().nullable(),
+  "subtitleHe": zod.string().nullable(),
   "promoText": zod.string().nullable(),
+  "promoTextHe": zod.string().nullable(),
   "promoColor": zod.string().nullable(),
   "ctaText": zod.string().nullable(),
+  "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
   "sortOrder": zod.number()
 })
@@ -222,10 +239,14 @@ export const UpdateHeroSlideParams = zod.object({
 export const UpdateHeroSlideBody = zod.object({
   "image": zod.string().min(1),
   "title": zod.string().min(1),
+  "titleHe": zod.string().nullish(),
   "subtitle": zod.string().nullish(),
+  "subtitleHe": zod.string().nullish(),
   "promoText": zod.string().nullish(),
+  "promoTextHe": zod.string().nullish(),
   "promoColor": zod.string().nullish(),
   "ctaText": zod.string().nullish(),
+  "ctaTextHe": zod.string().nullish(),
   "category": zod.string().nullish(),
   "sortOrder": zod.number().optional()
 })
@@ -234,10 +255,14 @@ export const UpdateHeroSlideResponse = zod.object({
   "id": zod.number(),
   "image": zod.string(),
   "title": zod.string(),
+  "titleHe": zod.string().nullable(),
   "subtitle": zod.string().nullable(),
+  "subtitleHe": zod.string().nullable(),
   "promoText": zod.string().nullable(),
+  "promoTextHe": zod.string().nullable(),
   "promoColor": zod.string().nullable(),
   "ctaText": zod.string().nullable(),
+  "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
   "sortOrder": zod.number()
 })
@@ -260,6 +285,7 @@ export const ListCategoriesResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "nameEn": zod.string().nullable(),
+  "nameHe": zod.string().nullable(),
   "image": zod.string().nullable(),
   "sortOrder": zod.number()
 })
@@ -275,6 +301,7 @@ export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem)
 export const CreateCategoryBody = zod.object({
   "name": zod.string().min(1),
   "nameEn": zod.string().nullish(),
+  "nameHe": zod.string().nullish(),
   "image": zod.string().nullish(),
   "sortOrder": zod.number().optional()
 })
@@ -283,6 +310,7 @@ export const CreateCategoryResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "nameEn": zod.string().nullable(),
+  "nameHe": zod.string().nullable(),
   "image": zod.string().nullable(),
   "sortOrder": zod.number()
 })
@@ -301,6 +329,7 @@ export const UpdateCategoryParams = zod.object({
 export const UpdateCategoryBody = zod.object({
   "name": zod.string().min(1),
   "nameEn": zod.string().nullish(),
+  "nameHe": zod.string().nullish(),
   "image": zod.string().nullish(),
   "sortOrder": zod.number().optional()
 })
@@ -309,6 +338,7 @@ export const UpdateCategoryResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "nameEn": zod.string().nullable(),
+  "nameHe": zod.string().nullable(),
   "image": zod.string().nullable(),
   "sortOrder": zod.number()
 })

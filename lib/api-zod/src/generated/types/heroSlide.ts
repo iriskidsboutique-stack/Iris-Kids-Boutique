@@ -11,13 +11,21 @@ export interface HeroSlide {
   image: string;
   title: string;
   /** @nullable */
+  titleHe: string | null;
+  /** @nullable */
   subtitle: string | null;
   /** @nullable */
+  subtitleHe: string | null;
+  /** @nullable */
   promoText: string | null;
+  /** @nullable */
+  promoTextHe: string | null;
   /** @nullable */
   promoColor: string | null;
   /** @nullable */
   ctaText: string | null;
+  /** @nullable */
+  ctaTextHe: string | null;
   /** @nullable */
   category: string | null;
   sortOrder: number;

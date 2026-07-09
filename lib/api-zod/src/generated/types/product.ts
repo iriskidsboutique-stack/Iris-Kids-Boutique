@@ -9,6 +9,8 @@
 export interface Product {
   id: number;
   name: string;
+  /** @nullable */
+  nameHe: string | null;
   category: string;
   price: number;
   /** @nullable */

@@ -2,6 +2,7 @@ export type Product = {
   id: number;
   name: string;
   nameEn?: string;
+  nameHe?: string | null;
   price: number;
   tag?: string;
   img: string;
@@ -22,5 +23,9 @@ export const effectivePrice = (p: { price: number; discountPercent?: number | nu
     : p.price;
 
 export type CartItem = Product & { qty: number; selectedSize?: string };
+
+/** Display name for a product in the current language (falls back to Arabic) */
+export const productName = (p: { name: string; nameHe?: string | null }, lang: string) =>
+  lang === "he" && p.nameHe ? p.nameHe : p.name;
 
 

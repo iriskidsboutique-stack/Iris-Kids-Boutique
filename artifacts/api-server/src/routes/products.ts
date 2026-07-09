@@ -27,11 +27,12 @@ router.post("/products", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "بيانات المنتج غير صالحة" });
     return;
   }
-  const { name, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor } = parsed.data;
+  const { name, nameHe, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor } = parsed.data;
   const [row] = await db
     .insert(productsTable)
     .values({
       name,
+      nameHe: nameHe ?? null,
       category,
       price,
       tag: tag ?? null,
@@ -70,6 +71,7 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
   const updates: Partial<typeof existing> = {};
 
   if (parsed.data.name !== undefined)        updates.name        = parsed.data.name;
+  if (parsed.data.nameHe !== undefined)      updates.nameHe      = parsed.data.nameHe;
   if (parsed.data.category !== undefined)    updates.category    = parsed.data.category;
   if (parsed.data.price !== undefined)       updates.price       = parsed.data.price;
   if (parsed.data.tag !== undefined)         updates.tag         = parsed.data.tag;

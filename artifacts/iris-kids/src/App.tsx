@@ -13,7 +13,7 @@ import pastelProductsImg from "@assets/IMG_20260626_181839_1783084396011.jpg";
 import { useListProducts, useListHeroSlides, useListCategories } from "@workspace/api-client-react";
 import ProductModal from "./ProductModal";
 import AdminPanel from "./AdminPanel";
-import { effectivePrice, type Product, type CartItem } from "./types";
+import { effectivePrice, productName, type Product, type CartItem } from "./types";
 import { LangProvider, useLang, type TKey } from "./i18n";
 
 /* ─── constants ─────────────────────────────── */
@@ -28,10 +28,14 @@ type Slide = {
   pos: string;
   overlay: string;
   title: string;
+  titleHe?: string | null;
   subtitle?: string | null;
+  subtitleHe?: string | null;
   cta?: string | null;
+  ctaHe?: string | null;
   cat?: string | null;
   promoText?: string | null;
+  promoTextHe?: string | null;
   promoColor?: string | null;
 };
 
@@ -41,8 +45,11 @@ const defaultHeroSlides: Slide[] = [
     pos:      "50% 30%",
     overlay:  "from-primary/18 via-primary/5 to-transparent",
     title:    "أطقم المواليد",
+    titleHe:  "סטים ליילודים",
     subtitle: "أناقة من اليوم الأول — قطن ناعم وتفاصيل راقية",
+    subtitleHe: "אלגנטיות מהיום הראשון — כותנה רכה ופרטים מוקפדים",
     cta:      "اكتشفي التشكيلة",
+    ctaHe:    "לגלות את הקולקציה",
     cat:      "أطقم للمواليد",
   },
   {
@@ -50,11 +57,18 @@ const defaultHeroSlides: Slide[] = [
     pos:      "50% 40%",
     overlay:  "from-primary/15 via-primary/5 to-transparent",
     title:    "تشكيلة البنات",
+    titleHe:  "קולקציית הבנות",
     subtitle: "ألوان باستيل ناعمة — رومبر وفساتين مميزة",
+    subtitleHe: "צבעי פסטל עדינים — רומפרים ושמלות מיוחדות",
     cta:      "تسوقي الآن",
+    ctaHe:    "לקנייה עכשיו",
     cat:      "فساتين مميزة",
   },
 ];
+
+/** Pick Hebrew variant when in Hebrew mode, falling back to Arabic */
+const loc = (lang: string, ar: string | null | undefined, he: string | null | undefined) =>
+  (lang === "he" && he) ? he : ar;
 
 const fallbackCardImages = [
   { img: navyProductsImg,   pos: "50% 15%" },
@@ -64,9 +78,9 @@ const fallbackCardImages = [
 ];
 
 /* ─── helpers ────────────────────────────────── */
-function buildWAMessage(cart: CartItem[], t: (k: TKey) => string) {
+function buildWAMessage(cart: CartItem[], t: (k: TKey) => string, lang: string) {
   const lines = cart.map(i =>
-    `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
+    `• ${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
   );
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const msg   = [
@@ -190,7 +204,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
   cart: CartItem[]; onClose: () => void;
   onAdd: (key: string) => void; onRemove: (key: string) => void; onDelete: (key: string) => void;
 }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const count = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -240,7 +254,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
                 {/* product thumbnail */}
                 <div className="w-20 h-24 rounded-xl overflow-hidden shrink-0">
                   {item.images?.[0] ? (
-                    <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                    <img src={item.images[0]} alt={productName(item, lang)} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full" style={{
                       backgroundImage: `url(${item.img})`,
@@ -252,7 +266,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
                 {/* info */}
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                   <div>
-                    <p className="font-serif text-sm font-semibold text-primary leading-snug">{item.name}</p>
+                    <p className="font-serif text-sm font-semibold text-primary leading-snug">{productName(item, lang)}</p>
                     <p className="text-xs text-foreground/50 mt-0.5 font-sans">
                       {item.discountPercent ? (
                         <>
@@ -296,7 +310,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
               <span className="font-serif text-2xl font-bold text-primary">₪{total}</span>
             </div>
             <a
-              href={buildWAMessage(cart, t)}
+              href={buildWAMessage(cart, t, lang)}
               target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-white py-4 rounded-2xl font-bold text-lg hover:bg-[#1db954] active:scale-95 active:opacity-80 transition-all shadow-md"
               data-testid="btn-send-order"
@@ -334,6 +348,7 @@ function AppInner() {
   const customProducts: Product[] = (apiProducts ?? []).map(p => ({
     id: p.id,
     name: p.name,
+    nameHe: p.nameHe,
     price: p.price,
     tag: p.tag ?? undefined,
     img: p.images[0] ?? "",
@@ -366,16 +381,24 @@ function AppInner() {
         pos: "50% 50%",
         overlay: "from-primary/15 via-primary/5 to-transparent",
         title: s.title,
+        titleHe: s.titleHe,
         subtitle: s.subtitle,
+        subtitleHe: s.subtitleHe,
         cta: s.ctaText,
+        ctaHe: s.ctaTextHe,
         cat: s.category,
         promoText: s.promoText,
+        promoTextHe: s.promoTextHe,
         promoColor: s.promoColor,
       }))
     : defaultHeroSlides;
 
   const categories = apiCategories ?? [];
-  const categoryLinks = categories.map(c => ({ label: c.name, cat: c.name }));
+  const catLabel = (name: string) => {
+    const c = categories.find(c => c.name === name);
+    return (lang === "he" && c?.nameHe) ? c.nameHe : name;
+  };
+  const categoryLinks = categories.map(c => ({ label: catLabel(c.name), cat: c.name }));
   const navLinks = [{ label: t("all"), cat: "الكل" }, ...categoryLinks];
 
   // Build a map: category name → first available product image (used as auto-fallback)
@@ -388,7 +411,7 @@ function AppInner() {
     const staticFallback = fallbackCardImages[i % fallbackCardImages.length]!;
     const autoImg = c.image ?? catFirstImg[c.name] ?? staticFallback.img;
     return {
-      label: c.name,
+      label: catLabel(c.name),
       sub: c.nameEn ?? "",
       img: autoImg,
       pos: "50% 30%",
@@ -471,7 +494,7 @@ function AppInner() {
   const query = normalizeArabic(searchQuery.trim());
   const displayProducts = query
     ? allProducts.filter(p =>
-        normalizeArabic(`${p.name} ${p.category} ${p.description ?? ""} ${p.tag ?? ""}`).includes(query))
+        normalizeArabic(`${p.name} ${p.nameHe ?? ""} ${p.category} ${p.description ?? ""} ${p.tag ?? ""}`).includes(query))
     : (activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav));
 
   const scrollToProducts = (cat: string) => {
@@ -499,6 +522,7 @@ function AppInner() {
         {selectedProduct && (
           <ProductModal
             product={selectedProduct}
+            categoryLabel={catLabel(selectedProduct.category)}
             onClose={() => setSelectedProduct(null)}
             onAddToCart={(item) => { addToCart(item); }}
           />
@@ -701,7 +725,7 @@ function AppInner() {
             {/* Photo — object-fit cover for uniform crop regardless of source ratio */}
             <img
               src={currentSlide.img}
-              alt={currentSlide.title}
+              alt={loc(lang, currentSlide.title, currentSlide.titleHe) ?? currentSlide.title}
               className="absolute inset-0 w-full h-full object-cover"
               style={{ objectPosition: currentSlide.pos }}
               draggable={false}
@@ -715,7 +739,7 @@ function AppInner() {
 
             {/* Text — bottom right (RTL start) */}
             <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-14 md:pb-20 max-w-lg text-right">
-              {currentSlide.promoText && (
+              {loc(lang, currentSlide.promoText, currentSlide.promoTextHe) && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}
                   className="inline-block mb-3"
@@ -725,7 +749,7 @@ function AppInner() {
                     style={{ backgroundColor: currentSlide.promoColor || "#dc2626" }}
                     data-testid="hero-promo-badge"
                   >
-                    {currentSlide.promoText}
+                    {loc(lang, currentSlide.promoText, currentSlide.promoTextHe)}
                   </span>
                 </motion.div>
               )}
@@ -746,15 +770,15 @@ function AppInner() {
                 className="text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-[1.1] mb-4 drop-shadow-md w-full"
                 style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
               >
-                {currentSlide.title}
+                {loc(lang, currentSlide.title, currentSlide.titleHe)}
               </motion.h1>
               {/* Subtitle — lighter weight, smaller, does not compete with title */}
-              {currentSlide.subtitle && (
+              {loc(lang, currentSlide.subtitle, currentSlide.subtitleHe) && (
                 <motion.p
                   initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}
                   className="text-white text-xs md:text-sm font-medium mb-7 font-sans leading-loose drop-shadow tracking-wide"
                 >
-                  {currentSlide.subtitle.split("\n").map((line, i, arr) => (
+                  {(loc(lang, currentSlide.subtitle, currentSlide.subtitleHe) ?? "").split("\n").map((line, i, arr) => (
                     <span key={i}>
                       {line}
                       {i < arr.length - 1 && <br />}
@@ -770,7 +794,7 @@ function AppInner() {
                   style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
                   data-testid={`hero-cta-${safeHeroIndex}`}
                 >
-                  {currentSlide.cta || t("shopNow")}
+                  {loc(lang, currentSlide.cta, currentSlide.ctaHe) || t("shopNow")}
                 </motion.button>
               )}
             </div>
@@ -868,7 +892,7 @@ function AppInner() {
         <div className="flex items-end justify-between mb-8">
           <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <h2 className="font-serif text-2xl md:text-3xl text-primary font-semibold">
-              {searchQuery ? t("searchResults") : activeNav === "الكل" ? t("allProducts") : activeNav}
+              {searchQuery ? t("searchResults") : activeNav === "الكل" ? t("allProducts") : catLabel(activeNav)}
             </h2>
             <div className="flex items-center gap-2 mt-1">
               <div className="h-0.5 w-12 bg-secondary/60 rounded-full" />
@@ -953,7 +977,7 @@ function AppInner() {
                       {prod.images?.[0] ? (
                         <img
                           src={prod.images[0]}
-                          alt={prod.name}
+                          alt={productName(prod, lang)}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
@@ -1000,7 +1024,7 @@ function AppInner() {
                           className="font-serif text-sm md:text-[15px] font-semibold text-primary leading-snug"
                           dir="rtl"
                           style={{ unicodeBidi: "isolate" }}
-                        >{prod.name}</h3>
+                        >{productName(prod, lang)}</h3>
                         {prod.discountPercent ? (
                           <div className="flex items-center justify-center gap-2 mt-1">
                             <span

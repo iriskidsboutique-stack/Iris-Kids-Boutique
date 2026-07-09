@@ -1,1 +1,2 @@
 - [Drizzle push TTY](drizzle-push-tty.md) — `pnpm --filter @workspace/db run push` hangs without a TTY; create new tables via SQL directly instead.
+- [Bilingual content fields](bilingual-content-fields.md) — DB-driven Arabic/Hebrew content: nullable *He columns, display-time fallback everywhere (gate visibility on the localized value, not the Arabic one); raw Arabic name stays the filter key.

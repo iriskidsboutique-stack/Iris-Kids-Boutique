@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, Plus } from "lucide-react";
-import { effectivePrice, type Product, type CartItem } from "./types";
+import { effectivePrice, productName, type Product, type CartItem } from "./types";
 import { parseTag } from "./tagIcons";
 import { useLang } from "./i18n";
 
 interface Props {
   product: Product;
+  categoryLabel?: string;
   onClose: () => void;
   onAddToCart: (item: CartItem) => void;
 }
@@ -16,8 +17,8 @@ function descriptionToTags(text: string): string[] {
   return text.split("|").map(s => s.trim()).filter(Boolean);
 }
 
-export default function ProductModal({ product, onClose, onAddToCart }: Props) {
-  const { t } = useLang();
+export default function ProductModal({ product, categoryLabel, onClose, onAddToCart }: Props) {
+  const { lang, t } = useLang();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
@@ -79,7 +80,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
-                alt={product.name}
+                alt={productName(product, lang)}
                 className="w-full h-full object-cover"
                 data-testid="modal-main-image"
               />
@@ -140,7 +141,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
               dir="rtl"
               style={{ unicodeBidi: "isolate" }}
             >
-              {product.name}
+              {productName(product, lang)}
             </h2>
 
             {/* 2. Price — directly under title, right-aligned, side-by-side */}
@@ -172,7 +173,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
 
             {/* Category pill */}
             <span className="inline-block text-xs text-foreground/40 border border-border/50 rounded-full px-3 py-1 font-sans">
-              {product.category}
+              {categoryLabel ?? product.category}
             </span>
 
             {/* 3. Description tags — icon/emoji + text strip, framed by thin dividers */}

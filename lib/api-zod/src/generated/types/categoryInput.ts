@@ -12,6 +12,8 @@ export interface CategoryInput {
   /** @nullable */
   nameEn?: string | null;
   /** @nullable */
+  nameHe?: string | null;
+  /** @nullable */
   image?: string | null;
   sortOrder?: number;
 }

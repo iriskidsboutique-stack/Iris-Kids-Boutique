@@ -32,6 +32,7 @@ interface Props {
 
 type FormState = {
   name: string;
+  nameHe: string;
   category: string;
   price: string;
   description: string[];
@@ -43,7 +44,7 @@ type FormState = {
 };
 
 const emptyForm: FormState = {
-  name: "", category: "", price: "",
+  name: "", nameHe: "", category: "", price: "",
   description: [], sizes: [], tag: "", images: [],
   discountPercent: "", discountColor: "#dc2626",
 };
@@ -52,16 +53,20 @@ type SlideForm = {
   id: number | null;
   image: string;
   title: string;
+  titleHe: string;
   subtitle: string;
+  subtitleHe: string;
   promoText: string;
+  promoTextHe: string;
   promoColor: string;
   ctaText: string;
+  ctaTextHe: string;
   category: string;
 };
 
 const emptySlide: SlideForm = {
-  id: null, image: "", title: "", subtitle: "",
-  promoText: "", promoColor: "#dc2626", ctaText: "", category: "",
+  id: null, image: "", title: "", titleHe: "", subtitle: "", subtitleHe: "",
+  promoText: "", promoTextHe: "", promoColor: "#dc2626", ctaText: "", ctaTextHe: "", category: "",
 };
 
 const PROMO_COLORS = [
@@ -209,7 +214,8 @@ export default function AdminPanel({ onClose }: Props) {
 
   const [newCatName, setNewCatName] = useState("");
   const [newCatNameEn, setNewCatNameEn] = useState("");
-  const [editCat, setEditCat] = useState<{ id: number; name: string; nameEn: string; image: string | null } | null>(null);
+  const [newCatNameHe, setNewCatNameHe] = useState("");
+  const [editCat, setEditCat] = useState<{ id: number; name: string; nameEn: string; nameHe: string; image: string | null } | null>(null);
   const [catError, setCatError] = useState("");
 
   const queryClient = useQueryClient();
@@ -370,10 +376,14 @@ export default function AdminPanel({ onClose }: Props) {
     const data = {
       image: slideForm.image,
       title: slideForm.title.trim(),
+      titleHe: slideForm.titleHe.trim() || null,
       subtitle: slideForm.subtitle.trim() || null,
+      subtitleHe: slideForm.subtitleHe.trim() || null,
       promoText: slideForm.promoText.trim() || null,
-      promoColor: slideForm.promoText.trim() ? slideForm.promoColor : null,
+      promoTextHe: slideForm.promoTextHe.trim() || null,
+      promoColor: (slideForm.promoText.trim() || slideForm.promoTextHe.trim()) ? slideForm.promoColor : null,
       ctaText: slideForm.ctaText.trim() || null,
+      ctaTextHe: slideForm.ctaTextHe.trim() || null,
       category: slideForm.category || null,
     };
     const opts = {
@@ -424,9 +434,9 @@ export default function AdminPanel({ onClose }: Props) {
     if (!name || createCatMutation.isPending) return;
     setCatError("");
     createCatMutation.mutate(
-      { data: { name, nameEn: newCatNameEn.trim() || null, sortOrder: (cats?.length ?? 0) + 1 } },
+      { data: { name, nameEn: newCatNameEn.trim() || null, nameHe: newCatNameHe.trim() || null, sortOrder: (cats?.length ?? 0) + 1 } },
       {
-        onSuccess: () => { invalidateCats(); setNewCatName(""); setNewCatNameEn(""); },
+        onSuccess: () => { invalidateCats(); setNewCatName(""); setNewCatNameEn(""); setNewCatNameHe(""); },
         onError: (err) => {
           handleAuthError(err.status);
           setCatError((err.data as { error?: string } | null)?.error ?? "حدث خطأ أثناء الإضافة");
@@ -445,6 +455,7 @@ export default function AdminPanel({ onClose }: Props) {
         data: {
           name: editCat.name.trim(),
           nameEn: editCat.nameEn.trim() || null,
+          nameHe: editCat.nameHe.trim() || null,
           image: editCat.image,
           sortOrder: existing?.sortOrder ?? 0,
         },
@@ -482,6 +493,7 @@ export default function AdminPanel({ onClose }: Props) {
       {
         data: {
           name: form.name.trim(),
+          nameHe: form.nameHe.trim() || null,
           category: form.category,
           price: Number(form.price),
           tag: form.tag.trim() || null,
@@ -507,7 +519,7 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const startEdit = (prod: { id: number; name: string; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null }) => {
+  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
@@ -517,6 +529,7 @@ export default function AdminPanel({ onClose }: Props) {
     setSaveError("");
     setForm({
       name: prod.name,
+      nameHe: prod.nameHe ?? "",
       category: prod.category,
       price: String(prod.price),
       description: (prod.description ?? "").split("|").map(s => s.trim()).filter(Boolean),
@@ -537,6 +550,7 @@ export default function AdminPanel({ onClose }: Props) {
         id: editingProductId,
         data: {
           name: form.name.trim(),
+          nameHe: form.nameHe.trim() || null,
           category: form.category,
           price: Number(form.price),
           tag: form.tag.trim() || null,
@@ -833,6 +847,17 @@ export default function AdminPanel({ onClose }: Props) {
                     />
                   </div>
 
+                  {/* Hebrew name */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">الاسم بالعبرية (اختياري)</label>
+                    <input
+                      type="text" placeholder="שם המוצר בעברית"
+                      value={form.nameHe} onChange={e => setForm(f => ({ ...f, nameHe: e.target.value }))}
+                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-product-name-he"
+                    />
+                  </div>
+
                   {/* Category */}
                   <div>
                     <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">القسم</label>
@@ -1094,10 +1119,14 @@ export default function AdminPanel({ onClose }: Props) {
                                 id: s.id,
                                 image: s.image,
                                 title: s.title,
+                                titleHe: s.titleHe ?? "",
                                 subtitle: s.subtitle ?? "",
+                                subtitleHe: s.subtitleHe ?? "",
                                 promoText: s.promoText ?? "",
+                                promoTextHe: s.promoTextHe ?? "",
                                 promoColor: s.promoColor ?? "#dc2626",
                                 ctaText: s.ctaText ?? "",
+                                ctaTextHe: s.ctaTextHe ?? "",
                                 category: s.category ?? "",
                               });
                             }}
@@ -1168,6 +1197,13 @@ export default function AdminPanel({ onClose }: Props) {
                       className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
                       data-testid="input-slide-title"
                     />
+                    <input
+                      value={slideForm.titleHe}
+                      onChange={e => setSlideForm(f => f ? { ...f, titleHe: e.target.value } : f)}
+                      placeholder="הכותרת בעברית (اختياري)"
+                      className="mt-2 w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-slide-title-he"
+                    />
                   </div>
 
                   {/* Subtitle */}
@@ -1179,6 +1215,13 @@ export default function AdminPanel({ onClose }: Props) {
                       placeholder="وصف قصير يظهر تحت العنوان"
                       className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
                       data-testid="input-slide-subtitle"
+                    />
+                    <input
+                      value={slideForm.subtitleHe}
+                      onChange={e => setSlideForm(f => f ? { ...f, subtitleHe: e.target.value } : f)}
+                      placeholder="הטקסט המשני בעברית (اختياري)"
+                      className="mt-2 w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-slide-subtitle-he"
                     />
                   </div>
 
@@ -1192,7 +1235,14 @@ export default function AdminPanel({ onClose }: Props) {
                       className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
                       data-testid="input-slide-promo"
                     />
-                    {slideForm.promoText.trim() && (
+                    <input
+                      value={slideForm.promoTextHe}
+                      onChange={e => setSlideForm(f => f ? { ...f, promoTextHe: e.target.value } : f)}
+                      placeholder="טקסט המבצע בעברית (اختياري)"
+                      className="mt-2 w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-slide-promo-he"
+                    />
+                    {(slideForm.promoText.trim() || slideForm.promoTextHe.trim()) && (
                       <div className="mt-2.5">
                         <p className="text-[10px] text-foreground/40 mb-1.5">لون الشارة:</p>
                         <div className="flex gap-2 flex-wrap">
@@ -1212,7 +1262,7 @@ export default function AdminPanel({ onClose }: Props) {
                             className="inline-block px-4 py-1.5 rounded-full text-white font-bold text-sm animate-pulse"
                             style={{ backgroundColor: slideForm.promoColor }}
                           >
-                            {slideForm.promoText}
+                            {slideForm.promoText || slideForm.promoTextHe}
                           </span>
                         </div>
                       </div>
@@ -1229,6 +1279,13 @@ export default function AdminPanel({ onClose }: Props) {
                         placeholder="تسوقي الآن"
                         className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
                         data-testid="input-slide-cta"
+                      />
+                      <input
+                        value={slideForm.ctaTextHe}
+                        onChange={e => setSlideForm(f => f ? { ...f, ctaTextHe: e.target.value } : f)}
+                        placeholder="טקסט הכפתור בעברית"
+                        className="mt-2 w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                        data-testid="input-slide-cta-he"
                       />
                     </div>
                     <div>
@@ -1280,6 +1337,13 @@ export default function AdminPanel({ onClose }: Props) {
                       className="w-full border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
                       dir="ltr"
                       data-testid="input-new-cat-name-en"
+                    />
+                    <input
+                      value={newCatNameHe}
+                      onChange={e => setNewCatNameHe(e.target.value)}
+                      placeholder="השם בעברית (اختياري)"
+                      className="w-full border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+                      data-testid="input-new-cat-name-he"
                     />
                     <button
                       onClick={addCategory}
@@ -1351,6 +1415,13 @@ export default function AdminPanel({ onClose }: Props) {
                               className="w-full border border-border rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20 bg-card"
                               data-testid={`input-edit-cat-name-en-${c.id}`}
                             />
+                            <input
+                              value={editCat.nameHe}
+                              onChange={e => setEditCat(ec => ec ? { ...ec, nameHe: e.target.value } : ec)}
+                              placeholder="השם בעברית"
+                              className="w-full border border-border rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20 bg-card"
+                              data-testid={`input-edit-cat-name-he-${c.id}`}
+                            />
                             <div className="flex gap-2">
                               <button
                                 onClick={saveCategory}
@@ -1383,7 +1454,7 @@ export default function AdminPanel({ onClose }: Props) {
                               {c.nameEn && <p className="text-[11px] text-foreground/40" dir="ltr">{c.nameEn}</p>}
                             </div>
                             <button
-                              onClick={() => { setCatError(""); setEditCat({ id: c.id, name: c.name, nameEn: c.nameEn ?? "", image: c.image ?? null }); }}
+                              onClick={() => { setCatError(""); setEditCat({ id: c.id, name: c.name, nameEn: c.nameEn ?? "", nameHe: c.nameHe ?? "", image: c.image ?? null }); }}
                               className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors"
                               data-testid={`btn-edit-cat-${c.id}`}
                             >

@@ -39,10 +39,14 @@ router.post("/hero-slides", requireAdmin, async (req, res) => {
     .values({
       image: d.image,
       title: d.title,
+      titleHe: d.titleHe ?? null,
       subtitle: d.subtitle ?? null,
+      subtitleHe: d.subtitleHe ?? null,
       promoText: d.promoText ?? null,
+      promoTextHe: d.promoTextHe ?? null,
       promoColor: d.promoColor ?? null,
       ctaText: d.ctaText ?? null,
+      ctaTextHe: d.ctaTextHe ?? null,
       category: d.category ?? null,
       sortOrder: d.sortOrder ?? 0,
     })
@@ -84,10 +88,14 @@ router.put("/hero-slides/:id", requireAdmin, async (req, res) => {
     .set({
       image: d.image,
       title: d.title,
+      titleHe: d.titleHe ?? null,
       subtitle: d.subtitle ?? null,
+      subtitleHe: d.subtitleHe ?? null,
       promoText: d.promoText ?? null,
+      promoTextHe: d.promoTextHe ?? null,
       promoColor: d.promoColor ?? null,
       ctaText: d.ctaText ?? null,
+      ctaTextHe: d.ctaTextHe ?? null,
       category: d.category ?? null,
       sortOrder: d.sortOrder ?? 0,
     })
@@ -152,6 +160,7 @@ router.post("/categories", requireAdmin, async (req, res) => {
     .values({
       name,
       nameEn: d.nameEn ?? null,
+      nameHe: d.nameHe ?? null,
       image: d.image ?? null,
       sortOrder: d.sortOrder ?? 0,
     })
@@ -200,6 +209,7 @@ router.put("/categories/:id", requireAdmin, async (req, res) => {
       .set({
         name,
         nameEn: d.nameEn ?? null,
+        nameHe: d.nameHe ?? null,
         image: d.image ?? null,
         sortOrder: d.sortOrder ?? current.sortOrder,
       })

@@ -30,6 +30,8 @@ export interface AdminSession {
 export interface Product {
   id: number;
   name: string;
+  /** @nullable */
+  nameHe: string | null;
   category: string;
   price: number;
   /** @nullable */
@@ -48,6 +50,8 @@ export interface Product {
 export interface ProductUpdate {
   /** @minLength 1 */
   name?: string;
+  /** @nullable */
+  nameHe?: string | null;
   /** @minLength 1 */
   category?: string;
   /** @minimum 0 */
@@ -74,13 +78,21 @@ export interface HeroSlide {
   image: string;
   title: string;
   /** @nullable */
+  titleHe: string | null;
+  /** @nullable */
   subtitle: string | null;
   /** @nullable */
+  subtitleHe: string | null;
+  /** @nullable */
   promoText: string | null;
+  /** @nullable */
+  promoTextHe: string | null;
   /** @nullable */
   promoColor: string | null;
   /** @nullable */
   ctaText: string | null;
+  /** @nullable */
+  ctaTextHe: string | null;
   /** @nullable */
   category: string | null;
   sortOrder: number;
@@ -92,13 +104,21 @@ export interface HeroSlideInput {
   /** @minLength 1 */
   title: string;
   /** @nullable */
+  titleHe?: string | null;
+  /** @nullable */
   subtitle?: string | null;
   /** @nullable */
+  subtitleHe?: string | null;
+  /** @nullable */
   promoText?: string | null;
+  /** @nullable */
+  promoTextHe?: string | null;
   /** @nullable */
   promoColor?: string | null;
   /** @nullable */
   ctaText?: string | null;
+  /** @nullable */
+  ctaTextHe?: string | null;
   /** @nullable */
   category?: string | null;
   sortOrder?: number;
@@ -110,6 +130,8 @@ export interface Category {
   /** @nullable */
   nameEn: string | null;
   /** @nullable */
+  nameHe: string | null;
+  /** @nullable */
   image: string | null;
   sortOrder: number;
 }
@@ -120,6 +142,8 @@ export interface CategoryInput {
   /** @nullable */
   nameEn?: string | null;
   /** @nullable */
+  nameHe?: string | null;
+  /** @nullable */
   image?: string | null;
   sortOrder?: number;
 }
@@ -127,6 +151,8 @@ export interface CategoryInput {
 export interface ProductInput {
   /** @minLength 1 */
   name: string;
+  /** @nullable */
+  nameHe?: string | null;
   /** @minLength 1 */
   category: string;
   /** @minimum 0 */

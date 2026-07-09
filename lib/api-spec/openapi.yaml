@@ -462,6 +462,8 @@ components:
           type: integer
         name:
           type: string
+        nameHe:
+          type: ["string", "null"]
         category:
           type: string
         price:
@@ -489,6 +491,7 @@ components:
       required:
         - id
         - name
+        - nameHe
         - category
         - price
         - tag
@@ -504,6 +507,8 @@ components:
         name:
           type: string
           minLength: 1
+        nameHe:
+          type: ["string", "null"]
         category:
           type: string
           minLength: 1
@@ -541,13 +546,21 @@ components:
           type: string
         title:
           type: string
+        titleHe:
+          type: ["string", "null"]
         subtitle:
           type: ["string", "null"]
+        subtitleHe:
+          type: ["string", "null"]
         promoText:
+          type: ["string", "null"]
+        promoTextHe:
           type: ["string", "null"]
         promoColor:
           type: ["string", "null"]
         ctaText:
+          type: ["string", "null"]
+        ctaTextHe:
           type: ["string", "null"]
         category:
           type: ["string", "null"]
@@ -557,10 +570,14 @@ components:
         - id
         - image
         - title
+        - titleHe
         - subtitle
+        - subtitleHe
         - promoText
+        - promoTextHe
         - promoColor
         - ctaText
+        - ctaTextHe
         - category
         - sortOrder
     HeroSlideInput:
@@ -572,13 +589,21 @@ components:
         title:
           type: string
           minLength: 1
+        titleHe:
+          type: ["string", "null"]
         subtitle:
           type: ["string", "null"]
+        subtitleHe:
+          type: ["string", "null"]
         promoText:
+          type: ["string", "null"]
+        promoTextHe:
           type: ["string", "null"]
         promoColor:
           type: ["string", "null"]
         ctaText:
+          type: ["string", "null"]
+        ctaTextHe:
           type: ["string", "null"]
         category:
           type: ["string", "null"]
@@ -596,6 +621,8 @@ components:
           type: string
         nameEn:
           type: ["string", "null"]
+        nameHe:
+          type: ["string", "null"]
         image:
           type: ["string", "null"]
         sortOrder:
@@ -604,6 +631,7 @@ components:
         - id
         - name
         - nameEn
+        - nameHe
         - image
         - sortOrder
     CategoryInput:
@@ -613,6 +641,8 @@ components:
           type: string
           minLength: 1
         nameEn:
+          type: ["string", "null"]
+        nameHe:
           type: ["string", "null"]
         image:
           type: ["string", "null"]
@@ -626,6 +656,8 @@ components:
         name:
           type: string
           minLength: 1
+        nameHe:
+          type: ["string", "null"]
         category:
           type: string
           minLength: 1

@@ -9,6 +9,8 @@
 export interface ProductInput {
   /** @minLength 1 */
   name: string;
+  /** @nullable */
+  nameHe?: string | null;
   /** @minLength 1 */
   category: string;
   /** @minimum 0 */
