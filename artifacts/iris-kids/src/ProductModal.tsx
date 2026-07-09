@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { X, Plus } from "lucide-react";
 import { effectivePrice, type Product, type CartItem } from "./types";
 import { parseTag } from "./tagIcons";
+import { useLang } from "./i18n";
 
 interface Props {
   product: Product;
@@ -16,6 +17,7 @@ function descriptionToTags(text: string): string[] {
 }
 
 export default function ProductModal({ product, onClose, onAddToCart }: Props) {
+  const { t } = useLang();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
@@ -97,7 +99,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                 style={{ backgroundColor: product.discountColor || "#dc2626" }}
                 data-testid="modal-discount-badge"
               >
-                خصم {product.discountPercent}%
+                {t("discount")} {product.discountPercent}%
               </span>
             ) : product.tag ? (
               <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full shadow">
@@ -106,7 +108,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
             ) : null}
             {allSoldOut && (
               <span className="absolute bottom-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
-                نفدت الكمية
+                {t("soldOut")}
               </span>
             )}
           </div>
@@ -217,13 +219,13 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
             {hasSizes && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold text-primary font-serif">اختاري المقاس</p>
+                  <p className="text-sm font-semibold text-primary font-serif">{t("chooseSize")}</p>
                   {sizeError && (
                     <motion.span
                       initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                       className="text-xs text-red-500 font-sans"
                     >
-                      ⚠ الرجاء اختيار المقاس
+                      {t("pleaseChooseSize")}
                     </motion.span>
                   )}
                 </div>
@@ -247,7 +249,7 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
                         {size}
                         {isSoldOut && (
                           <span className="no-underline absolute -top-2 -left-2 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ textDecoration: "none" }}>
-                            نفد
+                            {t("sizeSoldOut")}
                           </span>
                         )}
                       </button>
@@ -277,12 +279,12 @@ export default function ProductModal({ product, onClose, onAddToCart }: Props) {
             data-testid="btn-add-modal"
           >
             {added ? (
-              "✓ تمت الإضافة للسلة"
+              t("addedToCart")
             ) : allSoldOut ? (
-              "نفدت الكمية"
+              t("soldOut")
             ) : (
               <>
-                أضيفي للسلة
+                {t("addToCart")}
                 <Plus className="w-4 h-4" />
                 {selectedSize && (
                   <span className="text-primary-foreground/60 text-sm font-normal">

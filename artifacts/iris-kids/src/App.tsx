@@ -14,16 +14,14 @@ import { useListProducts, useListHeroSlides, useListCategories } from "@workspac
 import ProductModal from "./ProductModal";
 import AdminPanel from "./AdminPanel";
 import { effectivePrice, type Product, type CartItem } from "./types";
+import { LangProvider, useLang, type TKey } from "./i18n";
 
 /* ─── constants ─────────────────────────────── */
 const WA_NUMBER = "972532848832";
 const WA_BASE   = `https://wa.me/${WA_NUMBER}`;
 
 /* ─── data ───────────────────────────────────── */
-const announcements = [
-  "🚚 توصيل لجميع المناطق — اطلبي عبر واتساب",
-  "🌸 أطقم المواليد — جودة فاخرة وراحة تامة",
-];
+const announcementKeys: TKey[] = ["ticker1", "ticker2"];
 
 type Slide = {
   img: string;
@@ -66,17 +64,17 @@ const fallbackCardImages = [
 ];
 
 /* ─── helpers ────────────────────────────────── */
-function buildWAMessage(cart: CartItem[]) {
+function buildWAMessage(cart: CartItem[], t: (k: TKey) => string) {
   const lines = cart.map(i =>
-    `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (خصم ${i.discountPercent}%)` : ""}`
+    `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
   );
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const msg   = [
-    "مرحباً إيريس كيدز 👋",
-    "أريد طلب المنتجات التالية:",
+    t("waHello"),
+    t("waWant"),
     "", ...lines, "",
-    `المجموع: ₪${total}`,
-    "", "أرجو التواصل لتأكيد الطلب 🌸",
+    `${t("waTotal")}: ₪${total}`,
+    "", t("waConfirm"),
   ].join("\n");
   return `${WA_BASE}?text=${encodeURIComponent(msg)}`;
 }
@@ -99,9 +97,10 @@ function NavDrawer({ links, onClose, onSelect }: {
   onClose: () => void;
   onSelect: (cat: string) => void;
 }) {
+  const { lang, setLang, t } = useLang();
   const drawerLinks = [
-    { label: "الرئيسية",    cat: "home" },
-    { label: "وصل حديثاً", cat: "الكل" },
+    { label: t("home"),        cat: "home" },
+    { label: t("newArrivals"), cat: "الكل" },
     ...links,
   ];
   return (
@@ -133,7 +132,7 @@ function NavDrawer({ links, onClose, onSelect }: {
 
         {/* login row */}
         <button className="flex items-center justify-end gap-3 px-6 py-4 border-b border-border/30 hover:bg-muted/60 transition-colors">
-          <span className="text-lg font-serif text-primary">تسجيل الدخول</span>
+          <span className="text-lg font-serif text-primary">{t("login")}</span>
           <User className="w-5 h-5 text-secondary" strokeWidth={1.5} />
         </button>
 
@@ -166,12 +165,18 @@ function NavDrawer({ links, onClose, onSelect }: {
             className="flex items-center justify-center gap-2.5 w-full bg-[#25D366] text-white py-3 rounded-2xl font-bold text-base hover:bg-[#1db954] transition-colors"
           >
             <FaWhatsapp className="w-5 h-5" />
-            تواصل معنا على واتساب
+            {t("waContact")}
           </a>
-          <div className="flex items-center justify-center gap-2 text-sm text-foreground/40">
+          <button
+            onClick={() => setLang(lang === "ar" ? "he" : "ar")}
+            className="flex items-center justify-center gap-2 text-sm text-foreground/60 hover:text-foreground w-full py-2 rounded-xl hover:bg-muted/60 transition-colors"
+            data-testid="btn-lang-toggle"
+          >
             <span>🌐</span>
-            <span className="font-sans">العربية</span>
-          </div>
+            <span className="font-sans">{t("langName")}</span>
+            <span className="text-foreground/30">·</span>
+            <span className="font-sans font-semibold text-secondary">{t("langSwitch")}</span>
+          </button>
         </div>
       </motion.div>
     </div>
@@ -185,6 +190,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
   cart: CartItem[]; onClose: () => void;
   onAdd: (key: string) => void; onRemove: (key: string) => void; onDelete: (key: string) => void;
 }) {
+  const { t } = useLang();
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const count = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -204,7 +210,7 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
         <div className="flex items-center justify-between px-6 py-5 border-b border-border">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-primary" strokeWidth={1.5} />
-            <h2 className="font-serif text-xl font-semibold text-primary">سلة التسوق</h2>
+            <h2 className="font-serif text-xl font-semibold text-primary">{t("cartTitle")}</h2>
             {count > 0 && (
               <span className="bg-primary text-primary-foreground text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
                 {count}
@@ -221,9 +227,9 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full pb-20 gap-4 text-center">
               <ShoppingBag className="w-16 h-16 text-border" strokeWidth={0.8} />
-              <p className="text-foreground/40 text-base font-sans">السلة فارغة</p>
+              <p className="text-foreground/40 text-base font-sans">{t("cartEmpty")}</p>
               <button onClick={onClose} className="text-sm text-secondary underline underline-offset-2 font-medium">
-                تصفحي المنتجات
+                {t("browseProducts")}
               </button>
             </div>
           ) : (
@@ -251,10 +257,10 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
                       {item.discountPercent ? (
                         <>
                           <span className="line-through text-foreground/30">₪{item.price}</span>{" "}
-                          <span className="font-bold" style={{ color: item.discountColor || "#dc2626" }}>₪{effectivePrice(item)}</span> / قطعة
+                          <span className="font-bold" style={{ color: item.discountColor || "#dc2626" }}>₪{effectivePrice(item)}</span> / {t("perPiece")}
                         </>
                       ) : (
-                        <>₪{item.price} / قطعة</>
+                        <>₪{item.price} / {t("perPiece")}</>
                       )}
                       {item.selectedSize && <span className="text-secondary font-medium"> • {item.selectedSize}</span>}
                     </p>
@@ -286,19 +292,19 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
         {cart.length > 0 && (
           <div className="px-5 pb-6 pt-4 border-t border-border space-y-4">
             <div className="flex justify-between items-center">
-              <span className="text-foreground/60 font-sans text-sm">المجموع</span>
+              <span className="text-foreground/60 font-sans text-sm">{t("total")}</span>
               <span className="font-serif text-2xl font-bold text-primary">₪{total}</span>
             </div>
             <a
-              href={buildWAMessage(cart)}
+              href={buildWAMessage(cart, t)}
               target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-white py-4 rounded-2xl font-bold text-lg hover:bg-[#1db954] active:scale-95 active:opacity-80 transition-all shadow-md"
               data-testid="btn-send-order"
             >
               <FaWhatsapp className="w-6 h-6" />
-              أرسلي الطلب على واتساب
+              {t("sendOrder")}
             </a>
-            <p className="text-center text-xs text-foreground/35">سيتم فتح واتساب مع تفاصيل طلبك تلقائياً</p>
+            <p className="text-center text-xs text-foreground/35">{t("waAutoNote")}</p>
           </div>
         )}
       </motion.div>
@@ -308,6 +314,15 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
 
 /* ─── app ────────────────────────────────────── */
 export default function App() {
+  return (
+    <LangProvider>
+      <AppInner />
+    </LangProvider>
+  );
+}
+
+function AppInner() {
+  const { lang, t } = useLang();
   const [cart, setCart]               = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen]       = useState(false);
   const [menuOpen, setMenuOpen]       = useState(false);
@@ -361,7 +376,7 @@ export default function App() {
 
   const categories = apiCategories ?? [];
   const categoryLinks = categories.map(c => ({ label: c.name, cat: c.name }));
-  const navLinks = [{ label: "الكل", cat: "الكل" }, ...categoryLinks];
+  const navLinks = [{ label: t("all"), cat: "الكل" }, ...categoryLinks];
 
   // Build a map: category name → first available product image (used as auto-fallback)
   const catFirstImg = (apiProducts ?? []).reduce<Record<string, string>>((acc, p) => {
@@ -402,8 +417,8 @@ export default function App() {
   }, [heroSlides.length, heroTimerKey]);
 
   useEffect(() => {
-    const t = setInterval(() => setAnnouncement(p => (p + 1) % announcements.length), 4000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setAnnouncement(p => (p + 1) % announcementKeys.length), 4000);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
@@ -470,7 +485,7 @@ export default function App() {
   };
 
   return (
-    <div dir="rtl" lang="ar" className="min-h-dvh w-full bg-background text-foreground overflow-x-hidden font-sans">
+    <div dir="rtl" lang={lang} className="min-h-dvh w-full bg-background text-foreground overflow-x-hidden font-sans">
 
       {/* Nav Drawer */}
       <AnimatePresence>
@@ -509,7 +524,7 @@ export default function App() {
       <div className="w-full bg-background border-b border-border/50 py-2.5 relative overflow-hidden" data-testid="announcement-bar">
         <div className="flex items-center justify-center px-10">
           <button
-            onClick={() => setAnnouncement(p => (p - 1 + announcements.length) % announcements.length)}
+            onClick={() => setAnnouncement(p => (p - 1 + announcementKeys.length) % announcementKeys.length)}
             className="absolute left-4 text-foreground/35 hover:text-foreground/70 transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -521,11 +536,11 @@ export default function App() {
               transition={{ duration: 0.25 }}
               className="text-xs md:text-sm text-foreground/70 font-sans tracking-wide text-center"
             >
-              {announcements[announcement]}
+              {t(announcementKeys[announcement]!)}
             </motion.span>
           </AnimatePresence>
           <button
-            onClick={() => setAnnouncement(p => (p + 1) % announcements.length)}
+            onClick={() => setAnnouncement(p => (p + 1) % announcementKeys.length)}
             className="absolute right-4 text-foreground/35 hover:text-foreground/70 transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
@@ -550,7 +565,7 @@ export default function App() {
               onClick={() => setMenuOpen(true)}
               className="hover:opacity-60 transition-opacity"
               data-testid="btn-menu"
-              aria-label="القائمة"
+              aria-label={t("menuAria")}
             >
               <Menu className="w-6 h-6 text-foreground/80" strokeWidth={1.6} />
             </button>
@@ -623,7 +638,7 @@ export default function App() {
               <div className="max-w-xl mx-auto px-4 py-3 flex items-center gap-3" dir="rtl">
                 <Search className="w-4 h-4 text-foreground/40 shrink-0" />
                 <input
-                  ref={searchRef} type="text" placeholder="ابحثي عن منتج..."
+                  ref={searchRef} type="text" placeholder={t("searchPlaceholder")}
                   value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                   className="flex-1 bg-transparent outline-none text-sm placeholder:text-foreground/30"
                   data-testid="input-search"
@@ -755,7 +770,7 @@ export default function App() {
                   style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
                   data-testid={`hero-cta-${safeHeroIndex}`}
                 >
-                  {currentSlide.cta || "تسوقي الآن"}
+                  {currentSlide.cta || t("shopNow")}
                 </motion.button>
               )}
             </div>
@@ -784,7 +799,7 @@ export default function App() {
             <button
               key={i}
               onClick={() => goToSlide(i)}
-              aria-label={`الشريحة ${i + 1}`}
+              aria-label={`${t("slideAria")} ${i + 1}`}
               className={`rounded-full transition-all duration-400 ${
                 safeHeroIndex === i
                   ? "w-3 h-3 bg-white shadow"
@@ -800,7 +815,7 @@ export default function App() {
       <section className="py-14 px-4 md:px-8 max-w-screen-xl mx-auto">
         <div className="text-center mb-10">
           <GoldOrnament />
-          <h2 className="font-serif text-2xl md:text-3xl text-primary font-semibold mt-3">التشكيلات</h2>
+          <h2 className="font-serif text-2xl md:text-3xl text-primary font-semibold mt-3">{t("collections")}</h2>
           <p className="text-foreground/50 text-sm mt-1 font-sans tracking-widest">OUR COLLECTIONS</p>
         </div>
 
@@ -853,16 +868,16 @@ export default function App() {
         <div className="flex items-end justify-between mb-8">
           <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <h2 className="font-serif text-2xl md:text-3xl text-primary font-semibold">
-              {searchQuery ? `نتائج البحث` : activeNav === "الكل" ? "جميع المنتجات" : activeNav}
+              {searchQuery ? t("searchResults") : activeNav === "الكل" ? t("allProducts") : activeNav}
             </h2>
             <div className="flex items-center gap-2 mt-1">
               <div className="h-0.5 w-12 bg-secondary/60 rounded-full" />
-              <span className="text-xs text-foreground/40 font-sans">{displayProducts.length} منتج</span>
+              <span className="text-xs text-foreground/40 font-sans">{displayProducts.length} {t("productCount")}</span>
             </div>
           </motion.div>
           {activeNav !== "الكل" && (
             <button onClick={() => setActiveNav("الكل")} className="text-xs text-secondary hover:text-secondary/80 font-medium underline underline-offset-2">
-              عرض الكل
+              {t("showAll")}
             </button>
           )}
         </div>
@@ -872,7 +887,7 @@ export default function App() {
 
           {/* ── SIDEBAR (right, RTL) ── */}
           <aside className="hidden md:flex flex-col gap-1 w-[200px] shrink-0 sticky top-[130px] bg-card border border-border/50 rounded-2xl p-4 shadow-sm" data-testid="sidebar">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">الأقسام</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">{t("sections")}</p>
             {navLinks.map(link => {
               const count = link.cat === "الكل"
                 ? allProducts.length
@@ -897,13 +912,13 @@ export default function App() {
             })}
 
             <div className="mt-4 pt-4 border-t border-border/40">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">تواصل معنا</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-foreground/35 font-sans mb-3 px-1">{t("contactUs")}</p>
               <a
                 href={WA_BASE} target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 w-full bg-[#25D366]/10 text-[#1a9e4a] border border-[#25D366]/25 hover:bg-[#25D366]/20 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors"
               >
                 <FaWhatsapp className="w-4 h-4" />
-                اطلبي الآن
+                {t("orderNow")}
               </a>
             </div>
           </aside>
@@ -918,7 +933,7 @@ export default function App() {
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-5"
           >
             {displayProducts.length === 0 ? (
-              <div className="col-span-full text-center py-20 text-foreground/30">لا توجد نتائج</div>
+              <div className="col-span-full text-center py-20 text-foreground/30">{t("noResults")}</div>
             ) : (
               displayProducts.map((prod, idx) => {
                 const inCart   = cart.find(i => i.id === prod.id);
@@ -957,7 +972,7 @@ export default function App() {
                           style={{ backgroundColor: prod.discountColor || "#dc2626" }}
                           data-testid={`discount-badge-${prod.id}`}
                         >
-                          خصم {prod.discountPercent}%
+                          {t("discount")} {prod.discountPercent}%
                         </span>
                       ) : prod.tag ? (
                         <span className="absolute top-2.5 right-2.5 bg-primary text-primary-foreground text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
@@ -972,7 +987,7 @@ export default function App() {
                       {/* "View details" hint overlay */}
                       <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-300 flex items-center justify-center">
                         <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-primary text-xs font-semibold px-3 py-1.5 rounded-full shadow">
-                          عرض التفاصيل
+                          {t("viewDetails")}
                         </span>
                       </div>
                     </div>
@@ -1013,7 +1028,7 @@ export default function App() {
                         data-testid={`add-to-cart-${prod.id}`}
                       >
                         {/* RTL: text first in JSX → appears on right; icon second → appears on left */}
-                        {justAdded ? "✓ تمت الإضافة" : (<>أضيفي للسلة<Plus className="w-3.5 h-3.5" /></>)}
+                        {justAdded ? t("added") : (<>{t("addToCart")}<Plus className="w-3.5 h-3.5" /></>)}
                       </button>
                     </div>
                   </motion.div>
@@ -1039,9 +1054,9 @@ export default function App() {
             <div className="flex justify-center mb-4">
               <img src={logoImg} alt="Iris Kids Boutique" className="w-16 h-16 rounded-full border-2 border-white/30" />
             </div>
-            <h2 className="font-serif text-3xl md:text-4xl text-white font-semibold">تواصلي معنا</h2>
+            <h2 className="font-serif text-3xl md:text-4xl text-white font-semibold">{t("contactTitle")}</h2>
             <p className="text-white/75 text-base md:text-lg font-sans max-w-md mx-auto leading-relaxed">
-              اطلبي الآن عبر واتساب — نرد بسرعة ونوصل لجميع المناطق
+              {t("contactSub")}
             </p>
             <motion.a
               href={WA_BASE} target="_blank" rel="noopener noreferrer"
@@ -1051,7 +1066,7 @@ export default function App() {
               data-testid="btn-wa-cta"
             >
               <FaWhatsapp className="w-6 h-6" />
-              واتساب — اطلبي الآن
+              {t("waOrderNow")}
             </motion.a>
           </div>
         </motion.div>
@@ -1094,7 +1109,7 @@ export default function App() {
             data-testid="btn-admin"
           >
             <Settings className="w-3.5 h-3.5" />
-            إدارة المنتجات
+            {t("manageProducts")}
           </button>
         </div>
       </footer>
@@ -1109,7 +1124,7 @@ export default function App() {
             data-testid="btn-floating-cart"
           >
             <ShoppingBag className="w-4 h-4" />
-            السلة ({cartCount}) — ₪{cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0)}
+            {t("cart")} ({cartCount}) — ₪{cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0)}
           </motion.button>
         )}
       </AnimatePresence>
