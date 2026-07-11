@@ -62,7 +62,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
       >
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full relative overflow-hidden" style={{ maxHeight: "44vh" }}>
+          <div className="w-full relative overflow-hidden">
             {/* Drag handle — floats over image */}
             <div className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden pointer-events-none">
               <div className="w-10 h-1 rounded-full bg-white/60" />
