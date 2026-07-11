@@ -76,12 +76,12 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
 
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full aspect-[3/4] max-h-[42vh] md:max-h-none md:aspect-[16/9] overflow-hidden relative bg-muted">
+          <div className="w-full h-[36vh] md:h-auto md:aspect-[16/9] overflow-hidden relative bg-card flex items-center justify-center">
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                className="w-full h-full object-contain"
+                className="max-w-full max-h-full object-contain"
                 data-testid="modal-main-image"
               />
             ) : (
@@ -133,11 +133,11 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
           )}
 
           {/* Info */}
-          <div className="px-5 pt-5 pb-2 space-y-4">
+          <div className="px-5 pt-3.5 pb-2 space-y-2.5">
 
             {/* 1. Title */}
             <h2
-              className="font-serif text-2xl font-bold text-primary leading-snug"
+              className="font-serif text-xl md:text-2xl font-bold text-primary leading-snug"
               dir="rtl"
               style={{ unicodeBidi: "isolate" }}
             >
@@ -146,9 +146,9 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
 
             {/* 2. Price — directly under title, right-aligned, side-by-side */}
             {product.discountPercent ? (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5" dir="rtl">
                 <span
-                  className="font-bold text-2xl font-sans shrink-0 whitespace-nowrap"
+                  className="font-bold text-xl md:text-2xl font-sans shrink-0 whitespace-nowrap"
                   dir="ltr"
                   style={{ color: product.discountColor || "#dc2626" }}
                   data-testid="modal-discounted-price"
@@ -164,7 +164,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
               </div>
             ) : (
               <span
-                className="font-sans text-2xl font-bold text-primary block whitespace-nowrap"
+                className="font-sans text-xl md:text-2xl font-bold text-primary block whitespace-nowrap text-right"
                 dir="ltr"
               >
                 ₪{product.price}
