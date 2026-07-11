@@ -38,4 +38,6 @@ export interface ProductInput {
   discountColor?: string | null;
   /** @nullable */
   imagePosition?: string | null;
+  /** @nullable */
+  cardImage?: string | null;
 }

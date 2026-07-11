@@ -974,9 +974,9 @@ function AppInner() {
                   >
                     {/* Product photo */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden">
-                      {prod.images?.[0] ? (
+                      {(prod.cardImage ?? prod.images?.[0]) ? (
                         <img
-                          src={prod.images[0]}
+                          src={prod.cardImage ?? prod.images![0]}
                           alt={productName(prod, lang)}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           style={{ objectPosition: prod.imagePosition ?? "50% 50%" }}

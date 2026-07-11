@@ -490,6 +490,8 @@ components:
           type: ["string", "null"]
         imagePosition:
           type: ["string", "null"]
+        cardImage:
+          type: ["string", "null"]
       required:
         - id
         - name
@@ -504,6 +506,7 @@ components:
         - discountPercent
         - discountColor
         - imagePosition
+        - cardImage
     ProductUpdate:
       type: object
       properties:
@@ -541,6 +544,8 @@ components:
         discountColor:
           type: ["string", "null"]
         imagePosition:
+          type: ["string", "null"]
+        cardImage:
           type: ["string", "null"]
     HeroSlide:
       type: object
@@ -696,6 +701,8 @@ components:
         discountColor:
           type: ["string", "null"]
         imagePosition:
+          type: ["string", "null"]
+        cardImage:
           type: ["string", "null"]
       required:
         - name

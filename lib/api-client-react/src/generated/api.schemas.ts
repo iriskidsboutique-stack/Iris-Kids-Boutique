@@ -47,6 +47,8 @@ export interface Product {
   discountColor: string | null;
   /** @nullable */
   imagePosition: string | null;
+  /** @nullable */
+  cardImage: string | null;
 }
 
 export interface ProductUpdate {
@@ -75,6 +77,8 @@ export interface ProductUpdate {
   discountColor?: string | null;
   /** @nullable */
   imagePosition?: string | null;
+  /** @nullable */
+  cardImage?: string | null;
 }
 
 export interface HeroSlide {
@@ -184,5 +188,7 @@ export interface ProductInput {
   discountColor?: string | null;
   /** @nullable */
   imagePosition?: string | null;
+  /** @nullable */
+  cardImage?: string | null;
 }
 

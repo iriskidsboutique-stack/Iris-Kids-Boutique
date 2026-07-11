@@ -32,4 +32,6 @@ export interface ProductUpdate {
   discountColor?: string | null;
   /** @nullable */
   imagePosition?: string | null;
+  /** @nullable */
+  cardImage?: string | null;
 }

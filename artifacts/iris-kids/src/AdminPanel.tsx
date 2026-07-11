@@ -42,6 +42,7 @@ type FormState = {
   discountPercent: string;
   discountColor: string;
   imagePosition: string;
+  cardImage: string;
 };
 
 const emptyForm: FormState = {
@@ -49,6 +50,7 @@ const emptyForm: FormState = {
   description: [], sizes: [], tag: "", images: [],
   discountPercent: "", discountColor: "#dc2626",
   imagePosition: "50% 50%",
+  cardImage: "",
 };
 
 /** Interactive focus-point picker for the main product image */
@@ -279,6 +281,7 @@ export default function AdminPanel({ onClose }: Props) {
   const [saved, setSaved]       = useState(false);
   const [saveError, setSaveError] = useState("");
   const fileRef                 = useRef<HTMLInputElement>(null);
+  const cardFileRef             = useRef<HTMLInputElement>(null);
   const catImgRef               = useRef<HTMLInputElement>(null);
 
   const [slideForm, setSlideForm] = useState<SlideForm | null>(null);
@@ -392,6 +395,18 @@ export default function AdminPanel({ onClose }: Props) {
 
   const removeImage = (idx: number) =>
     setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
+
+  const handleCardImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const url = ev.target?.result as string;
+      setForm(f => ({ ...f, cardImage: url }));
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const handleCatImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -577,6 +592,7 @@ export default function AdminPanel({ onClose }: Props) {
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
           discountColor: form.discountPercent ? form.discountColor : null,
           imagePosition: form.imagePosition || null,
+          cardImage: form.cardImage || null,
         },
       },
       {
@@ -593,7 +609,7 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null }) => {
+  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; cardImage?: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
@@ -613,6 +629,7 @@ export default function AdminPanel({ onClose }: Props) {
       discountPercent: prod.discountPercent ? String(prod.discountPercent) : "",
       discountColor: prod.discountColor ?? "#dc2626",
       imagePosition: prod.imagePosition ?? "50% 50%",
+      cardImage: prod.cardImage ?? "",
     });
     setView("edit");
   };
@@ -635,6 +652,7 @@ export default function AdminPanel({ onClose }: Props) {
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
           discountColor: form.discountPercent ? form.discountColor : null,
           imagePosition: form.imagePosition || null,
+          cardImage: form.cardImage || null,
         },
       },
       {
@@ -875,10 +893,44 @@ export default function AdminPanel({ onClose }: Props) {
               {/* ADD FORM */}
               {section === "products" && (view === "add" || view === "edit") && (
                 <div className="px-5 py-5 space-y-4">
-                  {/* Images upload */}
+
+                  {/* Card image (thumbnail shown on product grid) */}
                   <div>
                     <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">
-                      صور المنتج * <span className="normal-case text-foreground/30">(حتى {MAX_IMAGES} صور)</span>
+                      صورة الكارت (ما يراه العميل من الخارج) *
+                    </label>
+                    <input ref={cardFileRef} type="file" accept="image/*" onChange={handleCardImage} className="hidden" />
+                    {form.cardImage ? (
+                      <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-muted max-w-[140px]">
+                        <img src={form.cardImage} alt="" className="w-full h-full object-cover" />
+                        <button
+                          onClick={() => setForm(f => ({ ...f, cardImage: "" }))}
+                          className="absolute top-1 left-1 w-6 h-6 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-red-500 transition-colors"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => cardFileRef.current?.click()}
+                          className="absolute bottom-1 right-1 text-[9px] bg-black/50 text-white px-2 py-0.5 rounded-full hover:bg-black/70 transition-colors"
+                        >
+                          تغيير
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => cardFileRef.current?.click()}
+                        className="aspect-[3/4] w-[140px] rounded-xl border-2 border-dashed border-border hover:border-secondary/60 transition-colors flex flex-col items-center justify-center gap-1 bg-muted/30"
+                      >
+                        <Upload className="w-6 h-6 text-foreground/25" />
+                        <span className="text-[10px] text-foreground/40">رفع صورة الكارت</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Quick-view gallery images */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">
+                      صور المنتج من الداخل (عند الضغط) * <span className="normal-case text-foreground/30">(حتى {MAX_IMAGES} صور)</span>
                     </label>
                     <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleImages} className="hidden" data-testid="input-image" />
                     <div className="grid grid-cols-3 gap-2">
