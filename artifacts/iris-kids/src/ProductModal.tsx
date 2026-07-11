@@ -83,7 +83,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                   src={images[activeImage] ?? images[0]}
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-40"
+                  className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-60"
                 />
                 <img
                   src={images[activeImage] ?? images[0]}
