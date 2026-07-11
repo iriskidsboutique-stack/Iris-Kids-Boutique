@@ -76,12 +76,12 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
 
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full aspect-[4/3] relative overflow-hidden bg-[#faf9f7]">
+          <div className="w-full aspect-[4/3] relative overflow-hidden">
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                className="absolute inset-0 w-full h-full object-contain"
+                className="absolute inset-0 w-full h-full object-cover object-top"
                 data-testid="modal-main-image"
               />
             ) : (
