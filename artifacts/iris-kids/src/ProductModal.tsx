@@ -23,7 +23,6 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
-  const [imgRatio, setImgRatio] = useState<number | null>(null);
 
   const images = product.images?.length ? product.images : [];
   const availableSizes = product.sizes ?? [];
@@ -54,7 +53,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
         onClick={onClose}
       />
       <motion.div
-        className="relative w-full md:max-w-2xl bg-background rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col"
+        className="relative w-full md:max-w-2xl bg-background rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl h-[92dvh] md:h-auto md:max-h-[92dvh] flex flex-col"
         initial={{ y: "100%", opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0 }}
@@ -75,21 +74,14 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
           <X className="w-4 h-4 text-foreground/60" />
         </button>
 
-        <div className="overflow-y-auto flex-1">
+        <div className="flex-1 min-h-0 flex flex-col md:block md:overflow-y-auto">
           {/* Product image gallery */}
-          <div
-            className="w-full h-[var(--imgh)] md:h-auto md:aspect-[16/9] overflow-hidden relative bg-muted"
-            style={{ "--imgh": imgRatio ? `min(calc(100vw * ${imgRatio}), 52vh)` : "45vh" } as React.CSSProperties}
-          >
+          <div className="w-full flex-1 min-h-0 md:flex-none md:aspect-[16/9] overflow-hidden relative bg-background">
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                onLoad={e => {
-                  const el = e.currentTarget;
-                  if (el.naturalWidth > 0) setImgRatio(el.naturalHeight / el.naturalWidth);
-                }}
-                className="w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-contain"
                 data-testid="modal-main-image"
               />
             ) : (
