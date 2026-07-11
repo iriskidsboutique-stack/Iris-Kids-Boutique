@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { X, Plus } from "lucide-react";
+import { X, Plus, ZoomIn } from "lucide-react";
 import { effectivePrice, productName, type Product, type CartItem } from "./types";
 import { parseTag } from "./tagIcons";
 import { useLang } from "./i18n";
@@ -23,6 +23,8 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
 
   const images = product.images?.length ? product.images : [];
   const availableSizes = product.sizes ?? [];
@@ -80,8 +82,9 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover cursor-zoom-in"
                 style={{ objectPosition: product.imagePosition ?? "50% 50%" }}
+                onClick={() => { setLightboxOpen(true); setZoomed(false); }}
                 data-testid="modal-main-image"
               />
             ) : (
@@ -111,6 +114,16 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
               <span className="absolute bottom-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
                 {t("soldOut")}
               </span>
+            )}
+            {images.length > 0 && (
+              <button
+                onClick={() => { setLightboxOpen(true); setZoomed(false); }}
+                className="absolute bottom-3 left-3 z-20 w-9 h-9 rounded-full bg-black/25 backdrop-blur flex items-center justify-center shadow-sm hover:bg-black/40 transition-colors"
+                aria-label="zoom"
+                data-testid="btn-zoom-image"
+              >
+                <ZoomIn className="w-4.5 h-4.5 text-white" style={{ width: 18, height: 18 }} />
+              </button>
             )}
           </div>
 
@@ -297,6 +310,57 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
           </button>
         </div>
       </motion.div>
+
+      {/* Fullscreen image lightbox */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-[300] bg-black/95 flex items-center justify-center overflow-hidden"
+          onClick={() => { setLightboxOpen(false); setZoomed(false); }}
+          data-testid="image-lightbox"
+        >
+          <button
+            onClick={() => { setLightboxOpen(false); setZoomed(false); }}
+            className="absolute top-4 left-4 z-30 w-10 h-10 rounded-full bg-white/15 backdrop-blur flex items-center justify-center hover:bg-white/25 transition-colors"
+            data-testid="btn-close-lightbox"
+          >
+            <X className="w-5 h-5 text-white" />
+          </button>
+          <motion.img
+            src={images[activeImage] ?? images[0] ?? product.img}
+            alt={productName(product, lang)}
+            onClick={(e) => { e.stopPropagation(); setZoomed(z => !z); }}
+            animate={zoomed ? { scale: 2.2 } : { scale: 1, x: 0, y: 0 }}
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            drag={zoomed}
+            dragElastic={0.15}
+            dragConstraints={{ left: -300, right: 300, top: -400, bottom: 400 }}
+            dragMomentum={false}
+            className="max-w-full max-h-full object-contain select-none"
+            style={{ cursor: zoomed ? "grab" : "zoom-in", touchAction: "none" }}
+            draggable={false}
+            data-testid="lightbox-image"
+          />
+          {images.length > 1 && (
+            <div
+              className="absolute bottom-5 left-0 right-0 flex justify-center gap-2 z-30"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {images.map((img, i) => (
+                <button
+                  key={i}
+                  onClick={() => { setActiveImage(i); setZoomed(false); }}
+                  className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition-all ${
+                    activeImage === i ? "border-white" : "border-transparent opacity-50 hover:opacity-90"
+                  }`}
+                  data-testid={`lightbox-thumb-${i}`}
+                >
+                  <img src={img} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
