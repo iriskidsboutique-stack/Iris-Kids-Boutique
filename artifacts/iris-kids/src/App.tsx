@@ -979,6 +979,7 @@ function AppInner() {
                           src={prod.images[0]}
                           alt={productName(prod, lang)}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          style={{ objectPosition: prod.imagePosition ?? "50% 50%" }}
                         />
                       ) : (
                         <div

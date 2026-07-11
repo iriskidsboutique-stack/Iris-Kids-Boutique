@@ -15,6 +15,7 @@ export const productsTable = pgTable("products", {
   images: text("images").array().notNull().default([]),
   discountPercent: integer("discount_percent"),
   discountColor: text("discount_color"),
+  imagePosition: text("image_position"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

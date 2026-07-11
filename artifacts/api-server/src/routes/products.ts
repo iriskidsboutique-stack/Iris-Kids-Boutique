@@ -27,7 +27,7 @@ router.post("/products", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "بيانات المنتج غير صالحة" });
     return;
   }
-  const { name, nameHe, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor } = parsed.data;
+  const { name, nameHe, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor, imagePosition } = parsed.data;
   const [row] = await db
     .insert(productsTable)
     .values({
@@ -42,6 +42,7 @@ router.post("/products", requireAdmin, async (req, res) => {
       images,
       discountPercent: discountPercent ?? null,
       discountColor: discountPercent ? (discountColor ?? null) : null,
+      imagePosition: imagePosition ?? null,
     })
     .returning();
   const data = CreateProductResponse.parse(row);
@@ -106,6 +107,7 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
         : existing.discountPercent !== null;
     if (willHaveDiscount) updates.discountColor = parsed.data.discountColor;
   }
+  if (parsed.data.imagePosition !== undefined) updates.imagePosition = parsed.data.imagePosition;
 
   if (Object.keys(updates).length === 0) {
     res.status(400).json({ error: "لا توجد بيانات للتحديث" });

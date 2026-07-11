@@ -15,6 +15,7 @@ export type Product = {
   isCustom?: boolean;
   discountPercent?: number | null;
   discountColor?: string | null;
+  imagePosition?: string | null;
 };
 
 export const effectivePrice = (p: { price: number; discountPercent?: number | null }) =>

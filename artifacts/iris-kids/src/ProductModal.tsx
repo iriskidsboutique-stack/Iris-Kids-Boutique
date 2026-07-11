@@ -81,6 +81,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
                 className="w-full h-auto block"
+                style={{ objectPosition: product.imagePosition ?? "50% 50%" }}
                 data-testid="modal-main-image"
               />
             ) : (

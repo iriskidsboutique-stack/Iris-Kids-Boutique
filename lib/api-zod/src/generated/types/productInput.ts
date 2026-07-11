@@ -36,4 +36,6 @@ export interface ProductInput {
   discountPercent?: number | null;
   /** @nullable */
   discountColor?: string | null;
+  /** @nullable */
+  imagePosition?: string | null;
 }

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { X, Plus, Trash2, Upload, Lock, Package, LogOut, Image as ImageIcon, LayoutGrid, Pencil, ChevronUp, ChevronDown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,13 +41,86 @@ type FormState = {
   images: string[];
   discountPercent: string;
   discountColor: string;
+  imagePosition: string;
 };
 
 const emptyForm: FormState = {
   name: "", nameHe: "", category: "", price: "",
   description: [], sizes: [], tag: "", images: [],
   discountPercent: "", discountColor: "#dc2626",
+  imagePosition: "50% 50%",
 };
+
+/** Interactive focus-point picker for the main product image */
+function FocusPointPicker({ src, value, onChange }: {
+  src: string;
+  value: string;
+  onChange: (pos: string) => void;
+}) {
+  const [dragging, setDragging] = useState(false);
+
+  // Parse current value into percentages for the dot
+  const [dx, dy] = (value || "50% 50%").split(" ").map(v => parseFloat(v) || 50);
+
+  const pickFromEvent = useCallback((clientX: number, clientY: number, target: HTMLDivElement) => {
+    const rect = target.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, Math.round(((clientX - rect.left) / rect.width) * 100)));
+    const y = Math.max(0, Math.min(100, Math.round(((clientY - rect.top) / rect.height) * 100)));
+    onChange(`${x}% ${y}%`);
+  }, [onChange]);
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-semibold text-foreground/50 uppercase tracking-widest">
+        نقطة التركيز — اسحبي أو انقري لتحديد الجزء المرئي
+      </p>
+      {/* Full image with draggable focus dot */}
+      <div
+        className="relative rounded-xl overflow-hidden cursor-crosshair select-none touch-none border border-border/40"
+        style={{ userSelect: "none" }}
+        onPointerDown={e => { setDragging(true); e.currentTarget.setPointerCapture(e.pointerId); pickFromEvent(e.clientX, e.clientY, e.currentTarget); }}
+        onPointerMove={e => { if (dragging) pickFromEvent(e.clientX, e.clientY, e.currentTarget); }}
+        onPointerUp={() => setDragging(false)}
+        onPointerCancel={() => setDragging(false)}
+      >
+        <img
+          src={src}
+          alt=""
+          className="w-full h-auto block pointer-events-none"
+          draggable={false}
+        />
+        {/* Focus crosshair dot */}
+        <div
+          className="absolute w-7 h-7 rounded-full border-[3px] border-white shadow-lg shadow-black/40 pointer-events-none"
+          style={{
+            left: `${dx}%`, top: `${dy}%`,
+            transform: "translate(-50%, -50%)",
+            background: "rgba(255,255,255,0.35)",
+            backdropFilter: "blur(2px)",
+            boxShadow: "0 0 0 1.5px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.4)",
+          }}
+        />
+        {/* Dim outside the 4:3 preview zone */}
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: "linear-gradient(transparent, transparent)",
+          outline: "none",
+        }} />
+      </div>
+      {/* Live 4:3 preview — exactly what customers see */}
+      <p className="text-[10px] text-foreground/40 text-center">معاينة ما يراه العميل ↓</p>
+      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-border/40">
+        <img
+          src={src}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          style={{ objectPosition: value || "50% 50%" }}
+          draggable={false}
+        />
+        <div className="absolute inset-0 ring-2 ring-secondary/50 ring-inset rounded-xl pointer-events-none" />
+      </div>
+    </div>
+  );
+}
 
 type SlideForm = {
   id: number | null;
@@ -503,6 +576,7 @@ export default function AdminPanel({ onClose }: Props) {
           images: form.images,
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
           discountColor: form.discountPercent ? form.discountColor : null,
+          imagePosition: form.imagePosition || null,
         },
       },
       {
@@ -519,7 +593,7 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null }) => {
+  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
@@ -538,6 +612,7 @@ export default function AdminPanel({ onClose }: Props) {
       images: [...prod.images],
       discountPercent: prod.discountPercent ? String(prod.discountPercent) : "",
       discountColor: prod.discountColor ?? "#dc2626",
+      imagePosition: prod.imagePosition ?? "50% 50%",
     });
     setView("edit");
   };
@@ -559,6 +634,7 @@ export default function AdminPanel({ onClose }: Props) {
           images: form.images,
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
           discountColor: form.discountPercent ? form.discountColor : null,
+          imagePosition: form.imagePosition || null,
         },
       },
       {
@@ -835,6 +911,17 @@ export default function AdminPanel({ onClose }: Props) {
                       )}
                     </div>
                   </div>
+
+                  {/* Focus point picker — shown when at least one image exists */}
+                  {form.images.length > 0 && (
+                    <div className="rounded-2xl border border-border/50 bg-muted/20 p-4">
+                      <FocusPointPicker
+                        src={form.images[0]}
+                        value={form.imagePosition}
+                        onChange={pos => setForm(f => ({ ...f, imagePosition: pos }))}
+                      />
+                    </div>
+                  )}
 
                   {/* Name */}
                   <div>

@@ -488,6 +488,8 @@ components:
           type: ["integer", "null"]
         discountColor:
           type: ["string", "null"]
+        imagePosition:
+          type: ["string", "null"]
       required:
         - id
         - name
@@ -501,6 +503,7 @@ components:
         - images
         - discountPercent
         - discountColor
+        - imagePosition
     ProductUpdate:
       type: object
       properties:
@@ -536,6 +539,8 @@ components:
           minimum: 1
           maximum: 99
         discountColor:
+          type: ["string", "null"]
+        imagePosition:
           type: ["string", "null"]
     HeroSlide:
       type: object
@@ -689,6 +694,8 @@ components:
           minimum: 1
           maximum: 99
         discountColor:
+          type: ["string", "null"]
+        imagePosition:
           type: ["string", "null"]
       required:
         - name
