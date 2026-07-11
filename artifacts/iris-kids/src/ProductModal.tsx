@@ -76,23 +76,22 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
 
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full relative bg-[#faf9f7]" style={{ height: "44vh" }}>
+          <div className="w-full relative overflow-hidden" style={{ maxHeight: "44vh" }}>
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                className="block"
-                style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "top center" }}
+                className="w-full h-auto block"
                 data-testid="modal-main-image"
               />
             ) : (
               <div
-                className="w-full h-full"
+                className="w-full"
                 style={{
+                  height: "44vh",
                   backgroundImage: `url(${product.img})`,
-                  backgroundSize: "contain",
-                  backgroundPosition: "top center",
-                  backgroundRepeat: "no-repeat",
+                  backgroundSize: "cover",
+                  backgroundPosition: "center top",
                 }}
               />
             )}
