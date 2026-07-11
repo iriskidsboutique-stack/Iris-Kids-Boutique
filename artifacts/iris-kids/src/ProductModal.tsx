@@ -23,6 +23,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const [imgRatio, setImgRatio] = useState<number | null>(null);
 
   const images = product.images?.length ? product.images : [];
   const availableSizes = product.sizes ?? [];
@@ -76,11 +77,18 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
 
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full h-[45vh] md:h-auto md:aspect-[16/9] overflow-hidden relative bg-muted">
+          <div
+            className="w-full h-[var(--imgh)] md:h-auto md:aspect-[16/9] overflow-hidden relative bg-muted"
+            style={{ "--imgh": imgRatio ? `min(calc(100vw * ${imgRatio}), 52vh)` : "45vh" } as React.CSSProperties}
+          >
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
+                onLoad={e => {
+                  const el = e.currentTarget;
+                  if (el.naturalWidth > 0) setImgRatio(el.naturalHeight / el.naturalWidth);
+                }}
                 className="w-full h-full object-cover"
                 data-testid="modal-main-image"
               />
