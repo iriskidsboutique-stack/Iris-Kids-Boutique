@@ -53,7 +53,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
         onClick={onClose}
       />
       <motion.div
-        className="relative w-full md:max-w-2xl bg-background rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl h-[92dvh] md:h-auto md:max-h-[92dvh] flex flex-col"
+        className="relative w-full md:max-w-2xl bg-background rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col"
         initial={{ y: "100%", opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0 }}
@@ -74,19 +74,19 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
           <X className="w-4 h-4 text-foreground/60" />
         </button>
 
-        <div className="flex-1 min-h-0 flex flex-col md:block md:overflow-y-auto">
+        <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full flex-1 min-h-0 md:flex-none md:aspect-[16/9] overflow-hidden relative bg-background">
+          <div className="w-full relative">
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                className="absolute inset-0 w-full h-full object-contain"
+                className="w-full h-auto block"
                 data-testid="modal-main-image"
               />
             ) : (
               <div
-                className="w-full h-full"
+                className="w-full aspect-square"
                 style={{
                   backgroundImage: `url(${product.img})`,
                   backgroundSize: "300% 400%",
