@@ -361,6 +361,8 @@ function AppInner() {
     isCustom: true,
     discountPercent: p.discountPercent,
     discountColor: p.discountColor,
+    imagePosition: p.imagePosition,
+    cardImage: p.cardImage,
   }));
   const [activeNav, setActiveNav]     = useState("الكل");
   const [heroSlide, setHeroSlide]     = useState(0);

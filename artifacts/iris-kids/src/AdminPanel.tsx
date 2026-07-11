@@ -935,12 +935,25 @@ export default function AdminPanel({ onClose }: Props) {
                     <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleImages} className="hidden" data-testid="input-image" />
                     <div className="grid grid-cols-3 gap-2">
                       {form.images.map((img, i) => (
-                        <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-muted group">
+                        <div key={i} className={`relative aspect-square rounded-xl overflow-hidden bg-muted group ring-2 transition-all ${i === 0 ? "ring-primary" : "ring-transparent"}`}>
                           <img src={img} alt="" className="w-full h-full object-cover" />
-                          {i === 0 && (
+                          {i === 0 ? (
                             <span className="absolute bottom-1 right-1 bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-full">
                               رئيسية
                             </span>
+                          ) : (
+                            <button
+                              onClick={() => setForm(f => {
+                                const imgs = [...f.images];
+                                const [picked] = imgs.splice(i, 1);
+                                imgs.unshift(picked);
+                                return { ...f, images: imgs };
+                              })}
+                              className="absolute bottom-1 right-1 text-[9px] bg-black/50 text-white px-1.5 py-0.5 rounded-full hover:bg-primary transition-colors"
+                              title="اجعلها الصورة الرئيسية"
+                            >
+                              اختر
+                            </button>
                           )}
                           <button
                             onClick={() => removeImage(i)}
