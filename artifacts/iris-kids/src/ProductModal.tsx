@@ -78,12 +78,20 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
           {/* Product image gallery */}
           <div className="w-full h-[36vh] md:h-auto md:aspect-[16/9] overflow-hidden relative bg-card flex items-center justify-center">
             {images.length > 0 ? (
-              <img
-                src={images[activeImage] ?? images[0]}
-                alt={productName(product, lang)}
-                className="max-w-full max-h-full object-contain"
-                data-testid="modal-main-image"
-              />
+              <>
+                <img
+                  src={images[activeImage] ?? images[0]}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-40"
+                />
+                <img
+                  src={images[activeImage] ?? images[0]}
+                  alt={productName(product, lang)}
+                  className="relative max-w-full max-h-full object-contain"
+                  data-testid="modal-main-image"
+                />
+              </>
             ) : (
               <div
                 className="w-full h-full"
