@@ -60,23 +60,22 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
         transition={{ type: "spring", damping: 28, stiffness: 260 }}
         data-testid="product-modal"
       >
-        {/* Drag handle (mobile) */}
-        <div className="flex justify-center pt-3 pb-1 md:hidden">
-          <div className="w-10 h-1 rounded-full bg-border" />
-        </div>
-
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 left-4 z-10 w-8 h-8 rounded-full bg-background/80 backdrop-blur flex items-center justify-center shadow-sm hover:bg-muted transition-colors"
-          data-testid="btn-close-modal"
-        >
-          <X className="w-4 h-4 text-foreground/60" />
-        </button>
-
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
           <div className="w-full relative overflow-hidden" style={{ maxHeight: "44vh" }}>
+            {/* Drag handle — floats over image */}
+            <div className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden pointer-events-none">
+              <div className="w-10 h-1 rounded-full bg-white/60" />
+            </div>
+
+            {/* Close button */}
+            <button
+              onClick={onClose}
+              className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-black/20 backdrop-blur flex items-center justify-center shadow-sm hover:bg-black/30 transition-colors"
+              data-testid="btn-close-modal"
+            >
+              <X className="w-4 h-4 text-white" />
+            </button>
             {images.length > 0 ? (
               <img
                 src={images[activeImage] ?? images[0]}
