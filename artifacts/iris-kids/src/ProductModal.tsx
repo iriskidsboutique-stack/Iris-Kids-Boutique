@@ -62,7 +62,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
       >
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
-          <div className="w-full relative overflow-hidden bg-muted/30" style={{ maxHeight: "44vh" }}>
+          <div className="w-full relative overflow-hidden aspect-[4/3]">
             {/* Drag handle — floats over image */}
             <div className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden pointer-events-none">
               <div className="w-10 h-1 rounded-full bg-white/60" />
@@ -80,18 +80,17 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
               <img
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
-                className="w-full block"
-                style={{ maxHeight: "44vh", objectFit: "contain", objectPosition: "center top" }}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{ objectPosition: product.imagePosition ?? "50% 50%" }}
                 data-testid="modal-main-image"
               />
             ) : (
               <div
-                className="w-full"
+                className="absolute inset-0 w-full h-full"
                 style={{
-                  height: "44vh",
                   backgroundImage: `url(${product.img})`,
                   backgroundSize: "cover",
-                  backgroundPosition: "center top",
+                  backgroundPosition: product.imagePosition ?? "50% 50%",
                 }}
               />
             )}
