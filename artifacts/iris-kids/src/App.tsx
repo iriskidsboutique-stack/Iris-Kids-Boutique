@@ -342,7 +342,7 @@ function AppInner() {
   const [menuOpen, setMenuOpen]       = useState(false);
   const [adminOpen, setAdminOpen]     = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const { data: apiProducts } = useListProducts();
+  const { data: apiProducts, isPending: isProductsPending, isError: isProductsError, refetch: refetchProducts } = useListProducts();
   const { data: apiSlides, isLoading: isHeroLoading } = useListHeroSlides();
   const { data: apiCategories } = useListCategories();
   const customProducts: Product[] = (apiProducts ?? []).map(p => ({
@@ -899,7 +899,7 @@ function AppInner() {
             </h2>
             <div className="flex items-center gap-2 mt-1">
               <div className="h-0.5 w-12 bg-secondary/60 rounded-full" />
-              <span className="text-xs text-foreground/40 font-sans">{displayProducts.length} {t("productCount")}</span>
+              <span className="text-xs text-foreground/40 font-sans">{isProductsPending ? "…" : isProductsError ? "—" : `${displayProducts.length} ${t("productCount")}`}</span>
             </div>
           </motion.div>
           {activeNav !== "الكل" && (
@@ -959,7 +959,23 @@ function AppInner() {
             transition={{ duration: 0.25 }}
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-5"
           >
-            {displayProducts.length === 0 ? (
+            {isProductsPending ? (
+              <div className="col-span-full flex flex-col items-center gap-3 py-20 text-foreground/40" data-testid="products-loading">
+                <span className="w-8 h-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+                <span className="text-sm">{t("loadingProducts")}</span>
+              </div>
+            ) : isProductsError ? (
+              <div className="col-span-full flex flex-col items-center gap-4 py-20 text-foreground/50" data-testid="products-error">
+                <span className="text-sm">{t("loadError")}</span>
+                <button
+                  onClick={() => refetchProducts()}
+                  className="py-2.5 px-6 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
+                  data-testid="btn-retry-products"
+                >
+                  {t("retry")}
+                </button>
+              </div>
+            ) : displayProducts.length === 0 ? (
               <div className="col-span-full text-center py-20 text-foreground/30">{t("noResults")}</div>
             ) : (
               displayProducts.map((prod, idx) => {

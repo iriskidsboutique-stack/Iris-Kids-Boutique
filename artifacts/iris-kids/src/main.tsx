@@ -8,7 +8,7 @@ setAuthTokenGetter(() => sessionStorage.getItem("iris_admin_token"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { refetchOnWindowFocus: false, retry: 1 },
+    queries: { refetchOnWindowFocus: false, retry: 2, staleTime: 30_000 },
   },
 });
 
