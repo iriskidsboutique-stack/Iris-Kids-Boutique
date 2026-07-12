@@ -60,6 +60,7 @@ function FocusPointPicker({ src, value, onChange }: {
   onChange: (pos: string) => void;
 }) {
   const [dragging, setDragging] = useState(false);
+  const [locked, setLocked] = useState(true);
 
   // Parse current value into percentages for the dot
   const [dx, dy] = (value || "50% 50%").split(" ").map(v => parseFloat(v) || 50);
@@ -73,15 +74,31 @@ function FocusPointPicker({ src, value, onChange }: {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-foreground/50 uppercase tracking-widest">
-        نقطة التركيز — اسحبي أو انقري لتحديد الجزء المرئي
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-foreground/50 uppercase tracking-widest">
+          نقطة التركيز — اسحبي أو انقري لتحديد الجزء المرئي
+        </p>
+        <button
+          type="button"
+          onClick={() => setLocked(l => !l)}
+          className={`shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full border transition-colors ${
+            locked
+              ? "bg-muted/60 text-foreground/60 border-border/60 hover:border-primary/40"
+              : "bg-primary text-primary-foreground border-primary"
+          }`}
+          data-testid="btn-toggle-focus-lock"
+        >
+          {locked ? "🔒 مقفول — اضغطي للتعديل" : "🔓 تم — قفل"}
+        </button>
+      </div>
       {/* Full image with draggable focus dot */}
       <div
-        className="relative rounded-xl overflow-hidden cursor-crosshair select-none touch-none border border-border/40"
-        style={{ userSelect: "none" }}
-        onPointerDown={e => { setDragging(true); e.currentTarget.setPointerCapture(e.pointerId); pickFromEvent(e.clientX, e.clientY, e.currentTarget); }}
-        onPointerMove={e => { if (dragging) pickFromEvent(e.clientX, e.clientY, e.currentTarget); }}
+        className={`relative rounded-xl overflow-hidden select-none border border-border/40 ${
+          locked ? "cursor-default" : "cursor-crosshair touch-none"
+        }`}
+        style={{ userSelect: "none", opacity: locked ? 0.85 : 1 }}
+        onPointerDown={e => { if (locked) return; setDragging(true); e.currentTarget.setPointerCapture(e.pointerId); pickFromEvent(e.clientX, e.clientY, e.currentTarget); }}
+        onPointerMove={e => { if (!locked && dragging) pickFromEvent(e.clientX, e.clientY, e.currentTarget); }}
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
       >
