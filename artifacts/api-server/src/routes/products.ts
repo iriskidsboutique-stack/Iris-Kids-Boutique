@@ -1,9 +1,12 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
+import { GoogleGenAI } from "@google/genai";
 import { db, productsTable } from "@workspace/db";
 import {
   CreateProductBody,
   CreateProductResponse,
+  ExtendProductImageBody,
+  ExtendProductImageResponse,
   ListProductsResponse,
   UpdateProductBody,
   UpdateProductResponse,
@@ -146,6 +149,65 @@ router.delete("/products/:id", requireAdmin, async (req, res) => {
     return;
   }
   res.status(204).end();
+});
+
+const EXTEND_PROMPT =
+  "Zoom out from this photo as if the photographer stepped back and took the same picture from further away. " +
+  "Keep the exact same subject, outfit, pose, colors, lighting, and photographic style completely unchanged in the center. " +
+  "Naturally extend the surrounding scene (background, blanket, floor, props) outward in all directions so more of the environment is visible. " +
+  "Do not add any new people, text, or watermarks. Output a single photorealistic image with a 4:3 landscape aspect ratio.";
+
+router.post("/products/extend-image", requireAdmin, async (req, res) => {
+  const parsed = ExtendProductImageBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "صورة غير صالحة" });
+    return;
+  }
+  const match = /^data:(image\/(?:png|jpeg|jpg|webp));base64,(.+)$/.exec(parsed.data.image);
+  if (!match || !match[1] || !match[2]) {
+    res.status(400).json({ error: "صيغة الصورة غير مدعومة" });
+    return;
+  }
+  const [, mimeType, base64Data] = match;
+
+  const apiKey = process.env["GEMINI_API_KEY"];
+  if (!apiKey) {
+    req.log.error("GEMINI_API_KEY is not configured");
+    res.status(500).json({ error: "خدمة الذكاء الاصطناعي غير مهيأة" });
+    return;
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash-image",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { inlineData: { mimeType, data: base64Data } },
+            { text: EXTEND_PROMPT },
+          ],
+        },
+      ],
+    });
+
+    const parts = response.candidates?.[0]?.content?.parts ?? [];
+    const imagePart = parts.find((p) => p.inlineData?.data);
+    if (!imagePart?.inlineData?.data) {
+      req.log.warn({ parts: parts.length }, "Gemini returned no image");
+      res.status(422).json({ error: "لم ينجح توليد الصورة — حاولي مرة أخرى" });
+      return;
+    }
+    const outMime = imagePart.inlineData.mimeType ?? "image/png";
+    const data = ExtendProductImageResponse.parse({
+      image: `data:${outMime};base64,${imagePart.inlineData.data}`,
+    });
+    res.json(data);
+  } catch (err) {
+    req.log.error({ err }, "Gemini image extension failed");
+    res.status(422).json({ error: "لم ينجح توليد الصورة — حاولي مرة أخرى" });
+  }
 });
 
 export default router;

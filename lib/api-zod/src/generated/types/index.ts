@@ -10,6 +10,8 @@ export * from './adminSession';
 export * from './apiMessage';
 export * from './category';
 export * from './categoryInput';
+export * from './extendImageBody';
+export * from './extendImageResponse';
 export * from './healthStatus';
 export * from './heroSlide';
 export * from './heroSlideInput';

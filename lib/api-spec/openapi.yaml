@@ -159,6 +159,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiMessage"
+  /products/extend-image:
+    post:
+      operationId: extendProductImage
+      tags: [products]
+      summary: AI-extend a product image (zoom out / outpaint) (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtendImageBody"
+      responses:
+        "200":
+          description: Extended image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtendImageResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "422":
+          description: Generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
   /hero-slides:
     get:
       operationId: listHeroSlides
@@ -512,6 +544,23 @@ components:
         - imagePosition
         - imageZoom
         - cardImage
+    ExtendImageBody:
+      type: object
+      properties:
+        image:
+          type: string
+          minLength: 30
+          description: Base64 data URL of the source image
+      required:
+        - image
+    ExtendImageResponse:
+      type: object
+      properties:
+        image:
+          type: string
+          description: Base64 data URL of the AI-extended image
+      required:
+        - image
     ProductUpdate:
       type: object
       properties:

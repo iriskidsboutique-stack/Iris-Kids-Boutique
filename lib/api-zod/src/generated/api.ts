@@ -190,6 +190,22 @@ export const DeleteProductResponse = zod.void()
 
 
 /**
+ * @summary AI-extend a product image (zoom out / outpaint) (admin only)
+ */
+export const extendProductImageBodyImageMin = 30;
+
+
+
+export const ExtendProductImageBody = zod.object({
+  "image": zod.string().min(extendProductImageBodyImageMin).describe('Base64 data URL of the source image')
+})
+
+export const ExtendProductImageResponse = zod.object({
+  "image": zod.string().describe('Base64 data URL of the AI-extended image')
+})
+
+
+/**
  * @summary List hero slides
  */
 export const ListHeroSlidesResponseItem = zod.object({

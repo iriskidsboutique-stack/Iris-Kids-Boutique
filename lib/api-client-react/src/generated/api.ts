@@ -24,6 +24,8 @@ import type {
   ApiMessage,
   Category,
   CategoryInput,
+  ExtendImageBody,
+  ExtendImageResponse,
   HealthStatus,
   HeroSlide,
   HeroSlideInput,
@@ -496,6 +498,76 @@ export const useDeleteProduct = <TError = ErrorType<ApiMessage>,
         TContext
       > => {
       return useMutation(getDeleteProductMutationOptions(options));
+    }
+
+export const getExtendProductImageUrl = () => {
+
+
+
+
+  return `/api/products/extend-image`
+}
+
+/**
+ * @summary AI-extend a product image (zoom out / outpaint) (admin only)
+ */
+export const extendProductImage = async (extendImageBody: ExtendImageBody, options?: RequestInit): Promise<ExtendImageResponse> => {
+
+  return customFetch<ExtendImageResponse>(getExtendProductImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(extendImageBody)
+  }
+);}
+
+
+
+
+export const getExtendProductImageMutationOptions = <TError = ErrorType<ApiMessage>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extendProductImage>>, TError,{data: BodyType<ExtendImageBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extendProductImage>>, TError,{data: BodyType<ExtendImageBody>}, TContext> => {
+
+const mutationKey = ['extendProductImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extendProductImage>>, {data: BodyType<ExtendImageBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  extendProductImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtendProductImageMutationResult = NonNullable<Awaited<ReturnType<typeof extendProductImage>>>
+    export type ExtendProductImageMutationBody = BodyType<ExtendImageBody>
+    export type ExtendProductImageMutationError = ErrorType<ApiMessage>
+
+    /**
+ * @summary AI-extend a product image (zoom out / outpaint) (admin only)
+ */
+export const useExtendProductImage = <TError = ErrorType<ApiMessage>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extendProductImage>>, TError,{data: BodyType<ExtendImageBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof extendProductImage>>,
+        TError,
+        {data: BodyType<ExtendImageBody>},
+        TContext
+      > => {
+      return useMutation(getExtendProductImageMutationOptions(options));
     }
 
 export const getListHeroSlidesUrl = () => {

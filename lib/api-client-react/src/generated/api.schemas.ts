@@ -57,6 +57,19 @@ export interface Product {
   cardImage: string | null;
 }
 
+export interface ExtendImageBody {
+  /**
+     * Base64 data URL of the source image
+     * @minLength 30
+     */
+  image: string;
+}
+
+export interface ExtendImageResponse {
+  /** Base64 data URL of the AI-extended image */
+  image: string;
+}
+
 export interface ProductUpdate {
   /** @minLength 1 */
   name?: string;
