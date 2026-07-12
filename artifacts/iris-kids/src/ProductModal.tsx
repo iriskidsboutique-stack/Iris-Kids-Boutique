@@ -83,7 +83,11 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                 src={images[activeImage] ?? images[0]}
                 alt={productName(product, lang)}
                 className="absolute inset-0 w-full h-full object-cover cursor-zoom-in"
-                style={{ objectPosition: product.imagePosition ?? "50% 50%" }}
+                style={{
+                  objectPosition: product.imagePosition ?? "50% 50%",
+                  transform: `scale(${product.imageZoom ?? 1})`,
+                  transformOrigin: product.imagePosition ?? "50% 50%",
+                }}
                 onClick={() => { setLightboxOpen(true); setZoomed(false); }}
                 data-testid="modal-main-image"
               />
@@ -94,6 +98,8 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                   backgroundImage: `url(${product.img})`,
                   backgroundSize: "cover",
                   backgroundPosition: product.imagePosition ?? "50% 50%",
+                  transform: `scale(${product.imageZoom ?? 1})`,
+                  transformOrigin: product.imagePosition ?? "50% 50%",
                 }}
               />
             )}

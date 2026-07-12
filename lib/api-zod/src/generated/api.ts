@@ -36,6 +36,11 @@ export const AdminLoginResponse = zod.object({
 /**
  * @summary List all products
  */
+export const listProductsResponseImageZoomMin = 0.5;
+export const listProductsResponseImageZoomMax = 1.2;
+
+
+
 export const ListProductsResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
@@ -50,6 +55,7 @@ export const ListProductsResponseItem = zod.object({
   "discountPercent": zod.number().nullable(),
   "discountColor": zod.string().nullable(),
   "imagePosition": zod.string().nullable(),
+  "imageZoom": zod.number().min(listProductsResponseImageZoomMin).max(listProductsResponseImageZoomMax).nullable(),
   "cardImage": zod.string().nullable()
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)
@@ -68,6 +74,9 @@ export const createProductBodyImagesMax = 6;
 
 export const createProductBodyDiscountPercentMax = 99;
 
+export const createProductBodyImageZoomMin = 0.5;
+export const createProductBodyImageZoomMax = 1.2;
+
 
 
 export const CreateProductBody = zod.object({
@@ -83,8 +92,14 @@ export const CreateProductBody = zod.object({
   "discountPercent": zod.number().min(1).max(createProductBodyDiscountPercentMax).nullish(),
   "discountColor": zod.string().nullish(),
   "imagePosition": zod.string().nullish(),
+  "imageZoom": zod.number().min(createProductBodyImageZoomMin).max(createProductBodyImageZoomMax).nullish(),
   "cardImage": zod.string().nullish()
 })
+
+export const createProductResponseImageZoomMin = 0.5;
+export const createProductResponseImageZoomMax = 1.2;
+
+
 
 export const CreateProductResponse = zod.object({
   "id": zod.number(),
@@ -100,6 +115,7 @@ export const CreateProductResponse = zod.object({
   "discountPercent": zod.number().nullable(),
   "discountColor": zod.string().nullable(),
   "imagePosition": zod.string().nullable(),
+  "imageZoom": zod.number().min(createProductResponseImageZoomMin).max(createProductResponseImageZoomMax).nullable(),
   "cardImage": zod.string().nullable()
 })
 
@@ -117,6 +133,9 @@ export const updateProductBodyPriceMin = 0;
 
 export const updateProductBodyDiscountPercentMax = 99;
 
+export const updateProductBodyImageZoomMin = 0.5;
+export const updateProductBodyImageZoomMax = 1.2;
+
 
 
 export const UpdateProductBody = zod.object({
@@ -132,8 +151,14 @@ export const UpdateProductBody = zod.object({
   "discountPercent": zod.number().min(1).max(updateProductBodyDiscountPercentMax).nullish(),
   "discountColor": zod.string().nullish(),
   "imagePosition": zod.string().nullish(),
+  "imageZoom": zod.number().min(updateProductBodyImageZoomMin).max(updateProductBodyImageZoomMax).nullish(),
   "cardImage": zod.string().nullish()
 })
+
+export const updateProductResponseImageZoomMin = 0.5;
+export const updateProductResponseImageZoomMax = 1.2;
+
+
 
 export const UpdateProductResponse = zod.object({
   "id": zod.number(),
@@ -149,6 +174,7 @@ export const UpdateProductResponse = zod.object({
   "discountPercent": zod.number().nullable(),
   "discountColor": zod.string().nullable(),
   "imagePosition": zod.string().nullable(),
+  "imageZoom": zod.number().min(updateProductResponseImageZoomMin).max(updateProductResponseImageZoomMax).nullable(),
   "cardImage": zod.string().nullable()
 })
 

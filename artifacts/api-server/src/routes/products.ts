@@ -27,7 +27,7 @@ router.post("/products", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "بيانات المنتج غير صالحة" });
     return;
   }
-  const { name, nameHe, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor, imagePosition, cardImage } = parsed.data;
+  const { name, nameHe, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor, imagePosition, imageZoom, cardImage } = parsed.data;
   const [row] = await db
     .insert(productsTable)
     .values({
@@ -43,6 +43,7 @@ router.post("/products", requireAdmin, async (req, res) => {
       discountPercent: discountPercent ?? null,
       discountColor: discountPercent ? (discountColor ?? null) : null,
       imagePosition: imagePosition ?? null,
+      imageZoom: imageZoom ?? null,
       cardImage: cardImage ?? null,
     })
     .returning();
@@ -109,6 +110,7 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
     if (willHaveDiscount) updates.discountColor = parsed.data.discountColor;
   }
   if (parsed.data.imagePosition !== undefined) updates.imagePosition = parsed.data.imagePosition;
+  if (parsed.data.imageZoom !== undefined) updates.imageZoom = parsed.data.imageZoom;
   if (parsed.data.cardImage !== undefined) updates.cardImage = parsed.data.cardImage;
 
   if (Object.keys(updates).length === 0) {

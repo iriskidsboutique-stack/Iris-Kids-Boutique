@@ -42,6 +42,7 @@ type FormState = {
   discountPercent: string;
   discountColor: string;
   imagePosition: string;
+  imageZoom: number;
   cardImage: string;
 };
 
@@ -50,14 +51,17 @@ const emptyForm: FormState = {
   description: [], sizes: [], tag: "", images: [],
   discountPercent: "", discountColor: "#dc2626",
   imagePosition: "50% 50%",
+  imageZoom: 1,
   cardImage: "",
 };
 
 /** Interactive focus-point picker for the main product image */
-function FocusPointPicker({ src, value, onChange }: {
+function FocusPointPicker({ src, value, onChange, zoom, onZoomChange }: {
   src: string;
   value: string;
   onChange: (pos: string) => void;
+  zoom: number;
+  onZoomChange: (z: number) => void;
 }) {
   const [dragging, setDragging] = useState(false);
   const [locked, setLocked] = useState(true);
@@ -125,14 +129,45 @@ function FocusPointPicker({ src, value, onChange }: {
           outline: "none",
         }} />
       </div>
+      {/* Zoom control */}
+      <div className="flex items-center gap-3" dir="rtl">
+        <span className="text-[11px] font-semibold text-foreground/50 shrink-0">تصغير ⟵ تكبير</span>
+        <input
+          type="range"
+          min={0.5}
+          max={1.2}
+          step={0.05}
+          value={zoom}
+          disabled={locked}
+          onChange={e => onZoomChange(Number(e.target.value))}
+          className="flex-1 accent-primary disabled:opacity-40"
+          dir="ltr"
+          data-testid="slider-image-zoom"
+        />
+        <span className="text-[11px] font-mono text-foreground/50 shrink-0 w-10 text-center">{Math.round(zoom * 100)}%</span>
+        {zoom !== 1 && !locked && (
+          <button
+            type="button"
+            onClick={() => onZoomChange(1)}
+            className="shrink-0 text-[10px] px-2 py-1 rounded-full border border-border/60 text-foreground/50 hover:border-primary/40"
+            data-testid="btn-reset-zoom"
+          >
+            إعادة تعيين
+          </button>
+        )}
+      </div>
       {/* Live 4:3 preview — exactly what customers see */}
       <p className="text-[10px] text-foreground/40 text-center">معاينة ما يراه العميل ↓</p>
-      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-border/40">
+      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-border/40 bg-background">
         <img
           src={src}
           alt=""
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-          style={{ objectPosition: value || "50% 50%" }}
+          style={{
+            objectPosition: value || "50% 50%",
+            transform: `scale(${zoom})`,
+            transformOrigin: value || "50% 50%",
+          }}
           draggable={false}
         />
         <div className="absolute inset-0 ring-2 ring-secondary/50 ring-inset rounded-xl pointer-events-none" />
@@ -609,6 +644,7 @@ export default function AdminPanel({ onClose }: Props) {
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
           discountColor: form.discountPercent ? form.discountColor : null,
           imagePosition: form.imagePosition || null,
+          imageZoom: form.imageZoom !== 1 ? form.imageZoom : null,
           cardImage: form.cardImage || null,
         },
       },
@@ -626,7 +662,7 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; cardImage?: string | null }) => {
+  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; imageZoom?: number | null; cardImage?: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
@@ -646,6 +682,7 @@ export default function AdminPanel({ onClose }: Props) {
       discountPercent: prod.discountPercent ? String(prod.discountPercent) : "",
       discountColor: prod.discountColor ?? "#dc2626",
       imagePosition: prod.imagePosition ?? "50% 50%",
+      imageZoom: prod.imageZoom ?? 1,
       cardImage: prod.cardImage ?? "",
     });
     setView("edit");
@@ -669,6 +706,7 @@ export default function AdminPanel({ onClose }: Props) {
           discountPercent: form.discountPercent ? Number(form.discountPercent) : null,
           discountColor: form.discountPercent ? form.discountColor : null,
           imagePosition: form.imagePosition || null,
+          imageZoom: form.imageZoom !== 1 ? form.imageZoom : null,
           cardImage: form.cardImage || null,
         },
       },
@@ -1001,6 +1039,8 @@ export default function AdminPanel({ onClose }: Props) {
                         src={form.images[0]}
                         value={form.imagePosition}
                         onChange={pos => setForm(f => ({ ...f, imagePosition: pos }))}
+                        zoom={form.imageZoom}
+                        onZoomChange={z => setForm(f => ({ ...f, imageZoom: z }))}
                       />
                     </div>
                   )}

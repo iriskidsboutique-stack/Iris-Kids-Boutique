@@ -362,6 +362,7 @@ function AppInner() {
     discountPercent: p.discountPercent,
     discountColor: p.discountColor,
     imagePosition: p.imagePosition,
+    imageZoom: p.imageZoom,
     cardImage: p.cardImage,
   }));
   const [activeNav, setActiveNav]     = useState("الكل");

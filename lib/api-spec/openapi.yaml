@@ -490,6 +490,10 @@ components:
           type: ["string", "null"]
         imagePosition:
           type: ["string", "null"]
+        imageZoom:
+          type: ["number", "null"]
+          minimum: 0.5
+          maximum: 1.2
         cardImage:
           type: ["string", "null"]
       required:
@@ -506,6 +510,7 @@ components:
         - discountPercent
         - discountColor
         - imagePosition
+        - imageZoom
         - cardImage
     ProductUpdate:
       type: object
@@ -545,6 +550,10 @@ components:
           type: ["string", "null"]
         imagePosition:
           type: ["string", "null"]
+        imageZoom:
+          type: ["number", "null"]
+          minimum: 0.5
+          maximum: 1.2
         cardImage:
           type: ["string", "null"]
     HeroSlide:
@@ -702,6 +711,10 @@ components:
           type: ["string", "null"]
         imagePosition:
           type: ["string", "null"]
+        imageZoom:
+          type: ["number", "null"]
+          minimum: 0.5
+          maximum: 1.2
         cardImage:
           type: ["string", "null"]
       required:

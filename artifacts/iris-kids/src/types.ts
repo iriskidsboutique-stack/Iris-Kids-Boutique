@@ -16,6 +16,7 @@ export type Product = {
   discountPercent?: number | null;
   discountColor?: string | null;
   imagePosition?: string | null;
+  imageZoom?: number | null;
   cardImage?: string | null;
 };
 

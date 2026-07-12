@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, real, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -16,6 +16,7 @@ export const productsTable = pgTable("products", {
   discountPercent: integer("discount_percent"),
   discountColor: text("discount_color"),
   imagePosition: text("image_position"),
+  imageZoom: real("image_zoom"),
   cardImage: text("card_image"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
