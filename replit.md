@@ -48,7 +48,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `POST /api/products/extend-image` (Gemini outpainting) exists server-side but has no UI — the admin button was removed because the user's free Google tier has 0 quota for image models. Re-add the button only if billing gets enabled.
 
 ## Pointers
 

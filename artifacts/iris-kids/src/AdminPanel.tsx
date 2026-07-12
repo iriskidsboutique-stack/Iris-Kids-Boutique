@@ -8,7 +8,6 @@ import {
   useCreateProduct,
   useUpdateProduct,
   useDeleteProduct,
-  useExtendProductImage,
   getListProductsQueryKey,
   useListHeroSlides,
   useCreateHeroSlide,
@@ -355,9 +354,6 @@ export default function AdminPanel({ onClose }: Props) {
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
   const deleteMutation = useDeleteProduct();
-  const extendImageMutation = useExtendProductImage();
-  const [preExtendImage, setPreExtendImage] = useState<string | null>(null);
-  const [extendError, setExtendError] = useState("");
   const createSlideMutation = useCreateHeroSlide();
   const updateSlideMutation = useUpdateHeroSlide();
   const deleteSlideMutation = useDeleteHeroSlide();
@@ -674,8 +670,6 @@ export default function AdminPanel({ onClose }: Props) {
     setDescIconToken("");
     setSaved(false);
     setSaveError("");
-    setPreExtendImage(null);
-    setExtendError("");
     setForm({
       name: prod.name,
       nameHe: prod.nameHe ?? "",
@@ -855,7 +849,7 @@ export default function AdminPanel({ onClose }: Props) {
                   قائمة المنتجات
                 </button>
                 <button
-                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setDescChipInput(""); setDescEmojiInput(""); setDescIconToken(""); setEditingProductId(null); setSaved(false); setSaveError(""); setPreExtendImage(null); setExtendError(""); setView("add"); }}
+                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setDescChipInput(""); setDescEmojiInput(""); setDescIconToken(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
                   className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -1048,59 +1042,6 @@ export default function AdminPanel({ onClose }: Props) {
                         zoom={form.imageZoom}
                         onZoomChange={z => setForm(f => ({ ...f, imageZoom: z }))}
                       />
-                      {/* AI zoom-out (outpaint) */}
-                      <div className="mt-3 flex flex-wrap items-center gap-2" dir="rtl">
-                        <button
-                          type="button"
-                          disabled={extendImageMutation.isPending}
-                          onClick={() => {
-                            const src = form.images[0];
-                            if (!src) return;
-                            setExtendError("");
-                            extendImageMutation.mutate(
-                              { data: { image: src } },
-                              {
-                                onSuccess: (resp) => {
-                                  setPreExtendImage(src);
-                                  setForm(f => ({
-                                    ...f,
-                                    images: [resp.image, ...f.images.slice(1)],
-                                    imageZoom: 1,
-                                    imagePosition: "50% 50%",
-                                  }));
-                                },
-                                onError: (err) => {
-                                  handleAuthError(err.status);
-                                  setExtendError(err.status === 401 ? "انتهت الجلسة — سجّلي الدخول مجدداً" : "لم ينجح توليد الصورة — حاولي مرة أخرى");
-                                },
-                              },
-                            );
-                          }}
-                          className="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-secondary/15 border border-secondary/40 text-secondary text-sm font-semibold hover:bg-secondary/25 transition-colors disabled:opacity-50"
-                          data-testid="btn-extend-image"
-                        >
-                          {extendImageMutation.isPending ? "جاري توسيع الصورة… ⏳" : "✨ توسيع الصورة بالذكاء الاصطناعي (تصوير من بعيد)"}
-                        </button>
-                        {preExtendImage && !extendImageMutation.isPending && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setForm(f => ({ ...f, images: [preExtendImage, ...f.images.slice(1)] }));
-                              setPreExtendImage(null);
-                            }}
-                            className="py-2.5 px-4 rounded-xl border border-border text-foreground/60 text-sm hover:border-primary/40 transition-colors"
-                            data-testid="btn-undo-extend"
-                          >
-                            استرجاع الصورة الأصلية
-                          </button>
-                        )}
-                      </div>
-                      {extendError && (
-                        <p className="mt-2 text-xs text-red-600 text-center" data-testid="text-extend-error">{extendError}</p>
-                      )}
-                      {extendImageMutation.isPending && (
-                        <p className="mt-2 text-[11px] text-foreground/40 text-center">قد يستغرق ذلك حوالي ١٠-٢٠ ثانية…</p>
-                      )}
                     </div>
                   )}
 

@@ -3,3 +3,4 @@
 - [Image focus point](image-focus-point.md) — imagePosition field (CSS object-position "X% Y%") on products; picked via FocusPointPicker in AdminPanel; applied in product cards + ProductModal via objectPosition style.
 - [Storefront product mapping](storefront-product-mapping.md) — App.tsx maps API products field-by-field; new Product fields silently drop unless explicitly copied there.
 - [Modal image framing](modal-image-framing.md) — quick-view modal must mirror admin preview exactly (4:3, object-cover, focus point); contain/maxHeight variants were all rejected by the user.
+- [AI image extension dormant](ai-image-extension-dormant.md) — Gemini free tier has 0 quota for image models; server endpoint kept, admin button removed until billing is enabled.
