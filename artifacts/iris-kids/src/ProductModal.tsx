@@ -193,8 +193,8 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
             {product.description && descriptionToTags(product.description).length > 0 && (
               <div className="border-b border-border/60 pb-3.5">
                 <div
-                  className="flex flex-wrap text-base md:text-lg"
-                  style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)" }}
+                  className="flex flex-nowrap text-sm md:text-base"
+                  style={{ alignItems: "center", justifyContent: "center", lineHeight: 1, gap: "0px", color: "hsl(220 20% 32%)", whiteSpace: "nowrap" }}
                   dir="rtl"
                 >
                   {descriptionToTags(product.description).map((tag, i, arr) => {
@@ -202,11 +202,11 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                     return (
                       <span
                         key={i}
-                        style={{ display: "inline-flex", alignItems: "center", lineHeight: 1 }}
+                        style={{ display: "inline-flex", alignItems: "center", lineHeight: 1, whiteSpace: "nowrap" }}
                       >
-                        <span style={{ display: "inline-flex", alignItems: "center", lineHeight: 1, gap: "7px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", lineHeight: 1, gap: "6px" }}>
                           <span className="font-serif" style={{ lineHeight: 1 }}>{text}</span>
-                          {Icon && <Icon style={{ width: "1.2em", height: "1.2em", flexShrink: 0 }} strokeWidth={1.5} />}
+                          {Icon && <Icon style={{ width: "1.15em", height: "1.15em", flexShrink: 0 }} strokeWidth={1.5} />}
                         </span>
                         {i < arr.length - 1 && (
                           <span
@@ -215,7 +215,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                               display: "inline-flex",
                               alignItems: "center",
                               lineHeight: 1,
-                              margin: "0 12px",
+                              margin: "0 8px",
                               color: "hsl(220 15% 70%)",
                               fontWeight: 300,
                               userSelect: "none",
