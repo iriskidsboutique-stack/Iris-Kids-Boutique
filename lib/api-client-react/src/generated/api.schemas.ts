@@ -161,6 +161,8 @@ export interface HeroSlide {
   textAlign: HeroSlideTextAlign;
   titleSize: HeroSlideTitleSize;
   titleFont: HeroSlideTitleFont;
+  /** @nullable */
+  textRows: string | null;
   sortOrder: number;
 }
 
@@ -220,6 +222,8 @@ export interface HeroSlideInput {
   textAlign?: HeroSlideInputTextAlign;
   titleSize?: HeroSlideInputTitleSize;
   titleFont?: HeroSlideInputTitleFont;
+  /** @nullable */
+  textRows?: string | null;
   sortOrder?: number;
 }
 

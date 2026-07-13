@@ -641,6 +641,8 @@ components:
         titleFont:
           type: string
           enum: ["default", "tajawal", "cairo", "lemonada", "noto"]
+        textRows:
+          type: ["string", "null"]
         sortOrder:
           type: integer
       required:
@@ -659,6 +661,7 @@ components:
         - textAlign
         - titleSize
         - titleFont
+        - textRows
         - sortOrder
     HeroSlideInput:
       type: object
@@ -696,6 +699,8 @@ components:
         titleFont:
           type: string
           enum: ["default", "tajawal", "cairo", "lemonada", "noto"]
+        textRows:
+          type: ["string", "null"]
         sortOrder:
           type: integer
       required:

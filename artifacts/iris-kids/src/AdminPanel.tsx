@@ -176,28 +176,80 @@ function FocusPointPicker({ src, value, onChange, zoom, onZoomChange }: {
   );
 }
 
+type TextRow = {
+  text: string;
+  textHe: string;
+  align: "right" | "center" | "left";
+  font: "default" | "tajawal" | "cairo" | "lemonada" | "noto";
+  size: "sm" | "md" | "lg" | "xl";
+};
+
+const EMPTY_ROW: TextRow = { text: "", textHe: "", align: "right", font: "default", size: "md" };
+
+const SLIDE_FONT_MAP: Record<string, string> = {
+  default: "Amiri, serif",
+  tajawal: "Tajawal, sans-serif",
+  cairo: "Cairo, sans-serif",
+  lemonada: "Lemonada, cursive",
+  noto: "Noto Naskh Arabic, serif",
+};
+
+const SLIDE_SIZE_CLASS: Record<string, string> = {
+  sm: "text-sm", md: "text-base", lg: "text-xl", xl: "text-2xl",
+};
+
+function SlidePreview({ form }: { form: SlideForm }) {
+  return (
+    <div className="relative w-full rounded-xl overflow-hidden bg-gray-900" style={{ height: 220 }}>
+      {form.image
+        ? <img src={form.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        : <div className="absolute inset-0 flex items-center justify-center text-white/20 text-xs">لا توجد صورة</div>
+      }
+      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-4 space-y-0.5">
+        <div className="text-right mb-1">
+          <span className="text-white/50 text-[7px] uppercase tracking-widest font-sans">Iris Kids Boutique</span>
+          <div className="h-px mt-0.5 opacity-60" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
+        </div>
+        {form.textRows.filter(r => r.text.trim()).map((row, i) => (
+          <div key={i} className={row.align === "center" ? "text-center" : row.align === "left" ? "text-left" : "text-right"}>
+            <span className={`text-white font-bold leading-tight block ${SLIDE_SIZE_CLASS[row.size] ?? "text-base"}`} style={{ fontFamily: SLIDE_FONT_MAP[row.font] ?? "Amiri, serif" }}>
+              {row.text || <span className="text-white/25 italic text-xs">نص السطر...</span>}
+            </span>
+          </div>
+        ))}
+        {form.promoText.trim() && (
+          <div className="pt-1 text-right">
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-white text-[9px] font-bold" style={{ backgroundColor: form.promoColor }}>{form.promoText}</span>
+          </div>
+        )}
+        {form.ctaText.trim() && (
+          <div className="pt-1 text-right">
+            <span className="inline-block px-3 py-1 rounded-full text-[9px] font-semibold" style={{ border: "1px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}>{form.ctaText}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 type SlideForm = {
   id: number | null;
   image: string;
-  title: string;
-  titleHe: string;
-  subtitle: string;
-  subtitleHe: string;
+  textRows: TextRow[];
   promoText: string;
   promoTextHe: string;
   promoColor: string;
   ctaText: string;
   ctaTextHe: string;
   category: string;
-  textAlign: "right" | "center" | "left";
-  titleSize: "sm" | "md" | "lg" | "xl";
-  titleFont: "default" | "tajawal" | "cairo" | "lemonada" | "noto";
 };
 
 const emptySlide: SlideForm = {
-  id: null, image: "", title: "", titleHe: "", subtitle: "", subtitleHe: "",
-  promoText: "", promoTextHe: "", promoColor: "#dc2626", ctaText: "", ctaTextHe: "", category: "",
-  textAlign: "right", titleSize: "md", titleFont: "default",
+  id: null, image: "",
+  textRows: [{ ...EMPTY_ROW }],
+  promoText: "", promoTextHe: "", promoColor: "#dc2626",
+  ctaText: "", ctaTextHe: "", category: "",
 };
 
 const PROMO_COLORS = [
@@ -512,26 +564,30 @@ export default function AdminPanel({ onClose }: Props) {
     e.target.value = "";
   };
 
-  const canSaveSlide = !!(slideForm && slideForm.image && slideForm.title.trim());
+  const canSaveSlide = !!(slideForm && slideForm.image && slideForm.textRows.some(r => r.text.trim()));
 
   const saveSlide = () => {
     if (!slideForm || !canSaveSlide) return;
     setSlideError("");
+    const validRows = slideForm.textRows.filter(r => r.text.trim());
+    const firstRow = validRows[0];
+    const secondRow = validRows[1];
     const data = {
       image: slideForm.image,
-      title: slideForm.title.trim(),
-      titleHe: slideForm.titleHe.trim() || null,
-      subtitle: slideForm.subtitle.trim() || null,
-      subtitleHe: slideForm.subtitleHe.trim() || null,
+      title: firstRow?.text.trim() || "-",
+      titleHe: firstRow?.textHe.trim() || null,
+      subtitle: secondRow?.text.trim() || null,
+      subtitleHe: secondRow?.textHe.trim() || null,
       promoText: slideForm.promoText.trim() || null,
       promoTextHe: slideForm.promoTextHe.trim() || null,
       promoColor: (slideForm.promoText.trim() || slideForm.promoTextHe.trim()) ? slideForm.promoColor : null,
       ctaText: slideForm.ctaText.trim() || null,
       ctaTextHe: slideForm.ctaTextHe.trim() || null,
       category: slideForm.category || null,
-      textAlign: slideForm.textAlign,
-      titleSize: slideForm.titleSize,
-      titleFont: slideForm.titleFont,
+      textAlign: (firstRow?.align ?? "right") as "right" | "center" | "left",
+      titleSize: (firstRow?.size ?? "md") as "sm" | "md" | "lg" | "xl",
+      titleFont: (firstRow?.font ?? "default") as "default" | "tajawal" | "cairo" | "lemonada" | "noto",
+      textRows: validRows.length > 0 ? JSON.stringify(validRows) : null,
     };
     const opts = {
       onSuccess: () => { invalidateSlides(); setSlideForm(null); },
@@ -1349,22 +1405,22 @@ export default function AdminPanel({ onClose }: Props) {
                           <button
                             onClick={() => {
                               setSlideError("");
+                              const existingRows: TextRow[] = s.textRows
+                                ? (() => { try { return JSON.parse(s.textRows) as TextRow[]; } catch { return []; } })()
+                                : [
+                                    { text: s.title, textHe: s.titleHe ?? "", align: (s.textAlign as "right"|"center"|"left") ?? "right", font: (s.titleFont as TextRow["font"]) ?? "default", size: (s.titleSize as TextRow["size"]) ?? "md" },
+                                    ...(s.subtitle ? [{ text: s.subtitle, textHe: s.subtitleHe ?? "", align: (s.textAlign as "right"|"center"|"left") ?? "right", font: "default" as const, size: "sm" as const }] : []),
+                                  ];
                               setSlideForm({
                                 id: s.id,
                                 image: s.image,
-                                title: s.title,
-                                titleHe: s.titleHe ?? "",
-                                subtitle: s.subtitle ?? "",
-                                subtitleHe: s.subtitleHe ?? "",
+                                textRows: existingRows.length > 0 ? existingRows : [{ ...EMPTY_ROW }],
                                 promoText: s.promoText ?? "",
                                 promoTextHe: s.promoTextHe ?? "",
                                 promoColor: s.promoColor ?? "#dc2626",
                                 ctaText: s.ctaText ?? "",
                                 ctaTextHe: s.ctaTextHe ?? "",
                                 category: s.category ?? "",
-                                textAlign: (s.textAlign as "right" | "center" | "left") ?? "right",
-                                titleSize: (s.titleSize as "sm" | "md" | "lg" | "xl") ?? "md",
-                                titleFont: (s.titleFont as "default" | "tajawal" | "cairo" | "lemonada" | "noto") ?? "default",
                               });
                             }}
                             className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors shrink-0"
@@ -1424,42 +1480,95 @@ export default function AdminPanel({ onClose }: Props) {
                     <input ref={slideFileRef} type="file" accept="image/*" className="hidden" onChange={handleSlideImage} />
                   </div>
 
-                  {/* Title */}
+                  {/* Live preview */}
                   <div>
-                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">العنوان الرئيسي *</label>
-                    <input
-                      value={slideForm.title}
-                      onChange={e => setSlideForm(f => f ? { ...f, title: e.target.value } : f)}
-                      placeholder="مثال: تشكيلة الصيف الجديدة"
-                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
-                      data-testid="input-slide-title"
-                    />
-                    <input
-                      value={slideForm.titleHe}
-                      onChange={e => setSlideForm(f => f ? { ...f, titleHe: e.target.value } : f)}
-                      placeholder="הכותרת בעברית (اختياري)"
-                      className="mt-2 w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
-                      data-testid="input-slide-title-he"
-                    />
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">معاينة مباشرة</label>
+                    <SlidePreview form={slideForm} />
                   </div>
 
-                  {/* Subtitle */}
+                  {/* Text rows editor */}
                   <div>
-                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">النص الفرعي</label>
-                    <input
-                      value={slideForm.subtitle}
-                      onChange={e => setSlideForm(f => f ? { ...f, subtitle: e.target.value } : f)}
-                      placeholder="وصف قصير يظهر تحت العنوان"
-                      className="w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
-                      data-testid="input-slide-subtitle"
-                    />
-                    <input
-                      value={slideForm.subtitleHe}
-                      onChange={e => setSlideForm(f => f ? { ...f, subtitleHe: e.target.value } : f)}
-                      placeholder="הטקסט המשני בעברית (اختياري)"
-                      className="mt-2 w-full border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
-                      data-testid="input-slide-subtitle-he"
-                    />
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-semibold text-foreground/50 uppercase tracking-widest">سطور النص *</label>
+                      <button
+                        type="button"
+                        onClick={() => setSlideForm(f => f ? { ...f, textRows: [...f.textRows, { ...EMPTY_ROW }] } : f)}
+                        className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 font-semibold px-2 py-1 rounded-lg hover:bg-primary/8 transition-colors"
+                      >
+                        <span className="text-base leading-none">+</span> إضافة سطر
+                      </button>
+                    </div>
+                    {slideForm.textRows.map((row, ri) => (
+                      <div key={ri} className="border border-border rounded-2xl p-3 mb-2 space-y-2 bg-card/50">
+                        {/* Row header */}
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-foreground/35 font-mono">سطر {ri + 1}</span>
+                          <div className="flex items-center gap-0.5">
+                            {ri > 0 && (
+                              <button type="button" onClick={() => setSlideForm(f => { if (!f) return f; const rows = [...f.textRows]; [rows[ri-1], rows[ri]] = [rows[ri], rows[ri-1]]; return { ...f, textRows: rows }; })}
+                                className="w-6 h-6 flex items-center justify-center rounded text-foreground/30 hover:text-foreground/60 hover:bg-muted transition-colors text-xs">↑</button>
+                            )}
+                            {ri < slideForm.textRows.length - 1 && (
+                              <button type="button" onClick={() => setSlideForm(f => { if (!f) return f; const rows = [...f.textRows]; [rows[ri], rows[ri+1]] = [rows[ri+1], rows[ri]]; return { ...f, textRows: rows }; })}
+                                className="w-6 h-6 flex items-center justify-center rounded text-foreground/30 hover:text-foreground/60 hover:bg-muted transition-colors text-xs">↓</button>
+                            )}
+                            {slideForm.textRows.length > 1 && (
+                              <button type="button" onClick={() => setSlideForm(f => f ? { ...f, textRows: f.textRows.filter((_, j) => j !== ri) } : f)}
+                                className="w-6 h-6 flex items-center justify-center rounded text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors text-sm font-bold">×</button>
+                            )}
+                          </div>
+                        </div>
+                        {/* Text inputs */}
+                        <input
+                          value={row.text}
+                          onChange={e => setSlideForm(f => { if (!f) return f; const rows = f.textRows.map((r, j) => j === ri ? { ...r, text: e.target.value } : r); return { ...f, textRows: rows }; })}
+                          placeholder={`نص السطر ${ri + 1} بالعربية`}
+                          className="w-full border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-background"
+                          data-testid={`input-row-${ri}-text`}
+                        />
+                        <input
+                          value={row.textHe}
+                          onChange={e => setSlideForm(f => { if (!f) return f; const rows = f.textRows.map((r, j) => j === ri ? { ...r, textHe: e.target.value } : r); return { ...f, textRows: rows }; })}
+                          placeholder="גרסה עברית (אופציונלי)"
+                          className="w-full border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-background"
+                          data-testid={`input-row-${ri}-text-he`}
+                        />
+                        {/* Align + Size in one row */}
+                        <div className="flex gap-2 items-center">
+                          <div className="flex gap-1 shrink-0">
+                            {(["right","center","left"] as const).map(a => (
+                              <button key={a} type="button"
+                                onClick={() => setSlideForm(f => { if (!f) return f; const rows = f.textRows.map((r, j) => j === ri ? { ...r, align: a } : r); return { ...f, textRows: rows }; })}
+                                title={a === "right" ? "يمين" : a === "center" ? "وسط" : "يسار"}
+                                className={`w-8 h-8 rounded-lg text-sm border transition-all ${row.align === a ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground/50 hover:border-primary/40"}`}
+                              >{a === "right" ? "⇤" : a === "center" ? "⇔" : "⇥"}</button>
+                            ))}
+                          </div>
+                          <div className="flex gap-1 flex-1">
+                            {(["sm","md","lg","xl"] as const).map(sz => (
+                              <button key={sz} type="button"
+                                onClick={() => setSlideForm(f => { if (!f) return f; const rows = f.textRows.map((r, j) => j === ri ? { ...r, size: sz } : r); return { ...f, textRows: rows }; })}
+                                className={`flex-1 h-8 rounded-lg text-xs border font-bold transition-all ${row.size === sz ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground/50 hover:border-primary/40"}`}
+                              >{sz === "sm" ? "S" : sz === "md" ? "M" : sz === "lg" ? "L" : "XL"}</button>
+                            ))}
+                          </div>
+                        </div>
+                        {/* Font */}
+                        <select
+                          value={row.font}
+                          onChange={e => setSlideForm(f => { if (!f) return f; const rows = f.textRows.map((r, j) => j === ri ? { ...r, font: e.target.value as TextRow["font"] } : r); return { ...f, textRows: rows }; })}
+                          className="w-full border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-background"
+                          style={{ fontFamily: SLIDE_FONT_MAP[row.font] }}
+                          data-testid={`select-row-${ri}-font`}
+                        >
+                          <option value="default" style={{ fontFamily: "Amiri, serif" }}>أميري — كلاسيكي أنيق</option>
+                          <option value="tajawal" style={{ fontFamily: "Tajawal, sans-serif" }}>تجوال — عصري نظيف</option>
+                          <option value="cairo" style={{ fontFamily: "Cairo, sans-serif" }}>كايرو — بولد حديث</option>
+                          <option value="lemonada" style={{ fontFamily: "Lemonada, cursive" }}>ليمونادة — مرح دائري</option>
+                          <option value="noto" style={{ fontFamily: "Noto Naskh Arabic, serif" }}>نوتو — قرائي تقليدي</option>
+                        </select>
+                      </div>
+                    ))}
                   </div>
 
                   {/* Promo text + color */}
@@ -1540,93 +1649,6 @@ export default function AdminPanel({ onClose }: Props) {
                     </div>
                   </div>
 
-                  {/* Font size */}
-                  <div>
-                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">حجم العنوان</label>
-                    <div className="flex gap-2">
-                      {([
-                        { value: "sm", label: "صغير",   style: "text-xs" },
-                        { value: "md", label: "متوسط",  style: "text-sm" },
-                        { value: "lg", label: "كبير",   style: "text-base" },
-                        { value: "xl", label: "ضخم",    style: "text-lg" },
-                      ] as const).map(opt => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setSlideForm(f => f ? { ...f, titleSize: opt.value } : f)}
-                          className={`flex-1 py-2.5 rounded-xl border font-bold transition-all ${opt.style} ${
-                            slideForm.titleSize === opt.value
-                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                              : "border-border text-foreground/60 hover:border-primary/40 hover:text-primary"
-                          }`}
-                          data-testid={`btn-size-${opt.value}`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Font family */}
-                  <div>
-                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">نوع الخط</label>
-                    <div className="grid grid-cols-1 gap-2">
-                      {([
-                        { value: "default",  label: "أميري (كلاسيكي أنيق)",   family: "Amiri, serif" },
-                        { value: "tajawal",  label: "تجوال (عصري نظيف)",      family: "Tajawal, sans-serif" },
-                        { value: "cairo",    label: "كايرو (بولد حديث)",      family: "Cairo, sans-serif" },
-                        { value: "lemonada", label: "ليمونادة (مرح دائري)",   family: "Lemonada, cursive" },
-                        { value: "noto",     label: "نوتو (قرائي تقليدي)",    family: "Noto Naskh Arabic, serif" },
-                      ] as const).map(opt => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setSlideForm(f => f ? { ...f, titleFont: opt.value } : f)}
-                          className={`w-full px-4 py-3 rounded-xl border text-right transition-all ${
-                            slideForm.titleFont === opt.value
-                              ? "bg-primary/10 border-primary text-primary"
-                              : "border-border text-foreground/70 hover:border-primary/40"
-                          }`}
-                          data-testid={`btn-font-${opt.value}`}
-                        >
-                          <span className="block text-base leading-snug" style={{ fontFamily: opt.family }}>
-                            {opt.label}
-                          </span>
-                          <span className="block text-[10px] text-foreground/40 mt-0.5 font-sans" style={{ fontFamily: "inherit" }}>
-                            {slideForm.title || "عينة النص هنا"}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Text alignment */}
-                  <div>
-                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">موضع النص</label>
-                    <div className="flex gap-2">
-                      {([
-                        { value: "right",  label: "يمين", icon: "⇤" },
-                        { value: "center", label: "وسط",  icon: "⇔" },
-                        { value: "left",   label: "يسار", icon: "⇥" },
-                      ] as const).map(opt => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setSlideForm(f => f ? { ...f, textAlign: opt.value } : f)}
-                          className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-all ${
-                            slideForm.textAlign === opt.value
-                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                              : "border-border text-foreground/60 hover:border-primary/40 hover:text-primary"
-                          }`}
-                          data-testid={`btn-align-${opt.value}`}
-                        >
-                          <span className="block text-base leading-none mb-0.5">{opt.icon}</span>
-                          <span className="text-xs">{opt.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
                   {slideError && <p className="text-center text-sm text-red-500">{slideError}</p>}
 
                   <button
@@ -1637,7 +1659,7 @@ export default function AdminPanel({ onClose }: Props) {
                   >
                     {(createSlideMutation.isPending || updateSlideMutation.isPending) ? "جاري الحفظ..." : slideForm.id === null ? "إضافة الشريحة" : "حفظ التعديلات"}
                   </button>
-                  <p className="text-center text-xs text-foreground/30">المطلوب: صورة + عنوان</p>
+                  <p className="text-center text-xs text-foreground/30">المطلوب: صورة + سطر نص واحد على الأقل</p>
                 </div>
               )}
 

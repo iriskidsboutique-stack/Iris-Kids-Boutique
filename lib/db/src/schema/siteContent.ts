@@ -16,6 +16,7 @@ export const heroSlidesTable = pgTable("hero_slides", {
   textAlign: text("text_align").notNull().default("right"),
   titleSize: text("title_size").notNull().default("md"),
   titleFont: text("title_font").notNull().default("default"),
+  textRows: text("text_rows"),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

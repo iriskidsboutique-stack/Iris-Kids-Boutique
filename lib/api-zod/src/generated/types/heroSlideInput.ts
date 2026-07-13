@@ -35,5 +35,7 @@ export interface HeroSlideInput {
   textAlign?: HeroSlideInputTextAlign;
   titleSize?: HeroSlideInputTitleSize;
   titleFont?: HeroSlideInputTitleFont;
+  /** @nullable */
+  textRows?: string | null;
   sortOrder?: number;
 }

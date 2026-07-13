@@ -40,6 +40,7 @@ type Slide = {
   textAlign?: string | null;
   titleSize?: string | null;
   titleFont?: string | null;
+  textRows?: Array<{text: string; textHe?: string | null; align?: string | null; font?: string | null; size?: string | null}> | null;
 };
 
 const defaultHeroSlides: Slide[] = [
@@ -400,6 +401,7 @@ function AppInner() {
           textAlign: s.textAlign,
           titleSize: s.titleSize,
           titleFont: s.titleFont,
+          textRows: s.textRows ? (() => { try { return JSON.parse(s.textRows!); } catch { return null; } })() : null,
         }))
       : defaultHeroSlides;
 
@@ -742,19 +744,62 @@ function AppInner() {
             {/* Bottom text-contrast gradient — only bottom half where text sits */}
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 via-black/8 to-transparent" />
 
-            {/* Text — position determined by textAlign */}
-            <div className={`absolute bottom-0 pb-14 md:pb-20 max-w-lg px-8 md:px-14 ${
-              currentSlide.textAlign === "center"
-                ? "left-1/2 -translate-x-1/2 text-center items-center"
-                : currentSlide.textAlign === "left"
-                  ? "left-0 text-left"
-                  : "right-0 text-right"
-            }`}>
+            {/* Text block — full width bottom anchor so per-row alignment works freely */}
+            <div className="absolute bottom-0 inset-x-0 px-8 md:px-14 pb-14 md:pb-20">
+              {/* Label + gold underline — always right-aligned */}
+              <motion.div
+                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                className="mb-3 inline-flex flex-col items-end gap-1"
+              >
+                <p className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.35em] font-sans drop-shadow">
+                  Iris Kids Boutique
+                </p>
+                <span className="block h-px w-full opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
+              </motion.div>
+
+              {/* Text rows (flexible) — OR fallback to old title/subtitle */}
+              {currentSlide.textRows && currentSlide.textRows.length > 0
+                ? currentSlide.textRows.map((row, ri) => {
+                    const txt = loc(lang, row.text, row.textHe);
+                    if (!txt) return null;
+                    const alignCls = row.align === "center" ? "text-center" : row.align === "left" ? "text-left" : "text-right";
+                    const sizeCls = row.size === "sm" ? "text-2xl md:text-3xl" : row.size === "lg" ? "text-5xl md:text-7xl" : row.size === "xl" ? "text-6xl md:text-8xl" : "text-4xl md:text-6xl";
+                    const ff = row.font === "tajawal" ? "'Tajawal',sans-serif" : row.font === "cairo" ? "'Cairo',sans-serif" : row.font === "lemonada" ? "'Lemonada',cursive" : row.font === "noto" ? "'Noto Naskh Arabic',serif" : "var(--app-font-arabic-display)";
+                    return (
+                      <motion.div key={ri} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + ri * 0.1 }} className={`w-full block ${alignCls}`}>
+                        <span className={`font-bold text-white leading-tight drop-shadow-md ${sizeCls}`} style={{ fontFamily: ff, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                          {txt}
+                        </span>
+                      </motion.div>
+                    );
+                  })
+                : <>
+                    <motion.h1
+                      initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
+                      className={`font-bold text-white leading-[1.1] mb-2 drop-shadow-md w-full text-right ${
+                        currentSlide.titleSize === "sm" ? "text-3xl md:text-4xl lg:text-5xl"
+                        : currentSlide.titleSize === "lg" ? "text-6xl md:text-8xl lg:text-9xl"
+                        : currentSlide.titleSize === "xl" ? "text-7xl md:text-9xl"
+                        : "text-5xl md:text-7xl lg:text-8xl"
+                      }`}
+                      style={{
+                        fontFamily: currentSlide.titleFont === "tajawal" ? "'Tajawal',sans-serif" : currentSlide.titleFont === "cairo" ? "'Cairo',sans-serif" : currentSlide.titleFont === "lemonada" ? "'Lemonada',cursive" : currentSlide.titleFont === "noto" ? "'Noto Naskh Arabic',serif" : "var(--app-font-arabic-display)",
+                        textWrap: "balance" as React.CSSProperties["textWrap"],
+                      }}
+                    >
+                      {loc(lang, currentSlide.title, currentSlide.titleHe)}
+                    </motion.h1>
+                    {loc(lang, currentSlide.subtitle, currentSlide.subtitleHe) && (
+                      <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }} className="text-white text-xs md:text-sm font-medium mb-4 font-sans leading-loose drop-shadow tracking-wide text-right">
+                        {loc(lang, currentSlide.subtitle, currentSlide.subtitleHe)}
+                      </motion.p>
+                    )}
+                  </>
+              }
+
+              {/* Badge — below text rows, not beside label */}
               {loc(lang, currentSlide.promoText, currentSlide.promoTextHe) && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}
-                  className="inline-block mb-3"
-                >
+                <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }} className="block mt-2 mb-3 text-right">
                   <span
                     className="inline-block px-4 py-1.5 rounded-full text-white font-bold text-sm md:text-base shadow-lg animate-pulse"
                     style={{ backgroundColor: currentSlide.promoColor || "#dc2626" }}
@@ -764,51 +809,8 @@ function AppInner() {
                   </span>
                 </motion.div>
               )}
-              {/* Label + gold underline */}
-              <motion.div
-                initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-                className="mb-3 inline-flex flex-col items-end gap-1"
-              >
-                <p className="text-white/65 text-[9px] md:text-[11px] uppercase tracking-[0.35em] font-sans drop-shadow">
-                  Iris Kids Boutique
-                </p>
-                {/* Gold divider line — matches label width */}
-                <span className="block h-px w-full opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
-              </motion.div>
-              {/* Main title — serif display font for boutique feel */}
-              <motion.h1
-                initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
-                className={`font-bold text-white leading-[1.1] mb-4 drop-shadow-md w-full ${
-                  currentSlide.titleSize === "sm" ? "text-3xl md:text-4xl lg:text-5xl"
-                  : currentSlide.titleSize === "lg" ? "text-6xl md:text-8xl lg:text-9xl"
-                  : currentSlide.titleSize === "xl" ? "text-7xl md:text-9xl"
-                  : "text-5xl md:text-7xl lg:text-8xl"
-                }`}
-                style={{
-                  fontFamily: currentSlide.titleFont === "tajawal" ? "'Tajawal', sans-serif"
-                    : currentSlide.titleFont === "cairo"   ? "'Cairo', sans-serif"
-                    : currentSlide.titleFont === "lemonada" ? "'Lemonada', cursive"
-                    : currentSlide.titleFont === "noto"    ? "'Noto Naskh Arabic', serif"
-                    : "var(--app-font-arabic-display)",
-                  textWrap: "balance" as React.CSSProperties["textWrap"],
-                }}
-              >
-                {loc(lang, currentSlide.title, currentSlide.titleHe)}
-              </motion.h1>
-              {/* Subtitle — lighter weight, smaller, does not compete with title */}
-              {loc(lang, currentSlide.subtitle, currentSlide.subtitleHe) && (
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.52 }}
-                  className="text-white text-xs md:text-sm font-medium mb-7 font-sans leading-loose drop-shadow tracking-wide"
-                >
-                  {(loc(lang, currentSlide.subtitle, currentSlide.subtitleHe) ?? "").split("\n").map((line, i, arr) => (
-                    <span key={i}>
-                      {line}
-                      {i < arr.length - 1 && <br />}
-                    </span>
-                  ))}
-                </motion.p>
-              )}
+
+              {/* CTA */}
               {currentSlide.cat && (
                 <button
                   type="button"

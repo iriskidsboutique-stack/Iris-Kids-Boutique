@@ -51,6 +51,7 @@ router.post("/hero-slides", requireAdmin, async (req, res) => {
       textAlign: d.textAlign ?? "right",
       titleSize: d.titleSize ?? "md",
       titleFont: d.titleFont ?? "default",
+      textRows: d.textRows ?? null,
       sortOrder: d.sortOrder ?? 0,
     })
     .returning();
@@ -103,6 +104,7 @@ router.put("/hero-slides/:id", requireAdmin, async (req, res) => {
       textAlign: d.textAlign ?? "right",
       titleSize: d.titleSize ?? "md",
       titleFont: d.titleFont ?? "default",
+      textRows: d.textRows ?? null,
       sortOrder: d.sortOrder ?? 0,
     })
     .where(eq(heroSlidesTable.id, id))
