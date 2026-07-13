@@ -682,7 +682,7 @@ function AppInner() {
 
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
       <section
-        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none bg-slate-900"
+        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none"
         style={{ touchAction: "pan-y" }}
         data-testid="hero"
         onTouchStart={e => { heroDragStart.current = e.touches[0]!.clientX; }}
