@@ -38,6 +38,8 @@ type Slide = {
   promoTextHe?: string | null;
   promoColor?: string | null;
   textAlign?: string | null;
+  titleSize?: string | null;
+  titleFont?: string | null;
 };
 
 const defaultHeroSlides: Slide[] = [
@@ -396,6 +398,8 @@ function AppInner() {
           promoTextHe: s.promoTextHe,
           promoColor: s.promoColor,
           textAlign: s.textAlign,
+          titleSize: s.titleSize,
+          titleFont: s.titleFont,
         }))
       : defaultHeroSlides;
 
@@ -774,8 +778,20 @@ function AppInner() {
               {/* Main title — serif display font for boutique feel */}
               <motion.h1
                 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}
-                className="text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-[1.1] mb-4 drop-shadow-md w-full"
-                style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
+                className={`font-bold text-white leading-[1.1] mb-4 drop-shadow-md w-full ${
+                  currentSlide.titleSize === "sm" ? "text-3xl md:text-4xl lg:text-5xl"
+                  : currentSlide.titleSize === "lg" ? "text-6xl md:text-8xl lg:text-9xl"
+                  : currentSlide.titleSize === "xl" ? "text-7xl md:text-9xl"
+                  : "text-5xl md:text-7xl lg:text-8xl"
+                }`}
+                style={{
+                  fontFamily: currentSlide.titleFont === "tajawal" ? "'Tajawal', sans-serif"
+                    : currentSlide.titleFont === "cairo"   ? "'Cairo', sans-serif"
+                    : currentSlide.titleFont === "lemonada" ? "'Lemonada', cursive"
+                    : currentSlide.titleFont === "noto"    ? "'Noto Naskh Arabic', serif"
+                    : "var(--app-font-arabic-display)",
+                  textWrap: "balance" as React.CSSProperties["textWrap"],
+                }}
               >
                 {loc(lang, currentSlide.title, currentSlide.titleHe)}
               </motion.h1>

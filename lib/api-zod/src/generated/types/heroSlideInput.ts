@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { HeroSlideInputTextAlign } from './heroSlideInputTextAlign';
+import type { HeroSlideInputTitleFont } from './heroSlideInputTitleFont';
+import type { HeroSlideInputTitleSize } from './heroSlideInputTitleSize';
 
 export interface HeroSlideInput {
   /** @minLength 1 */
@@ -31,5 +33,7 @@ export interface HeroSlideInput {
   /** @nullable */
   category?: string | null;
   textAlign?: HeroSlideInputTextAlign;
+  titleSize?: HeroSlideInputTitleSize;
+  titleFont?: HeroSlideInputTitleFont;
   sortOrder?: number;
 }

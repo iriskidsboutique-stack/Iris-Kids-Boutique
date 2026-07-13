@@ -635,6 +635,12 @@ components:
         textAlign:
           type: string
           enum: ["right", "center", "left"]
+        titleSize:
+          type: string
+          enum: ["sm", "md", "lg", "xl"]
+        titleFont:
+          type: string
+          enum: ["default", "tajawal", "cairo", "lemonada", "noto"]
         sortOrder:
           type: integer
       required:
@@ -651,6 +657,8 @@ components:
         - ctaTextHe
         - category
         - textAlign
+        - titleSize
+        - titleFont
         - sortOrder
     HeroSlideInput:
       type: object
@@ -682,6 +690,12 @@ components:
         textAlign:
           type: string
           enum: ["right", "center", "left"]
+        titleSize:
+          type: string
+          enum: ["sm", "md", "lg", "xl"]
+        titleFont:
+          type: string
+          enum: ["default", "tajawal", "cairo", "lemonada", "noto"]
         sortOrder:
           type: integer
       required:

@@ -190,12 +190,14 @@ type SlideForm = {
   ctaTextHe: string;
   category: string;
   textAlign: "right" | "center" | "left";
+  titleSize: "sm" | "md" | "lg" | "xl";
+  titleFont: "default" | "tajawal" | "cairo" | "lemonada" | "noto";
 };
 
 const emptySlide: SlideForm = {
   id: null, image: "", title: "", titleHe: "", subtitle: "", subtitleHe: "",
   promoText: "", promoTextHe: "", promoColor: "#dc2626", ctaText: "", ctaTextHe: "", category: "",
-  textAlign: "right",
+  textAlign: "right", titleSize: "md", titleFont: "default",
 };
 
 const PROMO_COLORS = [
@@ -528,6 +530,8 @@ export default function AdminPanel({ onClose }: Props) {
       ctaTextHe: slideForm.ctaTextHe.trim() || null,
       category: slideForm.category || null,
       textAlign: slideForm.textAlign,
+      titleSize: slideForm.titleSize,
+      titleFont: slideForm.titleFont,
     };
     const opts = {
       onSuccess: () => { invalidateSlides(); setSlideForm(null); },
@@ -1359,6 +1363,8 @@ export default function AdminPanel({ onClose }: Props) {
                                 ctaTextHe: s.ctaTextHe ?? "",
                                 category: s.category ?? "",
                                 textAlign: (s.textAlign as "right" | "center" | "left") ?? "right",
+                                titleSize: (s.titleSize as "sm" | "md" | "lg" | "xl") ?? "md",
+                                titleFont: (s.titleFont as "default" | "tajawal" | "cairo" | "lemonada" | "noto") ?? "default",
                               });
                             }}
                             className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors shrink-0"
@@ -1531,6 +1537,66 @@ export default function AdminPanel({ onClose }: Props) {
                         <option value="الكل">كل المنتجات</option>
                         {(cats ?? []).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Font size */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">حجم العنوان</label>
+                    <div className="flex gap-2">
+                      {([
+                        { value: "sm", label: "صغير",   style: "text-xs" },
+                        { value: "md", label: "متوسط",  style: "text-sm" },
+                        { value: "lg", label: "كبير",   style: "text-base" },
+                        { value: "xl", label: "ضخم",    style: "text-lg" },
+                      ] as const).map(opt => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setSlideForm(f => f ? { ...f, titleSize: opt.value } : f)}
+                          className={`flex-1 py-2.5 rounded-xl border font-bold transition-all ${opt.style} ${
+                            slideForm.titleSize === opt.value
+                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                              : "border-border text-foreground/60 hover:border-primary/40 hover:text-primary"
+                          }`}
+                          data-testid={`btn-size-${opt.value}`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Font family */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">نوع الخط</label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {([
+                        { value: "default",  label: "أميري (كلاسيكي أنيق)",   family: "Amiri, serif" },
+                        { value: "tajawal",  label: "تجوال (عصري نظيف)",      family: "Tajawal, sans-serif" },
+                        { value: "cairo",    label: "كايرو (بولد حديث)",      family: "Cairo, sans-serif" },
+                        { value: "lemonada", label: "ليمونادة (مرح دائري)",   family: "Lemonada, cursive" },
+                        { value: "noto",     label: "نوتو (قرائي تقليدي)",    family: "Noto Naskh Arabic, serif" },
+                      ] as const).map(opt => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setSlideForm(f => f ? { ...f, titleFont: opt.value } : f)}
+                          className={`w-full px-4 py-3 rounded-xl border text-right transition-all ${
+                            slideForm.titleFont === opt.value
+                              ? "bg-primary/10 border-primary text-primary"
+                              : "border-border text-foreground/70 hover:border-primary/40"
+                          }`}
+                          data-testid={`btn-font-${opt.value}`}
+                        >
+                          <span className="block text-base leading-snug" style={{ fontFamily: opt.family }}>
+                            {opt.label}
+                          </span>
+                          <span className="block text-[10px] text-foreground/40 mt-0.5 font-sans" style={{ fontFamily: "inherit" }}>
+                            {slideForm.title || "عينة النص هنا"}
+                          </span>
+                        </button>
+                      ))}
                     </div>
                   </div>
 

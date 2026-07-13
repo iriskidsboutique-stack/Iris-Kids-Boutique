@@ -115,6 +115,27 @@ export const HeroSlideTextAlign = {
   left: 'left',
 } as const;
 
+export type HeroSlideTitleSize = typeof HeroSlideTitleSize[keyof typeof HeroSlideTitleSize];
+
+
+export const HeroSlideTitleSize = {
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
+  xl: 'xl',
+} as const;
+
+export type HeroSlideTitleFont = typeof HeroSlideTitleFont[keyof typeof HeroSlideTitleFont];
+
+
+export const HeroSlideTitleFont = {
+  default: 'default',
+  tajawal: 'tajawal',
+  cairo: 'cairo',
+  lemonada: 'lemonada',
+  noto: 'noto',
+} as const;
+
 export interface HeroSlide {
   id: number;
   image: string;
@@ -138,6 +159,8 @@ export interface HeroSlide {
   /** @nullable */
   category: string | null;
   textAlign: HeroSlideTextAlign;
+  titleSize: HeroSlideTitleSize;
+  titleFont: HeroSlideTitleFont;
   sortOrder: number;
 }
 
@@ -148,6 +171,27 @@ export const HeroSlideInputTextAlign = {
   right: 'right',
   center: 'center',
   left: 'left',
+} as const;
+
+export type HeroSlideInputTitleSize = typeof HeroSlideInputTitleSize[keyof typeof HeroSlideInputTitleSize];
+
+
+export const HeroSlideInputTitleSize = {
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
+  xl: 'xl',
+} as const;
+
+export type HeroSlideInputTitleFont = typeof HeroSlideInputTitleFont[keyof typeof HeroSlideInputTitleFont];
+
+
+export const HeroSlideInputTitleFont = {
+  default: 'default',
+  tajawal: 'tajawal',
+  cairo: 'cairo',
+  lemonada: 'lemonada',
+  noto: 'noto',
 } as const;
 
 export interface HeroSlideInput {
@@ -174,6 +218,8 @@ export interface HeroSlideInput {
   /** @nullable */
   category?: string | null;
   textAlign?: HeroSlideInputTextAlign;
+  titleSize?: HeroSlideInputTitleSize;
+  titleFont?: HeroSlideInputTitleFont;
   sortOrder?: number;
 }
 
