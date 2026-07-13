@@ -30,6 +30,67 @@ interface Props {
   onClose: () => void;
 }
 
+type ProductColor = { name: string; nameHe: string; hex: string };
+type ProductType  = { name: string; nameHe: string };
+
+function ColorTypeAdder({ onAdd, withHex, placeholder, placeholderHe, addLabel }: {
+  onAdd: (entry: { name: string; nameHe: string; hex: string }) => void;
+  withHex: boolean;
+  placeholder: string;
+  placeholderHe: string;
+  addLabel: string;
+}) {
+  const [name, setName] = useState("");
+  const [nameHe, setNameHe] = useState("");
+  const [hex, setHex] = useState("#cccccc");
+
+  const canAdd = name.trim().length > 0 && (!withHex || hex);
+  const handleAdd = () => {
+    if (!canAdd) return;
+    onAdd({ name: name.trim(), nameHe: nameHe.trim(), hex });
+    setName(""); setNameHe(""); setHex("#cccccc");
+  };
+
+  return (
+    <div className="flex gap-2 items-start flex-wrap">
+      {withHex && (
+        <div className="relative shrink-0">
+          <input
+            type="color"
+            value={hex}
+            onChange={e => setHex(e.target.value)}
+            className="w-10 h-10 rounded-xl border border-border cursor-pointer p-0.5 bg-card"
+            title="اختاري اللون"
+          />
+        </div>
+      )}
+      <input
+        value={name}
+        onChange={e => setName(e.target.value)}
+        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
+        placeholder={placeholder}
+        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+      />
+      <input
+        value={nameHe}
+        onChange={e => setNameHe(e.target.value)}
+        onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleAdd(); } }}
+        placeholder={placeholderHe}
+        className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card"
+        dir="ltr"
+      />
+      <button
+        type="button"
+        onClick={handleAdd}
+        disabled={!canAdd}
+        className="shrink-0 px-4 h-10 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40 hover:bg-primary/90 transition-colors"
+      >
+        {addLabel}
+      </button>
+    </div>
+  );
+}
+
 type FormState = {
   name: string;
   nameHe: string;
@@ -44,6 +105,8 @@ type FormState = {
   imagePosition: string;
   imageZoom: number;
   cardImage: string;
+  colors: ProductColor[];
+  types: ProductType[];
 };
 
 const emptyForm: FormState = {
@@ -53,6 +116,8 @@ const emptyForm: FormState = {
   imagePosition: "50% 50%",
   imageZoom: 1,
   cardImage: "",
+  colors: [],
+  types: [],
 };
 
 /** Interactive focus-point picker for the main product image */
@@ -727,6 +792,8 @@ export default function AdminPanel({ onClose }: Props) {
           imagePosition: form.imagePosition || null,
           imageZoom: form.imageZoom !== 1 ? form.imageZoom : null,
           cardImage: form.cardImage || null,
+          colors: form.colors.length ? JSON.stringify(form.colors) : null,
+          types: form.types.length ? JSON.stringify(form.types) : null,
         },
       },
       {
@@ -743,7 +810,7 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; imageZoom?: number | null; cardImage?: string | null }) => {
+  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; imageZoom?: number | null; cardImage?: string | null; colors?: string | null; types?: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
@@ -751,6 +818,10 @@ export default function AdminPanel({ onClose }: Props) {
     setDescIconToken("");
     setSaved(false);
     setSaveError("");
+    const parseJsonField = <T,>(s: string | null | undefined): T[] => {
+      if (!s) return [];
+      try { return JSON.parse(s) as T[]; } catch { return []; }
+    };
     setForm({
       name: prod.name,
       nameHe: prod.nameHe ?? "",
@@ -765,6 +836,8 @@ export default function AdminPanel({ onClose }: Props) {
       imagePosition: prod.imagePosition ?? "50% 50%",
       imageZoom: prod.imageZoom ?? 1,
       cardImage: prod.cardImage ?? "",
+      colors: parseJsonField<ProductColor>(prod.colors),
+      types: parseJsonField<ProductType>(prod.types),
     });
     setView("edit");
   };
@@ -789,6 +862,8 @@ export default function AdminPanel({ onClose }: Props) {
           imagePosition: form.imagePosition || null,
           imageZoom: form.imageZoom !== 1 ? form.imageZoom : null,
           cardImage: form.cardImage || null,
+          colors: form.colors.length ? JSON.stringify(form.colors) : null,
+          types: form.types.length ? JSON.stringify(form.types) : null,
         },
       },
       {
@@ -1341,6 +1416,53 @@ export default function AdminPanel({ onClose }: Props) {
                       </div>
                     )}
                     <p className="text-[10px] text-foreground/30 mt-1.5">اكتبي كل مقاس واضغطي "إضافة" — يجب إضافة مقاس واحد على الأقل</p>
+                  </div>
+
+                  {/* ── COLORS ── */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">الألوان المتاحة</label>
+                    {form.colors.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {form.colors.map((c, i) => (
+                          <div key={i} className="flex items-center gap-1.5 pl-2.5 pr-1 py-1.5 rounded-xl text-xs font-medium bg-card border border-border">
+                            <span className="w-4 h-4 rounded-full border border-border/50 shrink-0" style={{ backgroundColor: c.hex }} />
+                            <span className="text-foreground/80">{c.name}{c.nameHe ? ` / ${c.nameHe}` : ""}</span>
+                            <button onClick={() => setForm(f => ({ ...f, colors: f.colors.filter((_, j) => j !== i) }))} className="text-foreground/30 hover:text-red-500 transition-colors ms-0.5" data-testid={`remove-color-${i}`}><X className="w-3 h-3" /></button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <ColorTypeAdder
+                      onAdd={(entry) => setForm(f => ({ ...f, colors: [...f.colors, entry as ProductColor] }))}
+                      withHex
+                      placeholder="اسم اللون بالعربية (مثال: أزرق)"
+                      placeholderHe="שם הצבע בעברית (אופציונלי)"
+                      addLabel="+ لون"
+                    />
+                    <p className="text-[10px] text-foreground/30 mt-1.5">اتركي فارغاً إذا كان المنتج بلون واحد فقط</p>
+                  </div>
+
+                  {/* ── TYPES ── */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">الأنواع / القطع</label>
+                    {form.types.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {form.types.map((tp, i) => (
+                          <div key={i} className="flex items-center gap-1.5 pl-2.5 pr-1 py-1.5 rounded-xl text-xs font-medium bg-card border border-border">
+                            <span className="text-foreground/80">{tp.name}{tp.nameHe ? ` / ${tp.nameHe}` : ""}</span>
+                            <button onClick={() => setForm(f => ({ ...f, types: f.types.filter((_, j) => j !== i) }))} className="text-foreground/30 hover:text-red-500 transition-colors ms-0.5" data-testid={`remove-type-${i}`}><X className="w-3 h-3" /></button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <ColorTypeAdder
+                      onAdd={(entry) => setForm(f => ({ ...f, types: [...f.types, { name: entry.name, nameHe: entry.nameHe }] }))}
+                      withHex={false}
+                      placeholder="اسم النوع بالعربية (مثال: بنطلون)"
+                      placeholderHe="שם הסוג בעברית (אופציונלי)"
+                      addLabel="+ نوع"
+                    />
+                    <p className="text-[10px] text-foreground/30 mt-1.5">مثال: بنطلون — بودي سوت — قبعة</p>
                   </div>
                 </div>
               )}

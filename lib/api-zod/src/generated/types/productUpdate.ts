@@ -40,4 +40,8 @@ export interface ProductUpdate {
   imageZoom?: number | null;
   /** @nullable */
   cardImage?: string | null;
+  /** @nullable */
+  colors?: string | null;
+  /** @nullable */
+  types?: string | null;
 }

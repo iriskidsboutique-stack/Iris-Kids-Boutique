@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, Plus, ZoomIn } from "lucide-react";
-import { effectivePrice, productName, type Product, type CartItem } from "./types";
+import { effectivePrice, productName, type Product, type CartItem, type ProductColor, type ProductType } from "./types";
 import { parseTag } from "./tagIcons";
 import { useLang } from "./i18n";
 
@@ -20,8 +20,12 @@ function descriptionToTags(text: string): string[] {
 export default function ProductModal({ product, categoryLabel, onClose, onAddToCart }: Props) {
   const { lang, t } = useLang();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<ProductColor | null>(null);
+  const [selectedType, setSelectedType]   = useState<ProductType | null>(null);
   const [added, setAdded] = useState(false);
   const [sizeError, setSizeError] = useState(false);
+  const [colorError, setColorError] = useState(false);
+  const [typeError, setTypeError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -31,15 +35,26 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
   const soldOut = new Set(product.soldOutSizes ?? []);
   const hasSizes = availableSizes.length > 0;
   const allSoldOut = hasSizes && availableSizes.every(s => soldOut.has(s));
+  const hasColors = (product.colors?.length ?? 0) > 0;
+  const hasTypes  = (product.types?.length ?? 0) > 0;
+
+  const colorLabel = (c: ProductColor) => lang === "he" && c.nameHe ? c.nameHe : c.name;
+  const typeLabel  = (tp: ProductType)  => lang === "he" && tp.nameHe ? tp.nameHe : tp.name;
 
   const handleAdd = () => {
     if (allSoldOut) return;
-    if (hasSizes && !selectedSize) {
-      setSizeError(true);
-      setTimeout(() => setSizeError(false), 1500);
-      return;
-    }
-    onAddToCart({ ...product, qty: 1, selectedSize: selectedSize ?? undefined });
+    let hasError = false;
+    if (hasSizes && !selectedSize) { setSizeError(true); setTimeout(() => setSizeError(false), 1500); hasError = true; }
+    if (hasColors && !selectedColor) { setColorError(true); setTimeout(() => setColorError(false), 1500); hasError = true; }
+    if (hasTypes  && !selectedType)  { setTypeError(true);  setTimeout(() => setTypeError(false),  1500); hasError = true; }
+    if (hasError) return;
+    onAddToCart({
+      ...product,
+      qty: 1,
+      selectedSize: selectedSize ?? undefined,
+      selectedColor: selectedColor ? colorLabel(selectedColor) : undefined,
+      selectedType:  selectedType  ? typeLabel(selectedType)   : undefined,
+    });
     setAdded(true);
     setTimeout(() => {
       setAdded(false);
@@ -231,6 +246,73 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                       </span>
                     );
                   })}
+                </div>
+              </div>
+            )}
+
+            {/* Color selector */}
+            {hasColors && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-primary font-serif">
+                    {lang === "he" ? "בחרי צבע" : "اختاري اللون"}
+                    {selectedColor && (
+                      <span className="mr-2 text-foreground/50 font-normal text-xs font-sans">— {colorLabel(selectedColor)}</span>
+                    )}
+                  </p>
+                  {colorError && (
+                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-red-500 font-sans">
+                      {lang === "he" ? "נא לבחור צבע" : "اختاري لوناً أولاً"}
+                    </motion.span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  {product.colors!.map((c, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setSelectedColor(c)}
+                      title={colorLabel(c)}
+                      data-testid={`color-btn-${i}`}
+                      className={`relative w-9 h-9 rounded-full border-2 transition-all shadow-sm ${
+                        selectedColor === c
+                          ? "border-primary scale-110 ring-2 ring-primary/30 ring-offset-1"
+                          : "border-border/40 hover:scale-105 hover:border-primary/40"
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Type selector */}
+            {hasTypes && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-primary font-serif">
+                    {lang === "he" ? "בחרי סוג" : "اختاري النوع"}
+                  </p>
+                  {typeError && (
+                    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs text-red-500 font-sans">
+                      {lang === "he" ? "נא לבחור סוג" : "اختاري نوعاً أولاً"}
+                    </motion.span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {product.types!.map((tp, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setSelectedType(tp)}
+                      data-testid={`type-btn-${i}`}
+                      className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
+                        selectedType === tp
+                          ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                          : "bg-card text-foreground/70 border-border/60 hover:border-primary/40"
+                      }`}
+                    >
+                      {typeLabel(tp)}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}

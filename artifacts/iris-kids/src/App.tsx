@@ -367,6 +367,8 @@ function AppInner() {
     imagePosition: p.imagePosition,
     imageZoom: p.imageZoom,
     cardImage: p.cardImage,
+    colors: p.colors ? (() => { try { return JSON.parse(p.colors!); } catch { return null; } })() : null,
+    types: p.types ? (() => { try { return JSON.parse(p.types!); } catch { return null; } })() : null,
   }));
   const [activeNav, setActiveNav]     = useState<string | null>(null);
   const [heroSlide, setHeroSlide]     = useState(0);

@@ -1,3 +1,6 @@
+export type ProductColor = { name: string; nameHe?: string; hex: string };
+export type ProductType  = { name: string; nameHe?: string };
+
 export type Product = {
   id: number;
   name: string;
@@ -18,6 +21,8 @@ export type Product = {
   imagePosition?: string | null;
   imageZoom?: number | null;
   cardImage?: string | null;
+  colors?: ProductColor[] | null;
+  types?: ProductType[] | null;
 };
 
 export const effectivePrice = (p: { price: number; discountPercent?: number | null }) =>
@@ -25,7 +30,7 @@ export const effectivePrice = (p: { price: number; discountPercent?: number | nu
     ? Math.round((p.price * (100 - p.discountPercent)) / 100)
     : p.price;
 
-export type CartItem = Product & { qty: number; selectedSize?: string };
+export type CartItem = Product & { qty: number; selectedSize?: string; selectedColor?: string; selectedType?: string };
 
 /** Display name for a product in the current language (falls back to Arabic) */
 export const productName = (p: { name: string; nameHe?: string | null }, lang: string) =>

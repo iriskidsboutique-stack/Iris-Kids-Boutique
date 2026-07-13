@@ -528,6 +528,12 @@ components:
           maximum: 1.2
         cardImage:
           type: ["string", "null"]
+        colors:
+          type: ["string", "null"]
+          description: JSON-encoded array of color options [{name,nameHe?,hex}]
+        types:
+          type: ["string", "null"]
+          description: JSON-encoded array of type options [{name,nameHe?}]
       required:
         - id
         - name
@@ -544,6 +550,8 @@ components:
         - imagePosition
         - imageZoom
         - cardImage
+        - colors
+        - types
     ExtendImageBody:
       type: object
       properties:
@@ -604,6 +612,10 @@ components:
           minimum: 0.5
           maximum: 1.2
         cardImage:
+          type: ["string", "null"]
+        colors:
+          type: ["string", "null"]
+        types:
           type: ["string", "null"]
     HeroSlide:
       type: object
@@ -791,6 +803,10 @@ components:
           minimum: 0.5
           maximum: 1.2
         cardImage:
+          type: ["string", "null"]
+        colors:
+          type: ["string", "null"]
+        types:
           type: ["string", "null"]
       required:
         - name

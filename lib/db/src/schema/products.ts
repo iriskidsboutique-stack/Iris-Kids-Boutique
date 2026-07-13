@@ -18,6 +18,8 @@ export const productsTable = pgTable("products", {
   imagePosition: text("image_position"),
   imageZoom: real("image_zoom"),
   cardImage: text("card_image"),
+  colors: text("colors"),
+  types: text("types"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

@@ -34,4 +34,14 @@ export interface Product {
   imageZoom: number | null;
   /** @nullable */
   cardImage: string | null;
+  /**
+     * JSON-encoded array of color options [{name,nameHe?,hex}]
+     * @nullable
+     */
+  colors: string | null;
+  /**
+     * JSON-encoded array of type options [{name,nameHe?}]
+     * @nullable
+     */
+  types: string | null;
 }

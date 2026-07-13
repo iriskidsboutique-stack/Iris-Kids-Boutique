@@ -55,6 +55,16 @@ export interface Product {
   imageZoom: number | null;
   /** @nullable */
   cardImage: string | null;
+  /**
+     * JSON-encoded array of color options [{name,nameHe?,hex}]
+     * @nullable
+     */
+  colors: string | null;
+  /**
+     * JSON-encoded array of type options [{name,nameHe?}]
+     * @nullable
+     */
+  types: string | null;
 }
 
 export interface ExtendImageBody {
@@ -104,6 +114,10 @@ export interface ProductUpdate {
   imageZoom?: number | null;
   /** @nullable */
   cardImage?: string | null;
+  /** @nullable */
+  colors?: string | null;
+  /** @nullable */
+  types?: string | null;
 }
 
 export type HeroSlideTextAlign = typeof HeroSlideTextAlign[keyof typeof HeroSlideTextAlign];
@@ -291,5 +305,9 @@ export interface ProductInput {
   imageZoom?: number | null;
   /** @nullable */
   cardImage?: string | null;
+  /** @nullable */
+  colors?: string | null;
+  /** @nullable */
+  types?: string | null;
 }
 
