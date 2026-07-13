@@ -679,14 +679,8 @@ function AppInner() {
       </header>
 
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
-      {isHeroLoading && (
-        <div
-          className="relative w-full h-[62vh] md:h-[80vh] bg-primary/10 animate-pulse"
-          data-testid="hero-skeleton"
-        />
-      )}
       <section
-        className={`relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none${isHeroLoading ? " bg-primary/10" : ""}`}
+        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none"
         style={{ touchAction: "pan-y" }}
         data-testid="hero"
         onTouchStart={e => { heroDragStart.current = e.touches[0]!.clientX; }}
@@ -856,6 +850,7 @@ function AppInner() {
             >
               <button
                 type="button"
+                onTouchEnd={(e) => { e.preventDefault(); scrollToProducts(card.cat); }}
                 onClick={() => scrollToProducts(card.cat)}
                 className="absolute inset-0 w-full h-full active:opacity-75 transition-opacity"
                 style={{ pointerEvents: "auto" }}
