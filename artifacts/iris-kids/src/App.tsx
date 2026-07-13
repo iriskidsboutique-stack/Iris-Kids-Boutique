@@ -686,7 +686,7 @@ function AppInner() {
         />
       )}
       <section
-        className={`relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none${isHeroLoading ? " hidden" : ""}`}
+        className={`relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none${isHeroLoading ? " bg-primary/10" : ""}`}
         style={{ touchAction: "pan-y" }}
         data-testid="hero"
         onTouchStart={e => { heroDragStart.current = e.touches[0]!.clientX; }}
@@ -789,16 +789,15 @@ function AppInner() {
                 </motion.p>
               )}
               {currentSlide.cat && (
-                <motion.button
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
-                  
+                <button
+                  type="button"
                   onClick={() => scrollToProducts(currentSlide.cat!)}
-                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base shadow-lg backdrop-blur-sm"
+                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base shadow-lg backdrop-blur-sm active:opacity-75 transition-opacity"
                   style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
                   data-testid={`hero-cta-${safeHeroIndex}`}
                 >
                   {loc(lang, currentSlide.cta, currentSlide.ctaHe) || t("shopNow")}
-                </motion.button>
+                </button>
               )}
             </div>
           </motion.div>
@@ -853,11 +852,13 @@ function AppInner() {
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
               className="relative aspect-[2/3] rounded-2xl overflow-hidden shadow-md"
+              style={{ pointerEvents: "none" }}
             >
               <button
                 type="button"
                 onClick={() => scrollToProducts(card.cat)}
                 className="absolute inset-0 w-full h-full active:opacity-75 transition-opacity"
+                style={{ pointerEvents: "auto" }}
                 data-testid={`cat-card-${i}`}
               >
                 {/* Full-bleed cover photo */}

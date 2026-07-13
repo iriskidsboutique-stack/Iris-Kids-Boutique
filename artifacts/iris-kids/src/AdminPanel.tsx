@@ -610,6 +610,24 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
+  const moveCategory = (id: number, dir: "up" | "down") => {
+    if (!cats || cats.length < 2) return;
+    const idx = cats.findIndex(c => c.id === id);
+    if (idx < 0) return;
+    if (dir === "up" && idx === 0) return;
+    if (dir === "down" && idx === cats.length - 1) return;
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    const current = cats[idx]!;
+    const swapWith = cats[swapIdx]!;
+    const currentOrder = current.sortOrder ?? idx;
+    const swapOrder = swapWith.sortOrder ?? swapIdx;
+    updateCatMutation.mutate({ id: current.id, data: { name: current.name, nameEn: current.nameEn ?? null, nameHe: current.nameHe ?? null, image: current.image ?? null, sortOrder: swapOrder } }, {
+      onSuccess: () => {
+        updateCatMutation.mutate({ id: swapWith.id, data: { name: swapWith.name, nameEn: swapWith.nameEn ?? null, nameHe: swapWith.nameHe ?? null, image: swapWith.image ?? null, sortOrder: currentOrder } }, { onSuccess: () => invalidateCats() });
+      },
+    });
+  };
+
   const deleteCategory = (id: number) => {
     setCatError("");
     deleteCatMutation.mutate(
@@ -1650,7 +1668,26 @@ export default function AdminPanel({ onClose }: Props) {
                             <p className="text-[10px] text-foreground/40">تغيير الاسم سيحدّث كل المنتجات المرتبطة بهذا القسم تلقائياً</p>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2">
+                            {/* Reorder arrows */}
+                            <div className="flex flex-col gap-0.5 shrink-0">
+                              <button
+                                onClick={() => moveCategory(c.id, "up")}
+                                disabled={(cats ?? []).findIndex(x => x.id === c.id) === 0 || updateCatMutation.isPending}
+                                className="p-0.5 rounded text-foreground/30 hover:text-primary disabled:opacity-20 transition-colors"
+                                title="تحريك لأعلى"
+                              >
+                                <ChevronUp className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => moveCategory(c.id, "down")}
+                                disabled={(cats ?? []).findIndex(x => x.id === c.id) === (cats ?? []).length - 1 || updateCatMutation.isPending}
+                                className="p-0.5 rounded text-foreground/30 hover:text-primary disabled:opacity-20 transition-colors"
+                                title="تحريك لأسفل"
+                              >
+                                <ChevronDown className="w-4 h-4" />
+                              </button>
+                            </div>
                             {/* Thumbnail preview */}
                             <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted shrink-0 border border-border/40">
                               {c.image
