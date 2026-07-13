@@ -189,11 +189,13 @@ type SlideForm = {
   ctaText: string;
   ctaTextHe: string;
   category: string;
+  textAlign: "right" | "center" | "left";
 };
 
 const emptySlide: SlideForm = {
   id: null, image: "", title: "", titleHe: "", subtitle: "", subtitleHe: "",
   promoText: "", promoTextHe: "", promoColor: "#dc2626", ctaText: "", ctaTextHe: "", category: "",
+  textAlign: "right",
 };
 
 const PROMO_COLORS = [
@@ -525,6 +527,7 @@ export default function AdminPanel({ onClose }: Props) {
       ctaText: slideForm.ctaText.trim() || null,
       ctaTextHe: slideForm.ctaTextHe.trim() || null,
       category: slideForm.category || null,
+      textAlign: slideForm.textAlign,
     };
     const opts = {
       onSuccess: () => { invalidateSlides(); setSlideForm(null); },
@@ -1355,6 +1358,7 @@ export default function AdminPanel({ onClose }: Props) {
                                 ctaText: s.ctaText ?? "",
                                 ctaTextHe: s.ctaTextHe ?? "",
                                 category: s.category ?? "",
+                                textAlign: (s.textAlign as "right" | "center" | "left") ?? "right",
                               });
                             }}
                             className="p-2 rounded-lg text-foreground/40 hover:text-primary hover:bg-primary/5 transition-colors shrink-0"
@@ -1527,6 +1531,33 @@ export default function AdminPanel({ onClose }: Props) {
                         <option value="الكل">كل المنتجات</option>
                         {(cats ?? []).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Text alignment */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-2 uppercase tracking-widest">موضع النص</label>
+                    <div className="flex gap-2">
+                      {([
+                        { value: "right",  label: "يمين", icon: "⇤" },
+                        { value: "center", label: "وسط",  icon: "⇔" },
+                        { value: "left",   label: "يسار", icon: "⇥" },
+                      ] as const).map(opt => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setSlideForm(f => f ? { ...f, textAlign: opt.value } : f)}
+                          className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-all ${
+                            slideForm.textAlign === opt.value
+                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                              : "border-border text-foreground/60 hover:border-primary/40 hover:text-primary"
+                          }`}
+                          data-testid={`btn-align-${opt.value}`}
+                        >
+                          <span className="block text-base leading-none mb-0.5">{opt.icon}</span>
+                          <span className="text-xs">{opt.label}</span>
+                        </button>
+                      ))}
                     </div>
                   </div>
 

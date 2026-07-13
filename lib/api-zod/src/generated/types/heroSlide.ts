@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { HeroSlideTextAlign } from './heroSlideTextAlign';
 
 export interface HeroSlide {
   id: number;
@@ -28,5 +29,6 @@ export interface HeroSlide {
   ctaTextHe: string | null;
   /** @nullable */
   category: string | null;
+  textAlign: HeroSlideTextAlign;
   sortOrder: number;
 }

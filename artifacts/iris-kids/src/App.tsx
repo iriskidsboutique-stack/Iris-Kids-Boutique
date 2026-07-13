@@ -37,6 +37,7 @@ type Slide = {
   promoText?: string | null;
   promoTextHe?: string | null;
   promoColor?: string | null;
+  textAlign?: string | null;
 };
 
 const defaultHeroSlides: Slide[] = [
@@ -394,6 +395,7 @@ function AppInner() {
           promoText: s.promoText,
           promoTextHe: s.promoTextHe,
           promoColor: s.promoColor,
+          textAlign: s.textAlign,
         }))
       : defaultHeroSlides;
 
@@ -736,8 +738,14 @@ function AppInner() {
             {/* Bottom text-contrast gradient — only bottom half where text sits */}
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 via-black/8 to-transparent" />
 
-            {/* Text — bottom right (RTL start) */}
-            <div className="absolute bottom-0 right-0 px-8 md:px-14 pb-14 md:pb-20 max-w-lg text-right">
+            {/* Text — position determined by textAlign */}
+            <div className={`absolute bottom-0 pb-14 md:pb-20 max-w-lg px-8 md:px-14 ${
+              currentSlide.textAlign === "center"
+                ? "left-1/2 -translate-x-1/2 text-center items-center"
+                : currentSlide.textAlign === "left"
+                  ? "left-0 text-left"
+                  : "right-0 text-right"
+            }`}>
               {loc(lang, currentSlide.promoText, currentSlide.promoTextHe) && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}

@@ -632,6 +632,9 @@ components:
           type: ["string", "null"]
         category:
           type: ["string", "null"]
+        textAlign:
+          type: string
+          enum: ["right", "center", "left"]
         sortOrder:
           type: integer
       required:
@@ -647,6 +650,7 @@ components:
         - ctaText
         - ctaTextHe
         - category
+        - textAlign
         - sortOrder
     HeroSlideInput:
       type: object
@@ -675,6 +679,9 @@ components:
           type: ["string", "null"]
         category:
           type: ["string", "null"]
+        textAlign:
+          type: string
+          enum: ["right", "center", "left"]
         sortOrder:
           type: integer
       required:

@@ -221,6 +221,7 @@ export const ListHeroSlidesResponseItem = zod.object({
   "ctaText": zod.string().nullable(),
   "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
+  "textAlign": zod.enum(['right', 'center', 'left']),
   "sortOrder": zod.number()
 })
 export const ListHeroSlidesResponse = zod.array(ListHeroSlidesResponseItem)
@@ -245,6 +246,7 @@ export const CreateHeroSlideBody = zod.object({
   "ctaText": zod.string().nullish(),
   "ctaTextHe": zod.string().nullish(),
   "category": zod.string().nullish(),
+  "textAlign": zod.enum(['right', 'center', 'left']).optional(),
   "sortOrder": zod.number().optional()
 })
 
@@ -261,6 +263,7 @@ export const CreateHeroSlideResponse = zod.object({
   "ctaText": zod.string().nullable(),
   "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
+  "textAlign": zod.enum(['right', 'center', 'left']),
   "sortOrder": zod.number()
 })
 
@@ -300,6 +303,7 @@ export const UpdateHeroSlideBody = zod.object({
   "ctaText": zod.string().nullish(),
   "ctaTextHe": zod.string().nullish(),
   "category": zod.string().nullish(),
+  "textAlign": zod.enum(['right', 'center', 'left']).optional(),
   "sortOrder": zod.number().optional()
 })
 
@@ -316,6 +320,7 @@ export const UpdateHeroSlideResponse = zod.object({
   "ctaText": zod.string().nullable(),
   "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
+  "textAlign": zod.enum(['right', 'center', 'left']),
   "sortOrder": zod.number()
 })
 

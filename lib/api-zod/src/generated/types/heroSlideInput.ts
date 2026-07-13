@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { HeroSlideInputTextAlign } from './heroSlideInputTextAlign';
 
 export interface HeroSlideInput {
   /** @minLength 1 */
@@ -29,5 +30,6 @@ export interface HeroSlideInput {
   ctaTextHe?: string | null;
   /** @nullable */
   category?: string | null;
+  textAlign?: HeroSlideInputTextAlign;
   sortOrder?: number;
 }

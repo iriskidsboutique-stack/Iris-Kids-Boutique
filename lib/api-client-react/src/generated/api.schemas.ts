@@ -106,6 +106,15 @@ export interface ProductUpdate {
   cardImage?: string | null;
 }
 
+export type HeroSlideTextAlign = typeof HeroSlideTextAlign[keyof typeof HeroSlideTextAlign];
+
+
+export const HeroSlideTextAlign = {
+  right: 'right',
+  center: 'center',
+  left: 'left',
+} as const;
+
 export interface HeroSlide {
   id: number;
   image: string;
@@ -128,8 +137,18 @@ export interface HeroSlide {
   ctaTextHe: string | null;
   /** @nullable */
   category: string | null;
+  textAlign: HeroSlideTextAlign;
   sortOrder: number;
 }
+
+export type HeroSlideInputTextAlign = typeof HeroSlideInputTextAlign[keyof typeof HeroSlideInputTextAlign];
+
+
+export const HeroSlideInputTextAlign = {
+  right: 'right',
+  center: 'center',
+  left: 'left',
+} as const;
 
 export interface HeroSlideInput {
   /** @minLength 1 */
@@ -154,6 +173,7 @@ export interface HeroSlideInput {
   ctaTextHe?: string | null;
   /** @nullable */
   category?: string | null;
+  textAlign?: HeroSlideInputTextAlign;
   sortOrder?: number;
 }
 
