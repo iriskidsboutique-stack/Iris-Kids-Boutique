@@ -157,17 +157,18 @@ function NavDrawer({ links, onClose, onSelect }: {
               key={link.label}
               initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.05 + i * 0.05 }}
+              whileTap={{ scale: 0.97, backgroundColor: "hsl(var(--muted))" }}
               onClick={() => {
                 onSelect(link.cat);
                 onClose();
               }}
-              className="w-full flex items-center justify-end gap-3 px-6 py-4 text-right border-b border-border/20 hover:bg-muted/50 transition-colors group"
+              className="w-full flex items-center justify-end gap-3 px-6 py-4 text-right border-b border-border/20"
               data-testid={`drawer-link-${link.cat}`}
             >
-              <span className="text-xl font-serif text-primary group-hover:text-secondary transition-colors">
+              <span className="text-xl font-serif text-primary">
                 {link.label}
               </span>
-              <ChevronLeft className="w-4 h-4 text-foreground/25 group-hover:text-secondary transition-colors" />
+              <ChevronLeft className="w-4 h-4 text-foreground/25" />
             </motion.button>
           ))}
         </nav>
@@ -792,8 +793,9 @@ function AppInner() {
               {currentSlide.cat && (
                 <motion.button
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
+                  whileTap={{ scale: 0.95, opacity: 0.85 }}
                   onClick={() => scrollToProducts(currentSlide.cat!)}
-                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base transition-all hover:-translate-y-0.5 active:scale-95 active:opacity-80 shadow-lg hover:bg-white/10 backdrop-blur-sm"
+                  className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base shadow-lg backdrop-blur-sm"
                   style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
                   data-testid={`hero-cta-${safeHeroIndex}`}
                 >
@@ -852,15 +854,16 @@ function AppInner() {
               key={card.label}
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => scrollToProducts(card.cat)}
-              className="relative aspect-[2/3] rounded-2xl overflow-hidden group cursor-pointer shadow-md hover:shadow-2xl active:scale-95 transition-all duration-300"
+              className="relative aspect-[2/3] rounded-2xl overflow-hidden cursor-pointer shadow-md"
               data-testid={`cat-card-${i}`}
             >
               {/* Full-bleed cover photo */}
               <img
                 src={card.img}
                 alt={card.label}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: card.pos }}
                 draggable={false}
               />
@@ -987,7 +990,8 @@ function AppInner() {
                     key={prod.id}
                     initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: idx * 0.05 }}
-                    className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all group cursor-pointer"
+                    whileTap={{ scale: 0.97 }}
+                    className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm cursor-pointer"
                     data-testid={`product-${prod.id}`}
                     onClick={() => setSelectedProduct(prod)}
                   >
@@ -997,12 +1001,12 @@ function AppInner() {
                         <img
                           src={prod.cardImage ?? prod.images![0]}
                           alt={productName(prod, lang)}
-                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="absolute inset-0 w-full h-full object-cover"
                           style={{ objectPosition: prod.imagePosition ?? "50% 50%" }}
                         />
                       ) : (
                         <div
-                          className="absolute inset-0 group-hover:scale-105 transition-transform duration-500"
+                          className="absolute inset-0"
                           style={{
                             backgroundImage: `url(${prod.img})`,
                             backgroundSize: "300% 400%",
@@ -1028,12 +1032,6 @@ function AppInner() {
                           {inCart.qty}
                         </span>
                       )}
-                      {/* "View details" hint overlay */}
-                      <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors duration-300 flex items-center justify-center">
-                        <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-primary text-xs font-semibold px-3 py-1.5 rounded-full shadow">
-                          {t("viewDetails")}
-                        </span>
-                      </div>
                     </div>
 
                     {/* Info */}
