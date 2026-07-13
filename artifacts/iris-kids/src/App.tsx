@@ -153,23 +153,21 @@ function NavDrawer({ links, onClose, onSelect }: {
         {/* category links */}
         <nav className="flex-1 overflow-y-auto py-3">
           {drawerLinks.map((link, i) => (
-            <motion.button
+            <button
               key={link.label}
-              initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.05 + i * 0.05 }}
-              whileTap={{ scale: 0.97, backgroundColor: "hsl(var(--muted))" }}
+              type="button"
               onClick={() => {
                 onSelect(link.cat);
                 onClose();
               }}
-              className="w-full flex items-center justify-end gap-3 px-6 py-4 text-right border-b border-border/20"
+              className="w-full flex items-center justify-end gap-3 px-6 py-4 text-right border-b border-border/20 active:bg-muted transition-colors"
               data-testid={`drawer-link-${link.cat}`}
             >
               <span className="text-xl font-serif text-primary">
                 {link.label}
               </span>
               <ChevronLeft className="w-4 h-4 text-foreground/25" />
-            </motion.button>
+            </button>
           ))}
         </nav>
 
@@ -793,7 +791,7 @@ function AppInner() {
               {currentSlide.cat && (
                 <motion.button
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 }}
-                  whileTap={{ scale: 0.95, opacity: 0.85 }}
+                  
                   onClick={() => scrollToProducts(currentSlide.cat!)}
                   className="text-white px-8 py-3 rounded-full font-semibold text-sm md:text-base shadow-lg backdrop-blur-sm"
                   style={{ border: "1.5px solid hsl(38 52% 60%)", color: "hsl(38 72% 85%)" }}
@@ -850,43 +848,47 @@ function AppInner() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           {categoryCards.map((card, i) => (
-            <motion.button
+            <motion.div
               key={card.label}
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.08 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => scrollToProducts(card.cat)}
-              className="relative aspect-[2/3] rounded-2xl overflow-hidden cursor-pointer shadow-md"
-              data-testid={`cat-card-${i}`}
+              className="relative aspect-[2/3] rounded-2xl overflow-hidden shadow-md"
             >
-              {/* Full-bleed cover photo */}
-              <img
-                src={card.img}
-                alt={card.label}
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: card.pos }}
-                draggable={false}
-              />
-              {/* Rich bottom gradient for text legibility */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-              {/* Text block — bottom right, RTL */}
-              <div className="absolute bottom-0 inset-x-0 px-3 py-4 text-right">
-                {card.sub && (
-                  <div className="inline-flex flex-col items-end mb-1.5">
-                    <p className="text-white/65 text-[9px] uppercase tracking-[0.28em] font-sans leading-none">
-                      {card.sub}
-                    </p>
-                    <span className="block h-px w-full mt-1 opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
-                  </div>
-                )}
-                <p
-                  className={`text-white font-bold leading-snug drop-shadow-md ${card.label.length > 12 ? "text-lg md:text-xl" : "text-xl md:text-2xl"}`}
-                  style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
-                >
-                  {card.label}
-                </p>
-              </div>
-            </motion.button>
+              <button
+                type="button"
+                onClick={() => scrollToProducts(card.cat)}
+                className="absolute inset-0 w-full h-full active:opacity-75 transition-opacity"
+                data-testid={`cat-card-${i}`}
+              >
+                {/* Full-bleed cover photo */}
+                <img
+                  src={card.img}
+                  alt={card.label}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  style={{ objectPosition: card.pos }}
+                  draggable={false}
+                />
+                {/* Rich bottom gradient for text legibility */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                {/* Text block — bottom right, RTL */}
+                <div className="absolute bottom-0 inset-x-0 px-3 py-4 text-right">
+                  {card.sub && (
+                    <div className="inline-flex flex-col items-end mb-1.5">
+                      <p className="text-white/65 text-[9px] uppercase tracking-[0.28em] font-sans leading-none">
+                        {card.sub}
+                      </p>
+                      <span className="block h-px w-full mt-1 opacity-80" style={{ backgroundColor: "hsl(38 52% 60%)" }} />
+                    </div>
+                  )}
+                  <p
+                    className={`text-white font-bold leading-snug drop-shadow-md ${card.label.length > 12 ? "text-lg md:text-xl" : "text-xl md:text-2xl"}`}
+                    style={{ fontFamily: "var(--app-font-arabic-display)", textWrap: "balance" as React.CSSProperties["textWrap"] }}
+                  >
+                    {card.label}
+                  </p>
+                </div>
+              </button>
+            </motion.div>
           ))}
         </div>
       </section>
@@ -990,7 +992,7 @@ function AppInner() {
                     key={prod.id}
                     initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: idx * 0.05 }}
-                    whileTap={{ scale: 0.97 }}
+                    
                     className="bg-card rounded-2xl overflow-hidden border border-border/40 shadow-sm cursor-pointer"
                     data-testid={`product-${prod.id}`}
                     onClick={() => setSelectedProduct(prod)}
