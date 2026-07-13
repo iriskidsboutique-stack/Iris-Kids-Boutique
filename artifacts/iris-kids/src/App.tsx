@@ -365,7 +365,7 @@ function AppInner() {
     imageZoom: p.imageZoom,
     cardImage: p.cardImage,
   }));
-  const [activeNav, setActiveNav]     = useState("الكل");
+  const [activeNav, setActiveNav]     = useState<string | null>(null);
   const [heroSlide, setHeroSlide]     = useState(0);
   const [heroTimerKey, setHeroTimerKey] = useState(0);
   const [announcement, setAnnouncement] = useState(0);
@@ -498,7 +498,7 @@ function AppInner() {
   const displayProducts = query
     ? allProducts.filter(p =>
         normalizeArabic(`${p.name} ${p.nameHe ?? ""} ${p.category} ${p.description ?? ""} ${p.tag ?? ""}`).includes(query))
-    : (activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav));
+    : (activeNav === null || activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav));
 
   const scrollToProducts = (cat: string) => {
     if (cat === "home") {
@@ -607,7 +607,7 @@ function AppInner() {
 
           {/* CENTER: Brand — absolutely centered so it's never affected by side icon counts */}
           <button
-            onClick={() => { setActiveNav("الكل"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            onClick={() => { setActiveNav(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center leading-none pointer-events-auto"
           >
             <span
@@ -889,20 +889,20 @@ function AppInner() {
       </section>
 
       {/* ── 5. PRODUCT GRID + SIDEBAR ───────────── */}
-      <section id="products" className="py-10 px-4 md:px-8 max-w-screen-xl mx-auto">
+      {(activeNav !== null || !!searchQuery) && <section id="products" className="py-10 px-4 md:px-8 max-w-screen-xl mx-auto">
 
         {/* Section heading */}
         <div className="flex items-end justify-between mb-8">
           <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <h2 className="font-serif text-2xl md:text-3xl text-primary font-semibold">
-              {searchQuery ? t("searchResults") : activeNav === "الكل" ? t("allProducts") : catLabel(activeNav)}
+              {searchQuery ? t("searchResults") : (activeNav === "الكل" || activeNav === null) ? t("allProducts") : catLabel(activeNav)}
             </h2>
             <div className="flex items-center gap-2 mt-1">
               <div className="h-0.5 w-12 bg-secondary/60 rounded-full" />
               <span className="text-xs text-foreground/40 font-sans">{isProductsPending ? "…" : isProductsError ? "—" : `${displayProducts.length} ${t("productCount")}`}</span>
             </div>
           </motion.div>
-          {activeNav !== "الكل" && (
+          {activeNav !== null && activeNav !== "الكل" && (
             <button onClick={() => setActiveNav("الكل")} className="text-xs text-secondary hover:text-secondary/80 font-medium underline underline-offset-2">
               {t("showAll")}
             </button>
@@ -1083,7 +1083,7 @@ function AppInner() {
         </AnimatePresence>
           </div> {/* end product grid div */}
         </div> {/* end flex sidebar+grid */}
-      </section>
+      </section>}
 
       {/* ── 6. WHATSAPP CTA ─────────────────────── */}
       <section className="my-10 mx-4 md:mx-8 max-w-screen-xl lg:mx-auto">
