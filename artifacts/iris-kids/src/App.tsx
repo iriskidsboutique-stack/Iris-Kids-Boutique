@@ -377,23 +377,25 @@ function AppInner() {
 
   const allProducts = customProducts;
 
-  const heroSlides: Slide[] = (apiSlides && apiSlides.length > 0)
-    ? apiSlides.map(s => ({
-        img: s.image,
-        pos: "50% 50%",
-        overlay: "from-primary/15 via-primary/5 to-transparent",
-        title: s.title,
-        titleHe: s.titleHe,
-        subtitle: s.subtitle,
-        subtitleHe: s.subtitleHe,
-        cta: s.ctaText,
-        ctaHe: s.ctaTextHe,
-        cat: s.category,
-        promoText: s.promoText,
-        promoTextHe: s.promoTextHe,
-        promoColor: s.promoColor,
-      }))
-    : defaultHeroSlides;
+  const heroSlides: Slide[] = isHeroLoading
+    ? []   // show dark bg only while fetching — no default-slide flash
+    : (apiSlides && apiSlides.length > 0)
+      ? apiSlides.map(s => ({
+          img: s.image,
+          pos: "50% 50%",
+          overlay: "from-primary/15 via-primary/5 to-transparent",
+          title: s.title,
+          titleHe: s.titleHe,
+          subtitle: s.subtitle,
+          subtitleHe: s.subtitleHe,
+          cta: s.ctaText,
+          ctaHe: s.ctaTextHe,
+          cat: s.category,
+          promoText: s.promoText,
+          promoTextHe: s.promoTextHe,
+          promoColor: s.promoColor,
+        }))
+      : defaultHeroSlides;
 
   const categories = apiCategories ?? [];
   const catLabel = (name: string) => {
@@ -421,8 +423,8 @@ function AppInner() {
     };
   });
 
-  const safeHeroIndex = heroSlide % heroSlides.length;
-  const currentSlide = heroSlides[safeHeroIndex]!;
+  const safeHeroIndex = heroSlides.length > 0 ? heroSlide % heroSlides.length : 0;
+  const currentSlide = heroSlides[safeHeroIndex];
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 50);
@@ -709,7 +711,7 @@ function AppInner() {
         }}
         onPointerLeave={e => { if (e.pointerType !== "touch") heroDragStart.current = null; }}
       >
-        <AnimatePresence mode="sync">
+        {currentSlide && <AnimatePresence mode="sync">
           <motion.div
             key={`${apiSlides ? "api" : "def"}-${safeHeroIndex}`}
             initial={{ opacity: 0 }}
@@ -796,40 +798,44 @@ function AppInner() {
               )}
             </div>
           </motion.div>
-        </AnimatePresence>
+        </AnimatePresence>}
 
-        {/* Arrows */}
-        <button
-          onClick={() => goToSlide((safeHeroIndex - 1 + heroSlides.length) % heroSlides.length)}
-          className="absolute right-3 md:right-5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-white"
-          data-testid="btn-hero-prev"
-        >
-          <ChevronRight className="w-5 h-5 text-primary" />
-        </button>
-        <button
-          onClick={() => goToSlide((safeHeroIndex + 1) % heroSlides.length)}
-          className="absolute left-3 md:left-5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-white"
-          data-testid="btn-hero-next"
-        >
-          <ChevronLeft className="w-5 h-5 text-primary" />
-        </button>
+        {/* Arrows — only when slides exist */}
+        {heroSlides.length > 1 && <>
+          <button
+            onClick={() => goToSlide((safeHeroIndex - 1 + heroSlides.length) % heroSlides.length)}
+            className="absolute right-3 md:right-5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-white"
+            data-testid="btn-hero-prev"
+          >
+            <ChevronRight className="w-5 h-5 text-primary" />
+          </button>
+          <button
+            onClick={() => goToSlide((safeHeroIndex + 1) % heroSlides.length)}
+            className="absolute left-3 md:left-5 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-white"
+            data-testid="btn-hero-next"
+          >
+            <ChevronLeft className="w-5 h-5 text-primary" />
+          </button>
+        </>}
 
         {/* Dots — visible round indicators */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5">
-          {heroSlides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goToSlide(i)}
-              aria-label={`${t("slideAria")} ${i + 1}`}
-              className={`rounded-full transition-all duration-400 ${
-                safeHeroIndex === i
-                  ? "w-3 h-3 bg-white shadow"
-                  : "w-2.5 h-2.5 bg-white/40 border border-white/50 hover:bg-white/65"
-              }`}
-              data-testid={`hero-dot-${i}`}
-            />
-          ))}
-        </div>
+        {heroSlides.length > 0 && (
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5">
+            {heroSlides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goToSlide(i)}
+                aria-label={`${t("slideAria")} ${i + 1}`}
+                className={`rounded-full transition-all duration-400 ${
+                  safeHeroIndex === i
+                    ? "w-3 h-3 bg-white shadow"
+                    : "w-2.5 h-2.5 bg-white/40 border border-white/50 hover:bg-white/65"
+                }`}
+                data-testid={`hero-dot-${i}`}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ── 4. CATEGORY CARDS ───────────────────── */}
