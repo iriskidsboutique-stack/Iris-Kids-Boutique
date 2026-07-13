@@ -680,7 +680,7 @@ function AppInner() {
 
       {/* ── 3. HERO CAROUSEL ────────────────────── */}
       <section
-        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none"
+        className="relative w-full h-[62vh] md:h-[80vh] overflow-hidden group select-none bg-slate-900"
         style={{ touchAction: "pan-y" }}
         data-testid="hero"
         onTouchStart={e => { heroDragStart.current = e.touches[0]!.clientX; }}
@@ -711,7 +711,7 @@ function AppInner() {
       >
         <AnimatePresence mode="sync">
           <motion.div
-            key={safeHeroIndex}
+            key={`${apiSlides ? "api" : "def"}-${safeHeroIndex}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -725,6 +725,7 @@ function AppInner() {
               className="absolute inset-0 w-full h-full object-cover"
               style={{ objectPosition: currentSlide.pos }}
               draggable={false}
+              fetchPriority="high"
             />
 
             {/* Side gradient overlay (navy) — very subtle, right side only */}
