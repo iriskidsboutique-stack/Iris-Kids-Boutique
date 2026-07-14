@@ -885,7 +885,14 @@ function AppInner() {
             >
               <button
                 type="button"
-                onTouchEnd={(e) => { e.preventDefault(); scrollToProducts(card.cat); }}
+                onTouchStart={(e) => { (e.currentTarget as HTMLButtonElement).dataset.touchY = String(e.touches[0]!.clientY); (e.currentTarget as HTMLButtonElement).dataset.touchX = String(e.touches[0]!.clientX); }}
+                onTouchEnd={(e) => {
+                  const startY = Number((e.currentTarget as HTMLButtonElement).dataset.touchY ?? 0);
+                  const startX = Number((e.currentTarget as HTMLButtonElement).dataset.touchX ?? 0);
+                  const dy = Math.abs(e.changedTouches[0]!.clientY - startY);
+                  const dx = Math.abs(e.changedTouches[0]!.clientX - startX);
+                  if (dy < 10 && dx < 10) { e.preventDefault(); scrollToProducts(card.cat); }
+                }}
                 onClick={() => scrollToProducts(card.cat)}
                 className="absolute inset-0 w-full h-full active:opacity-75 transition-opacity"
                 style={{ pointerEvents: "auto" }}
