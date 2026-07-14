@@ -107,16 +107,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
                 data-testid="modal-main-image"
               />
             ) : (
-              <div
-                className="absolute inset-0 w-full h-full"
-                style={{
-                  backgroundImage: `url(${product.img})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: product.imagePosition ?? "50% 50%",
-                  transform: `scale(${product.imageZoom ?? 1})`,
-                  transformOrigin: product.imagePosition ?? "50% 50%",
-                }}
-              />
+              <div className="absolute inset-0 w-full h-full" style={{ backgroundColor: "hsl(40 30% 99%)" }} />
             )}
             {product.discountPercent ? (
               <span

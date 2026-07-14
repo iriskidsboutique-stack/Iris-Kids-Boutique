@@ -433,7 +433,7 @@ function AppInner() {
         titleFont: s.titleFont,
         textRows: s.textRows ? (() => { try { return JSON.parse(s.textRows); } catch { return null; } })() : null,
       }))
-    : defaultHeroSlides;
+    : []; // no hardcoded fallback images — show solid bg while real slides load
 
   const categories = apiCategories ?? [];
   const catLabel = (name: string) => {
@@ -450,8 +450,7 @@ function AppInner() {
   }, {});
 
   const categoryCards = categories.map((c, i) => {
-    const staticFallback = fallbackCardImages[i % fallbackCardImages.length]!;
-    const autoImg = c.image ?? catFirstImg[c.name] ?? staticFallback.img;
+    const autoImg = c.image ?? catFirstImg[c.name] ?? null;
     return {
       label: catLabel(c.name),
       sub: c.nameEn ?? "",
@@ -935,14 +934,17 @@ function AppInner() {
                 style={{ pointerEvents: "auto" }}
                 data-testid={`cat-card-${i}`}
               >
-                {/* Full-bleed cover photo */}
-                <img
-                  src={card.img}
-                  alt={card.label}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  style={{ objectPosition: card.pos }}
-                  draggable={false}
-                />
+                {/* Full-bleed cover photo (solid fallback when no image) */}
+                {card.img
+                  ? <img
+                      src={card.img}
+                      alt={card.label}
+                      className="absolute inset-0 w-full h-full object-cover"
+                      style={{ objectPosition: card.pos }}
+                      draggable={false}
+                    />
+                  : <div className="absolute inset-0" style={{ backgroundColor: "hsl(40 30% 97%)" }} />
+                }
                 {/* Rich bottom gradient for text legibility */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
                 {/* Text block — bottom right, RTL */}
