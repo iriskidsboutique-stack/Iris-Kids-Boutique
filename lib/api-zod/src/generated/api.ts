@@ -58,7 +58,8 @@ export const ListProductsResponseItem = zod.object({
   "imageZoom": zod.number().min(listProductsResponseImageZoomMin).max(listProductsResponseImageZoomMax).nullable(),
   "cardImage": zod.string().nullable(),
   "colors": zod.string().nullable().describe('JSON-encoded array of color options [{name,nameHe?,hex}]'),
-  "types": zod.string().nullable().describe('JSON-encoded array of type options [{name,nameHe?}]')
+  "types": zod.string().nullable().describe('JSON-encoded array of type options [{name,nameHe?}]'),
+  "sku": zod.string().nullish().describe('Unique product code for quick lookup')
 })
 export const ListProductsResponse = zod.array(ListProductsResponseItem)
 
@@ -97,7 +98,8 @@ export const CreateProductBody = zod.object({
   "imageZoom": zod.number().min(createProductBodyImageZoomMin).max(createProductBodyImageZoomMax).nullish(),
   "cardImage": zod.string().nullish(),
   "colors": zod.string().nullish(),
-  "types": zod.string().nullish()
+  "types": zod.string().nullish(),
+  "sku": zod.string().nullish()
 })
 
 export const createProductResponseImageZoomMin = 0.5;
@@ -122,7 +124,8 @@ export const CreateProductResponse = zod.object({
   "imageZoom": zod.number().min(createProductResponseImageZoomMin).max(createProductResponseImageZoomMax).nullable(),
   "cardImage": zod.string().nullable(),
   "colors": zod.string().nullable().describe('JSON-encoded array of color options [{name,nameHe?,hex}]'),
-  "types": zod.string().nullable().describe('JSON-encoded array of type options [{name,nameHe?}]')
+  "types": zod.string().nullable().describe('JSON-encoded array of type options [{name,nameHe?}]'),
+  "sku": zod.string().nullish().describe('Unique product code for quick lookup')
 })
 
 
@@ -160,7 +163,8 @@ export const UpdateProductBody = zod.object({
   "imageZoom": zod.number().min(updateProductBodyImageZoomMin).max(updateProductBodyImageZoomMax).nullish(),
   "cardImage": zod.string().nullish(),
   "colors": zod.string().nullish(),
-  "types": zod.string().nullish()
+  "types": zod.string().nullish(),
+  "sku": zod.string().nullish()
 })
 
 export const updateProductResponseImageZoomMin = 0.5;
@@ -185,7 +189,8 @@ export const UpdateProductResponse = zod.object({
   "imageZoom": zod.number().min(updateProductResponseImageZoomMin).max(updateProductResponseImageZoomMax).nullable(),
   "cardImage": zod.string().nullable(),
   "colors": zod.string().nullable().describe('JSON-encoded array of color options [{name,nameHe?,hex}]'),
-  "types": zod.string().nullable().describe('JSON-encoded array of type options [{name,nameHe?}]')
+  "types": zod.string().nullable().describe('JSON-encoded array of type options [{name,nameHe?}]'),
+  "sku": zod.string().nullish().describe('Unique product code for quick lookup')
 })
 
 

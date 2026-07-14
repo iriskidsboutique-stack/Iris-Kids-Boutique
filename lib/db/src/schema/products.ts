@@ -20,6 +20,7 @@ export const productsTable = pgTable("products", {
   cardImage: text("card_image"),
   colors: text("colors"),
   types: text("types"),
+  sku: text("sku").unique(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

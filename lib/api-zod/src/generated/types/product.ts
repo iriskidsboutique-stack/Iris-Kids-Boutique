@@ -44,4 +44,9 @@ export interface Product {
      * @nullable
      */
   types: string | null;
+  /**
+     * Unique product code for quick lookup
+     * @nullable
+     */
+  sku?: string | null;
 }

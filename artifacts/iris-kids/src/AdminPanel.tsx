@@ -113,6 +113,7 @@ type FormState = {
   cardImage: string;
   colors: ProductColor[];
   types: ProductType[];
+  sku: string;
 };
 
 const emptyForm: FormState = {
@@ -124,6 +125,7 @@ const emptyForm: FormState = {
   cardImage: "",
   colors: [],
   types: [],
+  sku: "",
 };
 
 /** Interactive focus-point picker for the main product image */
@@ -805,6 +807,7 @@ export default function AdminPanel({ onClose }: Props) {
           cardImage: form.cardImage || null,
           colors: form.colors.length ? JSON.stringify(form.colors) : null,
           types: form.types.length ? JSON.stringify(form.types) : null,
+          sku: form.sku.trim() || null,
         },
       },
       {
@@ -821,7 +824,7 @@ export default function AdminPanel({ onClose }: Props) {
     );
   };
 
-  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; imageZoom?: number | null; cardImage?: string | null; colors?: string | null; types?: string | null }) => {
+  const startEdit = (prod: { id: number; name: string; nameHe: string | null; category: string; price: number; tag: string | null; description: string | null; sizes: string[]; soldOutSizes: string[]; images: string[]; discountPercent: number | null; discountColor: string | null; imagePosition?: string | null; imageZoom?: number | null; cardImage?: string | null; colors?: string | null; types?: string | null; sku?: string | null }) => {
     setEditingProductId(prod.id);
     setSizeInput("");
     setDescChipInput("");
@@ -849,6 +852,7 @@ export default function AdminPanel({ onClose }: Props) {
       cardImage: prod.cardImage ?? "",
       colors: parseJsonField<ProductColor>(prod.colors),
       types: parseJsonField<ProductType>(prod.types),
+      sku: prod.sku ?? "",
     });
     setView("edit");
   };
@@ -877,6 +881,7 @@ export default function AdminPanel({ onClose }: Props) {
           cardImage: form.cardImage || null,
           colors: form.colors.length ? JSON.stringify(form.colors) : null,
           types: form.types.length ? JSON.stringify(form.types) : null,
+          sku: form.sku.trim() || null,
         },
       },
       {
@@ -1213,6 +1218,25 @@ export default function AdminPanel({ onClose }: Props) {
                       />
                     </div>
                   )}
+
+                  {/* SKU */}
+                  <div>
+                    <label className="block text-xs font-semibold text-foreground/50 mb-1.5 uppercase tracking-widest">كود المنتج (SKU)</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text" placeholder="مثال: IK-001"
+                        value={form.sku} onChange={e => setForm(f => ({ ...f, sku: e.target.value.toUpperCase() }))}
+                        className="flex-1 border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card font-mono tracking-wider"
+                        data-testid="input-product-sku"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setForm(f => ({ ...f, sku: f.sku || `IK-${String(Date.now()).slice(-4)}` }))}
+                        className="shrink-0 px-3 h-[46px] rounded-xl border border-border text-xs text-foreground/50 hover:border-primary/40 hover:text-primary transition-colors"
+                      >توليد</button>
+                    </div>
+                    <p className="text-[10px] text-foreground/30 mt-1">كود فريد لكل منتج — يُستخدم للبحث السريع والطلبات</p>
+                  </div>
 
                   {/* Name */}
                   <div>

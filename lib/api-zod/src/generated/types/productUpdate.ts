@@ -44,4 +44,6 @@ export interface ProductUpdate {
   colors?: string | null;
   /** @nullable */
   types?: string | null;
+  /** @nullable */
+  sku?: string | null;
 }

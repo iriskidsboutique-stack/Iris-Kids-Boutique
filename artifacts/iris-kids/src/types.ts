@@ -23,6 +23,7 @@ export type Product = {
   cardImage?: string | null;
   colors?: ProductColor[] | null;
   types?: ProductType[] | null;
+  sku?: string | null;
 };
 
 export const effectivePrice = (p: { price: number; discountPercent?: number | null }) =>

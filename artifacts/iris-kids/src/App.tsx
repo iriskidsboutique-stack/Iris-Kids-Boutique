@@ -84,7 +84,7 @@ const fallbackCardImages = [
 /* ─── helpers ────────────────────────────────── */
 function buildWAMessage(cart: CartItem[], t: (k: TKey) => string, lang: string) {
   const lines = cart.map(i =>
-    `• ${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""}${i.selectedColor ? ` / ${i.selectedColor}` : ""}${i.selectedType ? ` / ${i.selectedType}` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
+    `• ${i.sku ? `[${i.sku}] ` : ""}${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""}${i.selectedColor ? ` / ${i.selectedColor}` : ""}${i.selectedType ? ` / ${i.selectedType}` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
   );
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const msg   = [
@@ -371,6 +371,7 @@ function AppInner() {
     cardImage: p.cardImage,
     colors: p.colors ? (() => { try { return JSON.parse(p.colors!); } catch { return null; } })() : null,
     types: p.types ? (() => { try { return JSON.parse(p.types!); } catch { return null; } })() : null,
+    sku: p.sku ?? null,
   }));
   const [activeNav, setActiveNav]     = useState<string | null>(null);
   const shouldScrollToProducts        = useRef(false);
@@ -511,7 +512,7 @@ function AppInner() {
   const query = normalizeArabic(searchQuery.trim());
   const displayProducts = query
     ? allProducts.filter(p =>
-        normalizeArabic(`${p.name} ${p.nameHe ?? ""} ${p.category} ${p.description ?? ""} ${p.tag ?? ""}`).includes(query))
+        normalizeArabic(`${p.name} ${p.nameHe ?? ""} ${p.category} ${p.description ?? ""} ${p.tag ?? ""} ${p.sku ?? ""}`).includes(query))
     : (activeNav === null || activeNav === "الكل" ? allProducts : allProducts.filter(p => p.category === activeNav));
 
   const scrollToProducts = (cat: string) => {

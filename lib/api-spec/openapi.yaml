@@ -534,6 +534,9 @@ components:
         types:
           type: ["string", "null"]
           description: JSON-encoded array of type options [{name,nameHe?}]
+        sku:
+          type: ["string", "null"]
+          description: Unique product code for quick lookup
       required:
         - id
         - name
@@ -616,6 +619,8 @@ components:
         colors:
           type: ["string", "null"]
         types:
+          type: ["string", "null"]
+        sku:
           type: ["string", "null"]
     HeroSlide:
       type: object
@@ -807,6 +812,8 @@ components:
         colors:
           type: ["string", "null"]
         types:
+          type: ["string", "null"]
+        sku:
           type: ["string", "null"]
       required:
         - name

@@ -50,4 +50,6 @@ export interface ProductInput {
   colors?: string | null;
   /** @nullable */
   types?: string | null;
+  /** @nullable */
+  sku?: string | null;
 }

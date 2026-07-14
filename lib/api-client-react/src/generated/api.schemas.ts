@@ -65,6 +65,11 @@ export interface Product {
      * @nullable
      */
   types: string | null;
+  /**
+     * Unique product code for quick lookup
+     * @nullable
+     */
+  sku?: string | null;
 }
 
 export interface ExtendImageBody {
@@ -118,6 +123,8 @@ export interface ProductUpdate {
   colors?: string | null;
   /** @nullable */
   types?: string | null;
+  /** @nullable */
+  sku?: string | null;
 }
 
 export type HeroSlideTextAlign = typeof HeroSlideTextAlign[keyof typeof HeroSlideTextAlign];
@@ -311,5 +318,7 @@ export interface ProductInput {
   colors?: string | null;
   /** @nullable */
   types?: string | null;
+  /** @nullable */
+  sku?: string | null;
 }
 
