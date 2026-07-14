@@ -1060,6 +1060,9 @@ export default function AdminPanel({ onClose }: Props) {
                           <div className="flex-1 min-w-0">
                             <p className="font-serif text-sm font-semibold text-primary truncate">{prod.name}</p>
                             <p className="text-xs text-foreground/40 font-sans">{prod.category} • ₪{prod.price}</p>
+                            {prod.sku && (
+                              <p className="text-[10px] font-mono text-foreground/35 mt-0.5">{prod.sku}</p>
+                            )}
                           </div>
                           <button
                             onClick={() => startEdit(prod)}
