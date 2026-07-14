@@ -1069,10 +1069,7 @@ function AppInner() {
                   >
                     {/* Product photo */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden">
-                      {/* Logo placeholder — sits at z-0, always visible until product photo covers it */}
-                      <div className="absolute inset-0 z-0 flex items-center justify-center bg-muted/30">
-                        <img src={logoImg} alt="" className="w-16 h-16 object-contain opacity-20" aria-hidden="true" />
-                      </div>
+                      <div className="absolute inset-0 z-0 bg-card" />
                       {(prod.cardImage ?? prod.images?.[0]) && (
                         <img
                           src={prod.cardImage ?? prod.images![0]}
