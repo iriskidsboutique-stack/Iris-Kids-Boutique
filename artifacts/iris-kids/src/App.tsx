@@ -1069,21 +1069,17 @@ function AppInner() {
                   >
                     {/* Product photo */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden">
-                      {(prod.cardImage ?? prod.images?.[0]) ? (
+                      {/* Logo placeholder — sits at z-0, always visible until product photo covers it */}
+                      <div className="absolute inset-0 z-0 flex items-center justify-center bg-muted/30">
+                        <img src={logoImg} alt="" className="w-16 h-16 object-contain opacity-20" aria-hidden="true" />
+                      </div>
+                      {(prod.cardImage ?? prod.images?.[0]) && (
                         <img
                           src={prod.cardImage ?? prod.images![0]}
                           alt={productName(prod, lang)}
-                          className="absolute inset-0 w-full h-full object-cover"
+                          className="absolute inset-0 z-10 w-full h-full object-cover"
                           style={{ objectPosition: prod.imagePosition ?? "50% 50%" }}
-                        />
-                      ) : (
-                        <div
-                          className="absolute inset-0"
-                          style={{
-                            backgroundImage: `url(${prod.img})`,
-                            backgroundSize: "300% 400%",
-                            backgroundPosition: prod.pos,
-                          }}
+                          onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
                         />
                       )}
                       {prod.discountPercent ? (
