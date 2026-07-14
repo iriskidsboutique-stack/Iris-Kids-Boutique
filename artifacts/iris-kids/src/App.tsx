@@ -398,6 +398,7 @@ function AppInner() {
     sku: p.sku ?? null,
   }));
   const [activeNav, setActiveNav]     = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(12);
   const shouldScrollToProducts        = useRef(false);
   const [heroSlide, setHeroSlide]     = useState(0);
   const [heroTimerKey, setHeroTimerKey] = useState(0);
@@ -560,6 +561,7 @@ function AppInner() {
       shouldScrollToProducts.current = false;
       document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
     }
+    setVisibleCount(12);
   }, [activeNav, searchQuery]);
 
   return (
@@ -1037,12 +1039,7 @@ function AppInner() {
             transition={{ duration: 0.25 }}
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-5"
           >
-            {isProductsPending && !rawProducts ? (
-              <div className="col-span-full flex flex-col items-center gap-3 py-20 text-foreground/40" data-testid="products-loading">
-                <span className="w-8 h-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
-                <span className="text-sm">{t("loadingProducts")}</span>
-              </div>
-            ) : isProductsError && !rawProducts ? (
+            {isProductsError && !rawProducts ? (
               <div className="col-span-full flex flex-col items-center gap-4 py-20 text-foreground/50" data-testid="products-error">
                 <span className="text-sm">{t("loadError")}</span>
                 <button
@@ -1056,7 +1053,7 @@ function AppInner() {
             ) : displayProducts.length === 0 ? (
               <div className="col-span-full text-center py-20 text-foreground/30">{t("noResults")}</div>
             ) : (
-              displayProducts.map((prod, idx) => {
+              displayProducts.slice(0, visibleCount).map((prod, idx) => {
                 const inCart   = cart.find(i => i.id === prod.id);
                 const justAdded = addedId === prod.id;
 
@@ -1078,6 +1075,8 @@ function AppInner() {
                           alt={productName(prod, lang)}
                           className="absolute inset-0 w-full h-full object-cover"
                           style={{ objectPosition: prod.imagePosition ?? "50% 50%" }}
+                          loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <div
@@ -1154,6 +1153,18 @@ function AppInner() {
             )}
           </motion.div>
         </AnimatePresence>
+
+        {/* ── Load More ── */}
+        {visibleCount < displayProducts.length && (
+          <div className="flex justify-center mt-6">
+            <button
+              onClick={() => setVisibleCount(v => v + 12)}
+              className="px-8 py-3 rounded-2xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 active:scale-95 transition-all shadow-sm"
+            >
+              {lang === "ar" ? "عرض المزيد" : "הצג עוד"}
+            </button>
+          </div>
+        )}
           </div> {/* end product grid div */}
         </div> {/* end flex sidebar+grid */}
       </section>}

@@ -26,6 +26,28 @@ import { TAG_ICONS, parseTag } from "./tagIcons";
 const TOKEN_KEY = "iris_admin_token";
 const MAX_IMAGES = 6;
 
+/** Resize + convert an image file to WebP (fallback JPEG) via Canvas API */
+async function compressImage(file: File, maxSide = 1200): Promise<string> {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
+        const webp = canvas.toDataURL("image/webp", 0.82);
+        resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = e.target!.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 interface Props {
   onClose: () => void;
 }
@@ -566,13 +588,9 @@ export default function AdminPanel({ onClose }: Props) {
   const handleImages = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
-    files.slice(0, MAX_IMAGES).forEach(file => {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const url = ev.target?.result as string;
-        setForm(f => f.images.length >= MAX_IMAGES ? f : { ...f, images: [...f.images, url] });
-      };
-      reader.readAsDataURL(file);
+    files.slice(0, MAX_IMAGES).forEach(async file => {
+      const url = await compressImage(file, 1200);
+      setForm(f => f.images.length >= MAX_IMAGES ? f : { ...f, images: [...f.images, url] });
     });
     e.target.value = "";
   };
@@ -580,27 +598,19 @@ export default function AdminPanel({ onClose }: Props) {
   const removeImage = (idx: number) =>
     setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
 
-  const handleCardImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCardImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const url = ev.target?.result as string;
-      setForm(f => ({ ...f, cardImage: url }));
-    };
-    reader.readAsDataURL(file);
+    const url = await compressImage(file, 1200);
+    setForm(f => ({ ...f, cardImage: url }));
     e.target.value = "";
   };
 
-  const handleCatImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCatImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const url = ev.target?.result as string;
-      setEditCat(ec => ec ? { ...ec, image: url } : ec);
-    };
-    reader.readAsDataURL(file);
+    const url = await compressImage(file, 800);
+    setEditCat(ec => ec ? { ...ec, image: url } : ec);
     e.target.value = "";
   };
 
@@ -628,15 +638,11 @@ export default function AdminPanel({ onClose }: Props) {
   };
 
   /* ── hero slide handlers ── */
-  const handleSlideImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSlideImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const url = ev.target?.result as string;
-      setSlideForm(f => f ? { ...f, image: url } : f);
-    };
-    reader.readAsDataURL(file);
+    const url = await compressImage(file, 1920);
+    setSlideForm(f => f ? { ...f, image: url } : f);
     e.target.value = "";
   };
 
