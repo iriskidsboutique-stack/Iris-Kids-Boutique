@@ -1075,8 +1075,6 @@ function AppInner() {
                           alt={productName(prod, lang)}
                           className="absolute inset-0 w-full h-full object-cover"
                           style={{ objectPosition: prod.imagePosition ?? "50% 50%" }}
-                          loading="lazy"
-                          decoding="async"
                         />
                       ) : (
                         <div
