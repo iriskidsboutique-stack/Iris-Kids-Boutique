@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useImperativeHandle, forwardRef } from "react";
 import { motion } from "framer-motion";
 import { X, Plus, Trash2, Upload, Lock, Package, LogOut, Image as ImageIcon, LayoutGrid, Pencil, ChevronUp, ChevronDown } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -33,13 +33,15 @@ interface Props {
 type ProductColor = { name: string; nameHe: string; hex: string };
 type ProductType  = { name: string; nameHe: string };
 
-function ColorTypeAdder({ onAdd, withHex, placeholder, placeholderHe, addLabel }: {
+type ColorTypeAdderHandle = { flush: () => void };
+
+const ColorTypeAdder = forwardRef<ColorTypeAdderHandle, {
   onAdd: (entry: { name: string; nameHe: string; hex: string }) => void;
   withHex: boolean;
   placeholder: string;
   placeholderHe: string;
   addLabel: string;
-}) {
+}>(function ColorTypeAdder({ onAdd, withHex, placeholder, placeholderHe, addLabel }, ref) {
   const [name, setName] = useState("");
   const [nameHe, setNameHe] = useState("");
   const [hex, setHex] = useState("#cccccc");
@@ -50,6 +52,10 @@ function ColorTypeAdder({ onAdd, withHex, placeholder, placeholderHe, addLabel }
     onAdd({ name: name.trim(), nameHe: nameHe.trim(), hex });
     setName(""); setNameHe(""); setHex("#cccccc");
   };
+
+  useImperativeHandle(ref, () => ({
+    flush: () => { if (canAdd) handleAdd(); },
+  }), [canAdd, name, nameHe, hex]);
 
   return (
     <div className="flex gap-2 items-start flex-wrap">
@@ -89,7 +95,7 @@ function ColorTypeAdder({ onAdd, withHex, placeholder, placeholderHe, addLabel }
       </button>
     </div>
   );
-}
+});
 
 type FormState = {
   name: string;
@@ -467,6 +473,9 @@ export default function AdminPanel({ onClose }: Props) {
   const [editCat, setEditCat] = useState<{ id: number; name: string; nameEn: string; nameHe: string; image: string | null } | null>(null);
   const [catError, setCatError] = useState("");
 
+  const colorAdderRef = useRef<ColorTypeAdderHandle>(null);
+  const typeAdderRef  = useRef<ColorTypeAdderHandle>(null);
+
   const queryClient = useQueryClient();
   const { data: products } = useListProducts();
   const { data: slides } = useListHeroSlides();
@@ -773,6 +782,8 @@ export default function AdminPanel({ onClose }: Props) {
   const canSave = form.name.trim() && form.price && form.category && form.images.length > 0 && form.sizes.length > 0;
 
   const handleSave = () => {
+    colorAdderRef.current?.flush();
+    typeAdderRef.current?.flush();
     if (!canSave || createMutation.isPending) return;
     setSaveError("");
     createMutation.mutate(
@@ -843,6 +854,8 @@ export default function AdminPanel({ onClose }: Props) {
   };
 
   const handleEdit = () => {
+    colorAdderRef.current?.flush();
+    typeAdderRef.current?.flush();
     if (!canSave || updateMutation.isPending || editingProductId === null) return;
     setSaveError("");
     updateMutation.mutate(
@@ -1433,6 +1446,7 @@ export default function AdminPanel({ onClose }: Props) {
                       </div>
                     )}
                     <ColorTypeAdder
+                      ref={colorAdderRef}
                       onAdd={(entry) => setForm(f => ({ ...f, colors: [...f.colors, entry as ProductColor] }))}
                       withHex
                       placeholder="اسم اللون بالعربية (مثال: أزرق)"
@@ -1456,6 +1470,7 @@ export default function AdminPanel({ onClose }: Props) {
                       </div>
                     )}
                     <ColorTypeAdder
+                      ref={typeAdderRef}
                       onAdd={(entry) => setForm(f => ({ ...f, types: [...f.types, { name: entry.name, nameHe: entry.nameHe }] }))}
                       withHex={false}
                       placeholder="اسم النوع بالعربية (مثال: بنطلون)"
