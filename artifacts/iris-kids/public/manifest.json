@@ -1,0 +1,24 @@
+{
+  "name": "Iris Kids Boutique",
+  "short_name": "Iris Kids",
+  "description": "بوتيك ملابس أطفال",
+  "start_url": "/iris-kids/",
+  "display": "standalone",
+  "background_color": "#fdf8f5",
+  "theme_color": "#c9a87c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/opengraph.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
