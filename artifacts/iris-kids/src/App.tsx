@@ -474,34 +474,37 @@ function AppInner() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  useEffect(() => {
-    try { localStorage.setItem("iris_cart", JSON.stringify(cart)); } catch {}
-  }, [cart]);
+  const saveCart = (next: CartItem[]) => {
+    try { localStorage.setItem("iris_cart", JSON.stringify(next)); } catch {}
+    return next;
+  };
 
   const addToCart = useCallback((item: CartItem) => {
     setCart(prev => {
       const key = `${item.id}-${item.selectedSize ?? ""}-${item.selectedColor ?? ""}-${item.selectedType ?? ""}`;
       const exists = prev.find(i => `${i.id}-${i.selectedSize ?? ""}-${i.selectedColor ?? ""}-${i.selectedType ?? ""}` === key);
-      if (exists) return prev.map(i => `${i.id}-${i.selectedSize ?? ""}-${i.selectedColor ?? ""}-${i.selectedType ?? ""}` === key ? { ...i, qty: i.qty + 1 } : i);
-      return [...prev, item];
+      const next = exists
+        ? prev.map(i => `${i.id}-${i.selectedSize ?? ""}-${i.selectedColor ?? ""}-${i.selectedType ?? ""}` === key ? { ...i, qty: i.qty + 1 } : i)
+        : [...prev, item];
+      return saveCart(next);
     });
     setAddedId(item.id);
     setTimeout(() => setAddedId(null), 1400);
   }, []);
 
   const increaseQty = useCallback((key: string) =>
-    setCart(p => p.map(i => cartLineKey(i) === key ? { ...i, qty: i.qty + 1 } : i)), []);
+    setCart(p => saveCart(p.map(i => cartLineKey(i) === key ? { ...i, qty: i.qty + 1 } : i))), []);
 
   const decreaseQty = useCallback((key: string) =>
     setCart(p => {
       const item = p.find(i => cartLineKey(i) === key);
       if (!item) return p;
-      if (item.qty <= 1) return p.filter(i => cartLineKey(i) !== key);
-      return p.map(i => cartLineKey(i) === key ? { ...i, qty: i.qty - 1 } : i);
+      const next = item.qty <= 1 ? p.filter(i => cartLineKey(i) !== key) : p.map(i => cartLineKey(i) === key ? { ...i, qty: i.qty - 1 } : i);
+      return saveCart(next);
     }), []);
 
   const deleteItem = useCallback((key: string) =>
-    setCart(p => p.filter(i => cartLineKey(i) !== key)), []);
+    setCart(p => saveCart(p.filter(i => cartLineKey(i) !== key))), []);
 
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
