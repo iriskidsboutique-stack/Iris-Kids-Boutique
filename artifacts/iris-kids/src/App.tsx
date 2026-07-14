@@ -342,7 +342,9 @@ export default function App() {
 
 function AppInner() {
   const { lang, t } = useLang();
-  const [cart, setCart]               = useState<CartItem[]>([]);
+  const [cart, setCart]               = useState<CartItem[]>(() => {
+    try { return JSON.parse(localStorage.getItem("iris_cart") ?? "[]"); } catch { return []; }
+  });
   const [cartOpen, setCartOpen]       = useState(false);
   const [menuOpen, setMenuOpen]       = useState(false);
   const [adminOpen, setAdminOpen]     = useState(false);
@@ -471,6 +473,10 @@ function AppInner() {
     }, 350);
     return () => clearTimeout(t);
   }, [searchQuery]);
+
+  useEffect(() => {
+    try { localStorage.setItem("iris_cart", JSON.stringify(cart)); } catch {}
+  }, [cart]);
 
   const addToCart = useCallback((item: CartItem) => {
     setCart(prev => {
