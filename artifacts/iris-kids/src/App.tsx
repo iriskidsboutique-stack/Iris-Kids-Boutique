@@ -84,7 +84,7 @@ const fallbackCardImages = [
 /* ─── helpers ────────────────────────────────── */
 function buildWAMessage(cart: CartItem[], t: (k: TKey) => string, lang: string) {
   const lines = cart.map(i =>
-    `• ${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
+    `• ${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""}${i.selectedColor ? ` / ${i.selectedColor}` : ""}${i.selectedType ? ` / ${i.selectedType}` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
   );
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const msg   = [
@@ -201,7 +201,7 @@ function NavDrawer({ links, onClose, onSelect }: {
 }
 
 /* ─── cart drawer ────────────────────────────── */
-const cartLineKey = (item: CartItem) => `${item.id}-${item.selectedSize ?? ""}`;
+const cartLineKey = (item: CartItem) => `${item.id}-${item.selectedSize ?? ""}-${item.selectedColor ?? ""}-${item.selectedType ?? ""}`;
 
 function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
   cart: CartItem[]; onClose: () => void;
@@ -280,6 +280,8 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
                         <>₪{item.price} / {t("perPiece")}</>
                       )}
                       {item.selectedSize && <span className="text-secondary font-medium"> • {item.selectedSize}</span>}
+                      {item.selectedColor && <span className="text-secondary font-medium"> • {item.selectedColor}</span>}
+                      {item.selectedType  && <span className="text-secondary font-medium"> • {item.selectedType}</span>}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 mt-2">
@@ -471,9 +473,9 @@ function AppInner() {
 
   const addToCart = useCallback((item: CartItem) => {
     setCart(prev => {
-      const key = `${item.id}-${item.selectedSize ?? ""}`;
-      const exists = prev.find(i => `${i.id}-${i.selectedSize ?? ""}` === key);
-      if (exists) return prev.map(i => `${i.id}-${i.selectedSize ?? ""}` === key ? { ...i, qty: i.qty + 1 } : i);
+      const key = `${item.id}-${item.selectedSize ?? ""}-${item.selectedColor ?? ""}-${item.selectedType ?? ""}`;
+      const exists = prev.find(i => `${i.id}-${i.selectedSize ?? ""}-${i.selectedColor ?? ""}-${i.selectedType ?? ""}` === key);
+      if (exists) return prev.map(i => `${i.id}-${i.selectedSize ?? ""}-${i.selectedColor ?? ""}-${i.selectedType ?? ""}` === key ? { ...i, qty: i.qty + 1 } : i);
       return [...prev, item];
     });
     setAddedId(item.id);
