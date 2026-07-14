@@ -355,9 +355,26 @@ function AppInner() {
       try { localStorage.setItem("iris_products_cache", JSON.stringify(apiProducts)); } catch {}
     }
   }, [apiProducts]);
-  const { data: apiSlides, isLoading: isHeroLoading } = useListHeroSlides();
+  const { data: apiSlides } = useListHeroSlides();
+  useEffect(() => {
+    if (apiSlides && apiSlides.length > 0) {
+      try { localStorage.setItem("iris_slides_cache", JSON.stringify(apiSlides)); } catch {}
+    }
+  }, [apiSlides]);
   const { data: apiCategories } = useListCategories();
-  const customProducts: Product[] = (apiProducts ?? []).map(p => ({
+
+  const rawProducts = useMemo(() => {
+    if (apiProducts && apiProducts.length > 0) return apiProducts;
+    try { const s = localStorage.getItem("iris_products_cache"); return s ? JSON.parse(s) : null; } catch { return null; }
+  }, [apiProducts]);
+
+  const rawSlides = useMemo(() => {
+    if (apiSlides && apiSlides.length > 0) return apiSlides;
+    try { const s = localStorage.getItem("iris_slides_cache"); return s ? JSON.parse(s) : null; } catch { return null; }
+  }, [apiSlides]);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const customProducts: Product[] = (rawProducts ?? []).map((p: any) => ({
     id: p.id,
     name: p.name,
     nameHe: p.nameHe,
@@ -394,29 +411,28 @@ function AppInner() {
 
   const allProducts = customProducts;
 
-  const heroSlides: Slide[] = isHeroLoading
-    ? []   // show dark bg only while fetching — no default-slide flash
-    : (apiSlides && apiSlides.length > 0)
-      ? apiSlides.map(s => ({
-          img: s.image,
-          pos: "50% 50%",
-          overlay: "from-primary/15 via-primary/5 to-transparent",
-          title: s.title,
-          titleHe: s.titleHe,
-          subtitle: s.subtitle,
-          subtitleHe: s.subtitleHe,
-          cta: s.ctaText,
-          ctaHe: s.ctaTextHe,
-          cat: s.category,
-          promoText: s.promoText,
-          promoTextHe: s.promoTextHe,
-          promoColor: s.promoColor,
-          textAlign: s.textAlign,
-          titleSize: s.titleSize,
-          titleFont: s.titleFont,
-          textRows: s.textRows ? (() => { try { return JSON.parse(s.textRows!); } catch { return null; } })() : null,
-        }))
-      : defaultHeroSlides;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const heroSlides: Slide[] = rawSlides && rawSlides.length > 0
+    ? rawSlides.map((s: any) => ({
+        img: s.image,
+        pos: "50% 50%",
+        overlay: "from-primary/15 via-primary/5 to-transparent",
+        title: s.title,
+        titleHe: s.titleHe,
+        subtitle: s.subtitle,
+        subtitleHe: s.subtitleHe,
+        cta: s.ctaText,
+        ctaHe: s.ctaTextHe,
+        cat: s.category,
+        promoText: s.promoText,
+        promoTextHe: s.promoTextHe,
+        promoColor: s.promoColor,
+        textAlign: s.textAlign,
+        titleSize: s.titleSize,
+        titleFont: s.titleFont,
+        textRows: s.textRows ? (() => { try { return JSON.parse(s.textRows); } catch { return null; } })() : null,
+      }))
+    : defaultHeroSlides;
 
   const categories = apiCategories ?? [];
   const catLabel = (name: string) => {
@@ -1021,12 +1037,12 @@ function AppInner() {
             transition={{ duration: 0.25 }}
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-5"
           >
-            {isProductsPending ? (
+            {isProductsPending && !rawProducts ? (
               <div className="col-span-full flex flex-col items-center gap-3 py-20 text-foreground/40" data-testid="products-loading">
                 <span className="w-8 h-8 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
                 <span className="text-sm">{t("loadingProducts")}</span>
               </div>
-            ) : isProductsError ? (
+            ) : isProductsError && !rawProducts ? (
               <div className="col-span-full flex flex-col items-center gap-4 py-20 text-foreground/50" data-testid="products-error">
                 <span className="text-sm">{t("loadError")}</span>
                 <button
