@@ -1229,13 +1229,21 @@ export default function AdminPanel({ onClose }: Props) {
                         className="flex-1 border border-border rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-card font-mono tracking-wider"
                         data-testid="input-product-sku"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setForm(f => ({ ...f, sku: `IK-${Math.random().toString(36).slice(2,5).toUpperCase()}` }))}
-                        className="shrink-0 px-3 h-[46px] rounded-xl border border-border text-xs text-foreground/50 hover:border-primary/40 hover:text-primary transition-colors"
-                      >توليد</button>
+                      {form.sku ? (
+                        <button
+                          type="button"
+                          onClick={() => setForm(f => ({ ...f, sku: "" }))}
+                          className="shrink-0 px-3 h-[46px] rounded-xl border border-border text-xs text-foreground/40 hover:border-red-300 hover:text-red-400 transition-colors"
+                        >مسح</button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setForm(f => ({ ...f, sku: `IK-${Math.random().toString(36).slice(2,5).toUpperCase()}` }))}
+                          className="shrink-0 px-3 h-[46px] rounded-xl border border-border text-xs text-foreground/50 hover:border-primary/40 hover:text-primary transition-colors"
+                        >توليد</button>
+                      )}
                     </div>
-                    <p className="text-[10px] text-foreground/30 mt-1">كود فريد لكل منتج — يُستخدم للبحث السريع والطلبات</p>
+                    <p className="text-[10px] text-foreground/30 mt-1">اكتبي كوداً خاصاً أو اضغطي "توليد" للحصول على كود تلقائي</p>
                   </div>
 
                   {/* Name */}
