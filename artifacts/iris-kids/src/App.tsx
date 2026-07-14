@@ -83,11 +83,9 @@ const fallbackCardImages = [
 
 /* ─── helpers ────────────────────────────────── */
 function buildWAMessage(cart: CartItem[], t: (k: TKey) => string, lang: string) {
-  const lines = cart.flatMap(i => {
-    const img = i.cardImage ?? i.images?.[0];
-    const line = `• ${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""}${i.selectedColor ? ` / ${i.selectedColor}` : ""}${i.selectedType ? ` / ${i.selectedType}` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`;
-    return img ? [line, img] : [line];
-  });
+  const lines = cart.map(i =>
+    `• ${productName(i, lang)}${i.selectedSize ? ` (${i.selectedSize})` : ""}${i.selectedColor ? ` / ${i.selectedColor}` : ""}${i.selectedType ? ` / ${i.selectedType}` : ""} × ${i.qty} — ₪${effectivePrice(i) * i.qty}${i.discountPercent ? ` (${t("waDiscount")} ${i.discountPercent}%)` : ""}`
+  );
   const total = cart.reduce((s, i) => s + effectivePrice(i) * i.qty, 0);
   const msg   = [
     t("waHello"),
