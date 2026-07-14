@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, ShoppingBag, Plus, Minus, X,
@@ -350,6 +350,11 @@ function AppInner() {
   const [adminOpen, setAdminOpen]     = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const { data: apiProducts, isPending: isProductsPending, isError: isProductsError, refetch: refetchProducts } = useListProducts();
+  useEffect(() => {
+    if (apiProducts && apiProducts.length > 0) {
+      try { localStorage.setItem("iris_products_cache", JSON.stringify(apiProducts)); } catch {}
+    }
+  }, [apiProducts]);
   const { data: apiSlides, isLoading: isHeroLoading } = useListHeroSlides();
   const { data: apiCategories } = useListCategories();
   const customProducts: Product[] = (apiProducts ?? []).map(p => ({

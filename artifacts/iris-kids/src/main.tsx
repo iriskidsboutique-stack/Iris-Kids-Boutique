@@ -12,6 +12,10 @@ const queryClient = new QueryClient({
   },
 });
 
+try {
+  const cached = localStorage.getItem("iris_products_cache");
+  if (cached) queryClient.setQueryData(getListProductsQueryKey(), JSON.parse(cached));
+} catch {}
 queryClient.prefetchQuery({ queryKey: getListProductsQueryKey(), queryFn: () => listProducts() });
 
 createRoot(document.getElementById("root")!).render(
