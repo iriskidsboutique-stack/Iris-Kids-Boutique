@@ -252,7 +252,7 @@ type TextRow = {
   textHe: string;
   align: "right" | "center" | "left";
   font: "default" | "tajawal" | "cairo" | "lemonada" | "noto";
-  size: "sm" | "md" | "lg" | "xl";
+  size: "xs" | "sm" | "md" | "lg" | "xl";
 };
 
 const EMPTY_ROW: TextRow = { text: "", textHe: "", align: "right", font: "default", size: "md" };
@@ -266,7 +266,7 @@ const SLIDE_FONT_MAP: Record<string, string> = {
 };
 
 const SLIDE_SIZE_CLASS: Record<string, string> = {
-  sm: "text-sm", md: "text-base", lg: "text-xl", xl: "text-2xl",
+  xs: "text-[9px]", sm: "text-sm", md: "text-base", lg: "text-xl", xl: "text-2xl",
 };
 
 function SlidePreview({ form }: { form: SlideForm }) {
@@ -659,7 +659,7 @@ export default function AdminPanel({ onClose }: Props) {
       ctaTextHe: slideForm.ctaTextHe.trim() || null,
       category: slideForm.category || null,
       textAlign: (firstRow?.align ?? "right") as "right" | "center" | "left",
-      titleSize: (firstRow?.size ?? "md") as "sm" | "md" | "lg" | "xl",
+      titleSize: (firstRow?.size ?? "md") as "xs" | "sm" | "md" | "lg" | "xl",
       titleFont: (firstRow?.font ?? "default") as "default" | "tajawal" | "cairo" | "lemonada" | "noto",
       textRows: validRows.length > 0 ? JSON.stringify(validRows) : null,
     };
@@ -1682,11 +1682,11 @@ export default function AdminPanel({ onClose }: Props) {
                             ))}
                           </div>
                           <div className="flex gap-1 flex-1">
-                            {(["sm","md","lg","xl"] as const).map(sz => (
+                            {(["xs","sm","md","lg","xl"] as const).map(sz => (
                               <button key={sz} type="button"
                                 onClick={() => setSlideForm(f => { if (!f) return f; const rows = f.textRows.map((r, j) => j === ri ? { ...r, size: sz } : r); return { ...f, textRows: rows }; })}
                                 className={`flex-1 h-8 rounded-lg text-xs border font-bold transition-all ${row.size === sz ? "bg-primary text-primary-foreground border-primary" : "border-border text-foreground/50 hover:border-primary/40"}`}
-                              >{sz === "sm" ? "S" : sz === "md" ? "M" : sz === "lg" ? "L" : "XL"}</button>
+                              >{sz === "xs" ? "XS" : sz === "sm" ? "S" : sz === "md" ? "M" : sz === "lg" ? "L" : "XL"}</button>
                             ))}
                           </div>
                         </div>

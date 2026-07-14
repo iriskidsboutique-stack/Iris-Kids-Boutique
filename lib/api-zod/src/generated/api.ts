@@ -232,7 +232,7 @@ export const ListHeroSlidesResponseItem = zod.object({
   "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
   "textAlign": zod.enum(['right', 'center', 'left']),
-  "titleSize": zod.enum(['sm', 'md', 'lg', 'xl']),
+  "titleSize": zod.enum(['xs', 'sm', 'md', 'lg', 'xl']),
   "titleFont": zod.enum(['default', 'tajawal', 'cairo', 'lemonada', 'noto']),
   "textRows": zod.string().nullable(),
   "sortOrder": zod.number()
@@ -260,7 +260,7 @@ export const CreateHeroSlideBody = zod.object({
   "ctaTextHe": zod.string().nullish(),
   "category": zod.string().nullish(),
   "textAlign": zod.enum(['right', 'center', 'left']).optional(),
-  "titleSize": zod.enum(['sm', 'md', 'lg', 'xl']).optional(),
+  "titleSize": zod.enum(['xs', 'sm', 'md', 'lg', 'xl']).optional(),
   "titleFont": zod.enum(['default', 'tajawal', 'cairo', 'lemonada', 'noto']).optional(),
   "textRows": zod.string().nullish(),
   "sortOrder": zod.number().optional()
@@ -280,7 +280,7 @@ export const CreateHeroSlideResponse = zod.object({
   "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
   "textAlign": zod.enum(['right', 'center', 'left']),
-  "titleSize": zod.enum(['sm', 'md', 'lg', 'xl']),
+  "titleSize": zod.enum(['xs', 'sm', 'md', 'lg', 'xl']),
   "titleFont": zod.enum(['default', 'tajawal', 'cairo', 'lemonada', 'noto']),
   "textRows": zod.string().nullable(),
   "sortOrder": zod.number()
@@ -323,7 +323,7 @@ export const UpdateHeroSlideBody = zod.object({
   "ctaTextHe": zod.string().nullish(),
   "category": zod.string().nullish(),
   "textAlign": zod.enum(['right', 'center', 'left']).optional(),
-  "titleSize": zod.enum(['sm', 'md', 'lg', 'xl']).optional(),
+  "titleSize": zod.enum(['xs', 'sm', 'md', 'lg', 'xl']).optional(),
   "titleFont": zod.enum(['default', 'tajawal', 'cairo', 'lemonada', 'noto']).optional(),
   "textRows": zod.string().nullish(),
   "sortOrder": zod.number().optional()
@@ -343,7 +343,7 @@ export const UpdateHeroSlideResponse = zod.object({
   "ctaTextHe": zod.string().nullable(),
   "category": zod.string().nullable(),
   "textAlign": zod.enum(['right', 'center', 'left']),
-  "titleSize": zod.enum(['sm', 'md', 'lg', 'xl']),
+  "titleSize": zod.enum(['xs', 'sm', 'md', 'lg', 'xl']),
   "titleFont": zod.enum(['default', 'tajawal', 'cairo', 'lemonada', 'noto']),
   "textRows": zod.string().nullable(),
   "sortOrder": zod.number()

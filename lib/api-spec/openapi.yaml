@@ -649,7 +649,7 @@ components:
           enum: ["right", "center", "left"]
         titleSize:
           type: string
-          enum: ["sm", "md", "lg", "xl"]
+          enum: ["xs", "sm", "md", "lg", "xl"]
         titleFont:
           type: string
           enum: ["default", "tajawal", "cairo", "lemonada", "noto"]
@@ -707,7 +707,7 @@ components:
           enum: ["right", "center", "left"]
         titleSize:
           type: string
-          enum: ["sm", "md", "lg", "xl"]
+          enum: ["xs", "sm", "md", "lg", "xl"]
         titleFont:
           type: string
           enum: ["default", "tajawal", "cairo", "lemonada", "noto"]

@@ -773,11 +773,12 @@ function AppInner() {
                     const txt = loc(lang, row.text, row.textHe);
                     if (!txt) return null;
                     const alignCls = row.align === "center" ? "text-center" : row.align === "left" ? "text-left" : "text-right";
-                    const sizeCls = row.size === "sm" ? "text-2xl md:text-3xl" : row.size === "lg" ? "text-5xl md:text-7xl" : row.size === "xl" ? "text-6xl md:text-8xl" : "text-4xl md:text-6xl";
+                    const sizeCls = row.size === "xs" ? "text-sm md:text-base" : row.size === "sm" ? "text-2xl md:text-3xl" : row.size === "lg" ? "text-5xl md:text-7xl" : row.size === "xl" ? "text-6xl md:text-8xl" : "text-4xl md:text-6xl";
+                    const weightCls = row.size === "xs" ? "font-medium" : "font-bold";
                     const ff = row.font === "tajawal" ? "'Tajawal',sans-serif" : row.font === "cairo" ? "'Cairo',sans-serif" : row.font === "lemonada" ? "'Lemonada',cursive" : row.font === "noto" ? "'Noto Naskh Arabic',serif" : "var(--app-font-arabic-display)";
                     return (
                       <motion.div key={ri} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + ri * 0.1 }} className={`w-full block ${alignCls}`}>
-                        <span className={`font-bold text-white leading-tight drop-shadow-md ${sizeCls}`} style={{ fontFamily: ff, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
+                        <span className={`${weightCls} text-white leading-snug drop-shadow-md ${sizeCls}`} style={{ fontFamily: ff, textWrap: "balance" as React.CSSProperties["textWrap"] }}>
                           {txt}
                         </span>
                       </motion.div>

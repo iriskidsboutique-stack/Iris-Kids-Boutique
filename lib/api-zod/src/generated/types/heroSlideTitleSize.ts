@@ -10,6 +10,7 @@ export type HeroSlideTitleSize = typeof HeroSlideTitleSize[keyof typeof HeroSlid
 
 
 export const HeroSlideTitleSize = {
+  xs: 'xs',
   sm: 'sm',
   md: 'md',
   lg: 'lg',

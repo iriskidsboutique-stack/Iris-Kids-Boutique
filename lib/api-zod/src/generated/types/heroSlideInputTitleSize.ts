@@ -10,6 +10,7 @@ export type HeroSlideInputTitleSize = typeof HeroSlideInputTitleSize[keyof typeo
 
 
 export const HeroSlideInputTitleSize = {
+  xs: 'xs',
   sm: 'sm',
   md: 'md',
   lg: 'lg',
