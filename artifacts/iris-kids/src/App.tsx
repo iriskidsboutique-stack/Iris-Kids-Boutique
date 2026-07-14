@@ -371,6 +371,7 @@ function AppInner() {
     types: p.types ? (() => { try { return JSON.parse(p.types!); } catch { return null; } })() : null,
   }));
   const [activeNav, setActiveNav]     = useState<string | null>(null);
+  const shouldScrollToProducts        = useRef(false);
   const [heroSlide, setHeroSlide]     = useState(0);
   const [heroTimerKey, setHeroTimerKey] = useState(0);
   const [announcement, setAnnouncement] = useState(0);
@@ -516,10 +517,17 @@ function AppInner() {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    shouldScrollToProducts.current = true;
     setActiveNav(cat);
     setSearchQuery("");
-    document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
   };
+
+  useEffect(() => {
+    if (shouldScrollToProducts.current) {
+      shouldScrollToProducts.current = false;
+      document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [activeNav, searchQuery]);
 
   return (
     <div dir="rtl" lang={lang} className="min-h-dvh w-full bg-background text-foreground overflow-x-hidden font-sans">
@@ -885,19 +893,7 @@ function AppInner() {
             >
               <button
                 type="button"
-                onTouchStart={(e) => { (e.currentTarget as HTMLButtonElement).dataset.touchY = String(e.touches[0]!.clientY); }}
-                onTouchMove={(e) => {
-                  const startY = Number((e.currentTarget as HTMLButtonElement).dataset.touchY ?? e.touches[0]!.clientY);
-                  if (Math.abs(e.touches[0]!.clientY - startY) > 8) {
-                    (e.currentTarget as HTMLButtonElement).dataset.scrolled = "1";
-                  }
-                }}
-                onTouchEnd={(e) => { (e.currentTarget as HTMLButtonElement).dataset.scrolled = "0"; }}
-                onClick={(e) => {
-                  const btn = e.currentTarget as HTMLButtonElement;
-                  if (btn.dataset.scrolled === "1") { btn.dataset.scrolled = "0"; return; }
-                  scrollToProducts(card.cat);
-                }}
+                onClick={() => scrollToProducts(card.cat)}
                 className="absolute inset-0 w-full h-full active:opacity-75 transition-opacity"
                 style={{ pointerEvents: "auto" }}
                 data-testid={`cat-card-${i}`}
