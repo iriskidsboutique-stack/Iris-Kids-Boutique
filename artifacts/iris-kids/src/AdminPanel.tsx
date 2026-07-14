@@ -1231,7 +1231,7 @@ export default function AdminPanel({ onClose }: Props) {
                       />
                       <button
                         type="button"
-                        onClick={() => setForm(f => ({ ...f, sku: f.sku || `IK-${String(Date.now()).slice(-4)}` }))}
+                        onClick={() => setForm(f => ({ ...f, sku: `IK-${Math.random().toString(36).slice(2,5).toUpperCase()}` }))}
                         className="shrink-0 px-3 h-[46px] rounded-xl border border-border text-xs text-foreground/50 hover:border-primary/40 hover:text-primary transition-colors"
                       >توليد</button>
                     </div>
