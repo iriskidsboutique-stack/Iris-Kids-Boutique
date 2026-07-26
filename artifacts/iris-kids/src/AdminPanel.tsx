@@ -23,8 +23,20 @@ import {
 } from "@workspace/api-client-react";
 import { TAG_ICONS, parseTag } from "./tagIcons";
 
-const TOKEN_KEY = "iris_admin_token";
+const TOKEN_KEY  = "iris_admin_token";
+const DRAFT_KEY  = "iris_admin_product_draft";
 const MAX_IMAGES = 6;
+
+/** Map API error to a user-friendly Arabic message + log the real cause */
+function handleSaveError(err: { status?: number; message?: string }, setSaveError: (s: string) => void) {
+  console.error("[AdminPanel] save error — status:", err.status, "| message:", err.message);
+  const s = err.status ?? 0;
+  if (s === 401) return setSaveError("انتهت الجلسة — سجّلي الدخول مجدداً");
+  if (s === 413) return setSaveError("الصور كبيرة جداً — قلّلي عدد الصور أو أعيدي ضغطها");
+  if (s === 422) return setSaveError(`خطأ في البيانات — ${err.message ?? "تحقّقي من الحقول"}`);
+  if (s >= 500)  return setSaveError(`خطأ في الخادم (${s}) — حاولي مرة أخرى بعد لحظة`);
+  return setSaveError(`حدث خطأ (${s || "غير معروف"}) — حاولي مرة أخرى`);
+}
 
 /** Resize + convert an image file to WebP (fallback JPEG) via Canvas API */
 async function compressImage(file: File, maxSide = 1200): Promise<string> {
@@ -526,6 +538,19 @@ export default function AdminPanel({ onClose }: Props) {
     }
   }, [cats]);
 
+  // Autosave draft to localStorage while the user is filling the "add" form
+  useEffect(() => {
+    if (view !== "add") return;
+    const isEmpty =
+      !form.name && !form.nameHe && !form.price && !form.images.length &&
+      !form.sizes.length && !form.description.length && !form.colors.length &&
+      !form.types.length && !form.tag && !form.sku;
+    if (isEmpty) return; // don't overwrite a real draft with a blank form
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+    } catch { /* quota exceeded — ignore */ }
+  }, [form, view]);
+
   const invalidateProducts = () =>
     queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() });
   const invalidateSlides = () =>
@@ -820,11 +845,12 @@ export default function AdminPanel({ onClose }: Props) {
         onSuccess: () => {
           invalidateProducts();
           setSaved(true);
+          try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
           setTimeout(() => { setSaved(false); setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setView("list"); }, 900);
         },
         onError: (err) => {
           handleAuthError(err.status);
-          setSaveError(err.status === 401 ? "انتهت الجلسة — سجّلي الدخول مجدداً" : "حدث خطأ أثناء الحفظ — حاولي مرة أخرى");
+          handleSaveError(err, setSaveError);
         },
       },
     );
@@ -898,7 +924,7 @@ export default function AdminPanel({ onClose }: Props) {
         },
         onError: (err) => {
           handleAuthError(err.status);
-          setSaveError(err.status === 401 ? "انتهت الجلسة — سجّلي الدخول مجدداً" : "حدث خطأ أثناء الحفظ — حاولي مرة أخرى");
+          handleSaveError(err, setSaveError);
         },
       },
     );
@@ -1029,7 +1055,23 @@ export default function AdminPanel({ onClose }: Props) {
                   قائمة المنتجات
                 </button>
                 <button
-                  onClick={() => { setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" }); setSizeInput(""); setDescChipInput(""); setDescEmojiInput(""); setDescIconToken(""); setEditingProductId(null); setSaved(false); setSaveError(""); setView("add"); }}
+                  onClick={() => {
+                    // Restore autosaved draft if one exists
+                    let restored = false;
+                    try {
+                      const raw = localStorage.getItem(DRAFT_KEY);
+                      if (raw) {
+                        const draft: FormState = JSON.parse(raw);
+                        if (draft.name || draft.images.length || draft.sizes.length) {
+                          setForm({ ...emptyForm, ...draft, category: draft.category || (cats?.[0]?.name ?? "") });
+                          restored = true;
+                        }
+                      }
+                    } catch { /* ignore */ }
+                    if (!restored) setForm({ ...emptyForm, category: cats?.[0]?.name ?? "" });
+                    setSizeInput(""); setDescChipInput(""); setDescEmojiInput(""); setDescIconToken("");
+                    setEditingProductId(null); setSaved(false); setSaveError(""); setView("add");
+                  }}
                   className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${view === "add" ? "text-primary border-b-2 border-primary" : "text-foreground/40 hover:text-foreground/70"}`}
                 >
                   <Plus className="w-3.5 h-3.5" />
