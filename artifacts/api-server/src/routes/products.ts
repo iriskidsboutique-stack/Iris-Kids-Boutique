@@ -24,40 +24,62 @@ router.get("/products", async (_req, res) => {
   res.json(data);
 });
 
-router.post("/products", requireAdmin, async (req, res) => {
+router.post("/products", requireAdmin, async (req, res, next) => {
   const parsed = CreateProductBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "بيانات المنتج غير صالحة" });
+    res.status(400).json({ error: "بيانات المنتج غير صالحة", details: parsed.error.message });
     return;
   }
   const { name, nameHe, category, price, tag, description, sizes, soldOutSizes, images, discountPercent, discountColor, imagePosition, imageZoom, cardImage, colors, types, sku } = parsed.data;
-  const [row] = await db
-    .insert(productsTable)
-    .values({
-      name,
-      nameHe: nameHe ?? null,
-      category,
-      price,
-      tag: tag ?? null,
-      description: description ?? null,
-      sizes,
-      soldOutSizes: soldOutSizes ?? [],
-      images,
-      discountPercent: discountPercent ?? null,
-      discountColor: discountPercent ? (discountColor ?? null) : null,
-      imagePosition: imagePosition ?? null,
-      imageZoom: imageZoom ?? null,
-      cardImage: cardImage ?? null,
-      colors: colors ?? null,
-      types: types ?? null,
-      sku: sku ?? null,
-    })
-    .returning();
-  const data = CreateProductResponse.parse(row);
-  res.status(201).json(data);
+
+  // Diagnostic: log request shape to help identify errors
+  req.log.info({
+    name, category, price, sizes,
+    imageCount: images.length,
+    imageSizes: images.map(img => Math.round(img.length / 1024) + "KB"),
+    cardImageSize: cardImage ? Math.round(cardImage.length / 1024) + "KB" : null,
+    imageZoom, sku,
+  }, "POST /products payload shape");
+
+  try {
+    const [row] = await db
+      .insert(productsTable)
+      .values({
+        name,
+        nameHe: nameHe ?? null,
+        category,
+        price,
+        tag: tag ?? null,
+        description: description ?? null,
+        sizes,
+        soldOutSizes: soldOutSizes ?? [],
+        images,
+        discountPercent: discountPercent ?? null,
+        discountColor: discountPercent ? (discountColor ?? null) : null,
+        imagePosition: imagePosition ?? null,
+        imageZoom: imageZoom ?? null,
+        cardImage: cardImage ?? null,
+        colors: colors ?? null,
+        types: types ?? null,
+        sku: sku ?? null,
+      })
+      .returning();
+    // Safe parse so a Zod schema mismatch returns the raw row instead of throwing
+    const parsed2 = CreateProductResponse.safeParse(row);
+    if (!parsed2.success) {
+      req.log.warn({ issues: parsed2.error.message, row }, "POST /products: response schema mismatch — returning raw row");
+      res.status(201).json(row);
+    } else {
+      res.status(201).json(parsed2.data);
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    req.log.error({ err }, `POST /products DB error: ${msg}`);
+    next(err);
+  }
 });
 
-router.patch("/products/:id", requireAdmin, async (req, res) => {
+router.patch("/products/:id", requireAdmin, async (req, res, next) => {
   const id = Number(req.params["id"]);
   if (!Number.isInteger(id)) {
     res.status(400).json({ error: "معرف غير صالح" });
@@ -127,17 +149,28 @@ router.patch("/products/:id", requireAdmin, async (req, res) => {
     return;
   }
 
-  const [row] = await db
-    .update(productsTable)
-    .set(updates)
-    .where(eq(productsTable.id, id))
-    .returning();
-  if (!row) {
-    res.status(404).json({ error: "المنتج غير موجود" });
-    return;
+  try {
+    const [row] = await db
+      .update(productsTable)
+      .set(updates)
+      .where(eq(productsTable.id, id))
+      .returning();
+    if (!row) {
+      res.status(404).json({ error: "المنتج غير موجود" });
+      return;
+    }
+    const parsed2 = UpdateProductResponse.safeParse(row);
+    if (!parsed2.success) {
+      req.log.warn({ issues: parsed2.error.message, id }, "PATCH /products: response schema mismatch — returning raw row");
+      res.json(row);
+    } else {
+      res.json(parsed2.data);
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    req.log.error({ err }, `PATCH /products/${id} DB error: ${msg}`);
+    next(err);
   }
-  const data = UpdateProductResponse.parse(row);
-  res.json(data);
 });
 
 router.delete("/products/:id", requireAdmin, async (req, res) => {
