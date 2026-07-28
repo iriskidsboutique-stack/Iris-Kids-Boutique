@@ -538,16 +538,20 @@ export default function AdminPanel({ onClose }: Props) {
     }
   }, [cats]);
 
-  // Autosave draft to localStorage while the user is filling the "add" form
+  // Autosave draft to localStorage while the user is filling the "add" form.
+  // SKU is intentionally excluded — it must be unique per product and must never
+  // be pre-filled from a cached draft (would cause silent duplicate-key failures).
   useEffect(() => {
     if (view !== "add") return;
     const isEmpty =
       !form.name && !form.nameHe && !form.price && !form.images.length &&
       !form.sizes.length && !form.description.length && !form.colors.length &&
-      !form.types.length && !form.tag && !form.sku;
+      !form.types.length && !form.tag;
     if (isEmpty) return; // don't overwrite a real draft with a blank form
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { sku: _omit, ...draftWithoutSku } = form;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draftWithoutSku));
     } catch { /* quota exceeded — ignore */ }
   }, [form, view]);
 
@@ -819,6 +823,17 @@ export default function AdminPanel({ onClose }: Props) {
     typeAdderRef.current?.flush();
     if (!canSave || createMutation.isPending) return;
     setSaveError("");
+    // Client-side uniqueness check: SKU must not already exist in the product list.
+    // (The only unique constraint on the products table beyond the primary key is on sku.)
+    if (form.sku.trim()) {
+      const skuConflict = products?.find(
+        p => p.sku && p.sku.trim().toLowerCase() === form.sku.trim().toLowerCase()
+      );
+      if (skuConflict) {
+        setSaveError(`هذا الكود (${form.sku.trim()}) مستخدم بالفعل للمنتج "${skuConflict.name}" — اختاري كوداً مختلفاً أو اتركي الحقل فارغاً`);
+        return;
+      }
+    }
     createMutation.mutate(
       {
         data: {
@@ -1063,7 +1078,9 @@ export default function AdminPanel({ onClose }: Props) {
                       if (raw) {
                         const draft: FormState = JSON.parse(raw);
                         if (draft.name || draft.images.length || draft.sizes.length) {
-                          setForm({ ...emptyForm, ...draft, category: draft.category || (cats?.[0]?.name ?? "") });
+                          // Always reset sku on restore — even if an old draft has one cached,
+                          // pre-filling it risks a duplicate-key error on save.
+                          setForm({ ...emptyForm, ...draft, sku: "", category: draft.category || (cats?.[0]?.name ?? "") });
                           restored = true;
                         }
                       }
