@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { X, Plus, ZoomIn } from "lucide-react";
 import { effectivePrice, productName, type Product, type CartItem, type ProductColor, type ProductType } from "./types";
@@ -29,6 +29,54 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+
+  // ── Drag-to-dismiss (handle area only) ──────────────────────────────────
+  const modalRef   = useRef<HTMLDivElement>(null);
+  const dragY0     = useRef(0);      // Y at touchstart
+  const dragDelta  = useRef(0);      // current downward offset
+  const isDragging = useRef(false);
+
+  const onHandleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    dragY0.current    = touch.clientY;
+    dragDelta.current = 0;
+    isDragging.current = true;
+    if (modalRef.current) modalRef.current.style.transition = "none";
+  };
+
+  const onHandleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging.current) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    const delta = Math.max(0, touch.clientY - dragY0.current); // downward only
+    dragDelta.current = delta;
+    if (modalRef.current) modalRef.current.style.transform = `translateY(${delta}px)`;
+  };
+
+  const onHandleTouchEnd = () => {
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    const delta  = dragDelta.current;
+    const height = modalRef.current?.offsetHeight ?? 400;
+    if (delta > 120 || delta > height * 0.3) {
+      // Dismiss: slide off-screen then call onClose
+      if (modalRef.current) {
+        modalRef.current.style.transition = "transform 0.25s ease-in";
+        modalRef.current.style.transform  = `translateY(${height}px)`;
+      }
+      setTimeout(onClose, 240);
+    } else {
+      // Snap back with a springy overshoot feel
+      if (modalRef.current) {
+        const el = modalRef.current;
+        el.style.transition = "transform 0.4s cubic-bezier(0.34,1.56,0.64,1)";
+        el.style.transform  = "translateY(0)";
+        setTimeout(() => { el.style.transition = ""; el.style.transform = ""; }, 400);
+      }
+    }
+  };
+  // ─────────────────────────────────────────────────────────────────────────
 
   const images = product.images?.length ? product.images : [];
   const availableSizes = product.sizes ?? [];
@@ -70,6 +118,7 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
         onClick={onClose}
       />
       <motion.div
+        ref={modalRef}
         className="relative w-full md:max-w-2xl bg-background rounded-t-3xl md:rounded-3xl overflow-hidden shadow-2xl max-h-[92dvh] flex flex-col"
         initial={{ y: "100%", opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -80,8 +129,14 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
         <div className="overflow-y-auto flex-1">
           {/* Product image gallery */}
           <div className="w-full relative overflow-hidden aspect-[4/3]">
-            {/* Drag handle — floats over image */}
-            <div className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden pointer-events-none">
+            {/* Drag handle — floats over image, triggers swipe-to-close */}
+            <div
+              className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden"
+              style={{ touchAction: "none" }}
+              onTouchStart={onHandleTouchStart}
+              onTouchMove={onHandleTouchMove}
+              onTouchEnd={onHandleTouchEnd}
+            >
               <div className="w-10 h-1 rounded-full bg-white/60" />
             </div>
 
