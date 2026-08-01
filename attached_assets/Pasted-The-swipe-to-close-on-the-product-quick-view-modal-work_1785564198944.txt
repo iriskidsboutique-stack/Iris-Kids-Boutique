@@ -1,0 +1,18 @@
+The swipe-to-close on the product quick-view modal works, but it's not sensitive enough — it currently only responds when touching exactly on the small drag handle bar, and often takes multiple attempts to register.
+Please fix it so that:
+The draggable area includes the ENTIRE image area of the modal (not just the small handle bar) — touching and dragging down anywhere on the image should also close the modal
+The handle bar itself should keep working too
+Lower the drag distance threshold needed to trigger close — it should feel responsive on the first try, not require repeated attempts (try something like 60-80px of downward movement, or a fast downward flick/swipe even if the distance is shorter)
+Keep the real-time follow-the-finger movement and the snap-back-if-not-far-enough behavior from before
+Do NOT change any other styling, layout, or the existing X close button behavior
+Important clarification about the drag-to-close area on the image — this must NOT interfere with the existing zoom functionality:
+The product image already has a magnifying glass icon that opens a zoomed/fullscreen image view. Tapping it must continue to open the zoomed view exactly as before
+If the user is inside the zoomed/fullscreen image view, the new drag-to-close must be completely disabled there — closing that fullscreen view should only happen the way it already does (its own close button/gesture), not by the new modal drag-to-close
+If pinch-to-zoom exists directly on the image in the modal (two-finger gesture), it must keep working — the new drag-to-close should only trigger on a single-finger vertical downward drag, and must ignore multi-touch gestures entirely
+If there's horizontal swiping between multiple product images, that must also keep working — only vertical downward drag should trigger the close, horizontal movement should be ignored/passed through
+After implementing, please test and confirm:
+Tapping the magnifying glass still opens the zoomed image correctly, and closes correctly
+Pinch-to-zoom (if it exists) still works
+Horizontal swipe between images (if it exists) still works
+The regular modal now closes reliably on the first downward drag attempt, from anywhere on the image or the handle
+No other styling, layout, or the existing X close button behavior changed

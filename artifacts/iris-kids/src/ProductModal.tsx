@@ -30,44 +30,71 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
 
-  // ── Drag-to-dismiss (handle area only) ──────────────────────────────────
-  const modalRef   = useRef<HTMLDivElement>(null);
-  const dragY0     = useRef(0);      // Y at touchstart
-  const dragDelta  = useRef(0);      // current downward offset
-  const isDragging = useRef(false);
+  // ── Drag-to-dismiss (entire image area) ─────────────────────────────────
+  const modalRef        = useRef<HTMLDivElement>(null);
+  const dragY0          = useRef(0);
+  const dragX0          = useRef(0);
+  const dragDelta       = useRef(0);
+  const dragStartTime   = useRef(0);
+  const isDragging      = useRef(false);
+  const directionLocked = useRef<"vertical" | "horizontal" | null>(null);
 
-  const onHandleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    if (!touch) return;
-    dragY0.current    = touch.clientY;
-    dragDelta.current = 0;
-    isDragging.current = true;
+  const onImageTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length > 1) return;   // ignore pinch / multi-touch
+    if (lightboxOpen) return;            // lightbox handles its own gestures
+    const touch = e.touches[0]!;
+    dragY0.current          = touch.clientY;
+    dragX0.current          = touch.clientX;
+    dragDelta.current       = 0;
+    dragStartTime.current   = performance.now();
+    isDragging.current      = true;
+    directionLocked.current = null;
     if (modalRef.current) modalRef.current.style.transition = "none";
   };
 
-  const onHandleTouchMove = (e: React.TouchEvent) => {
+  const onImageTouchMove = (e: React.TouchEvent) => {
     if (!isDragging.current) return;
-    const touch = e.touches[0];
-    if (!touch) return;
-    const delta = Math.max(0, touch.clientY - dragY0.current); // downward only
-    dragDelta.current = delta;
-    if (modalRef.current) modalRef.current.style.transform = `translateY(${delta}px)`;
+    if (e.touches.length > 1) {
+      // Multi-touch started mid-drag — cancel and reset
+      isDragging.current = false;
+      if (modalRef.current) { modalRef.current.style.transition = ""; modalRef.current.style.transform = ""; }
+      return;
+    }
+    if (lightboxOpen) return;
+    const touch  = e.touches[0]!;
+    const deltaY = touch.clientY - dragY0.current;
+    const deltaX = touch.clientX - dragX0.current;
+
+    // Lock direction once we have 8px of movement
+    if (directionLocked.current === null) {
+      if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
+        directionLocked.current = Math.abs(deltaX) > Math.abs(deltaY) ? "horizontal" : "vertical";
+      }
+      return; // wait until direction is clear before moving the modal
+    }
+    if (directionLocked.current === "horizontal") return; // horizontal swipe — pass through
+    if (deltaY <= 0) return;                              // upward — ignore
+
+    dragDelta.current = deltaY;
+    if (modalRef.current) modalRef.current.style.transform = `translateY(${deltaY}px)`;
   };
 
-  const onHandleTouchEnd = () => {
+  const onImageTouchEnd = () => {
     if (!isDragging.current) return;
     isDragging.current = false;
-    const delta  = dragDelta.current;
-    const height = modalRef.current?.offsetHeight ?? 400;
-    if (delta > 120 || delta > height * 0.3) {
-      // Dismiss: slide off-screen then call onClose
+    const delta    = dragDelta.current;
+    const elapsed  = performance.now() - dragStartTime.current;
+    const velocity = elapsed > 0 ? delta / elapsed : 0; // px/ms
+    const height   = modalRef.current?.offsetHeight ?? 400;
+    // Dismiss: dragged > 70px OR fast flick (≥ 0.4 px/ms with ≥ 20px movement)
+    const shouldDismiss = delta > 70 || (velocity >= 0.4 && delta >= 20);
+    if (shouldDismiss) {
       if (modalRef.current) {
         modalRef.current.style.transition = "transform 0.25s ease-in";
         modalRef.current.style.transform  = `translateY(${height}px)`;
       }
       setTimeout(onClose, 240);
     } else {
-      // Snap back with a springy overshoot feel
       if (modalRef.current) {
         const el = modalRef.current;
         el.style.transition = "transform 0.4s cubic-bezier(0.34,1.56,0.64,1)";
@@ -127,16 +154,16 @@ export default function ProductModal({ product, categoryLabel, onClose, onAddToC
         data-testid="product-modal"
       >
         <div className="overflow-y-auto flex-1">
-          {/* Product image gallery */}
-          <div className="w-full relative overflow-hidden aspect-[4/3]">
-            {/* Drag handle — floats over image, triggers swipe-to-close */}
-            <div
-              className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden"
-              style={{ touchAction: "none" }}
-              onTouchStart={onHandleTouchStart}
-              onTouchMove={onHandleTouchMove}
-              onTouchEnd={onHandleTouchEnd}
-            >
+          {/* Product image gallery — entire area is draggable to dismiss on mobile */}
+          <div
+            className="w-full relative overflow-hidden aspect-[4/3] md:touch-auto"
+            style={{ touchAction: "none" }}
+            onTouchStart={onImageTouchStart}
+            onTouchMove={onImageTouchMove}
+            onTouchEnd={onImageTouchEnd}
+          >
+            {/* Drag handle — visual indicator only, gesture is handled by the container */}
+            <div className="absolute top-0 left-0 right-0 flex justify-center pt-2.5 z-20 md:hidden pointer-events-none">
               <div className="w-10 h-1 rounded-full bg-white/60" />
             </div>
 
