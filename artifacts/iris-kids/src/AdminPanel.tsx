@@ -1110,8 +1110,21 @@ export default function AdminPanel({ onClose }: Props) {
                         أضف أول منتج
                       </button>
                     </div>
-                  ) : (
-                    products.map(prod => (
+                  ) : (() => {
+                    // Build ordered category groups following the cats tab order,
+                    // then append an "uncategorised" bucket at the end.
+                    const catNames = (cats ?? []).map(c => c.name);
+                    const grouped = new Map<string, typeof products>();
+                    for (const name of catNames) grouped.set(name, []);
+                    const uncategorised: typeof products = [];
+                    for (const prod of products) {
+                      if (prod.category && grouped.has(prod.category)) {
+                        grouped.get(prod.category)!.push(prod);
+                      } else {
+                        uncategorised.push(prod);
+                      }
+                    }
+                    const renderRow = (prod: typeof products[number]) => (
                       <div key={prod.id} className="px-4 py-3 border-b border-border/30 hover:bg-muted/30 transition-colors">
                         <div className="flex items-center gap-3">
                           <div className="w-14 h-14 rounded-xl overflow-hidden bg-muted shrink-0 relative">
@@ -1182,8 +1195,26 @@ export default function AdminPanel({ onClose }: Props) {
                           onSet={(percent, color) => setDiscount(prod.id, percent, color)}
                         />
                       </div>
-                    ))
-                  )}
+                    );
+                    const renderGroup = (label: string, items: typeof products) => {
+                      if (items.length === 0) return null;
+                      return (
+                        <div key={label}>
+                          <div className="sticky top-0 z-10 px-4 py-2 bg-muted/80 backdrop-blur-sm border-b border-border/40 flex items-baseline gap-2">
+                            <span className="font-serif text-sm font-bold text-primary">{label}</span>
+                            <span className="text-[11px] text-foreground/40 font-sans">({items.length})</span>
+                          </div>
+                          {items.map(renderRow)}
+                        </div>
+                      );
+                    };
+                    return (
+                      <>
+                        {catNames.map(name => renderGroup(name, grouped.get(name)!))}
+                        {renderGroup("بدون قسم", uncategorised)}
+                      </>
+                    );
+                  })()}
                 </div>
               )}
 
