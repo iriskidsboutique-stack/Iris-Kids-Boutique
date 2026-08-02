@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, ShoppingBag, Plus, Minus, X,
-  ChevronRight, ChevronLeft, Menu, User, Settings,
+  ChevronRight, ChevronLeft, Menu, User,
 } from "lucide-react";
+import { Route, Switch, useLocation } from "wouter";
 import { FaWhatsapp, FaInstagram, FaTiktok, FaFacebook } from "react-icons/fa";
 
 import logoImg from "@assets/Screenshot_2026-06-26-19-27-37-167_com.miui.gallery-edit_1783084395981.jpg";
@@ -13,6 +14,7 @@ import pastelProductsImg from "@assets/IMG_20260626_181839_1783084396011.jpg";
 import { useListProducts, useListHeroSlides, useListCategories } from "@workspace/api-client-react";
 import ProductModal from "./ProductModal";
 import AdminPanel from "./AdminPanel";
+import NotFound from "./pages/not-found";
 import { effectivePrice, productName, type Product, type CartItem } from "./types";
 import { LangProvider, useLang, type TKey } from "./i18n";
 
@@ -335,9 +337,19 @@ function CartDrawer({ cart, onClose, onAdd, onRemove, onDelete }: {
 export default function App() {
   return (
     <LangProvider>
-      <AppInner />
+      <Switch>
+        <Route path="/" component={AppInner} />
+        <Route path="/admin" component={AdminPage} />
+        <Route component={NotFound} />
+      </Switch>
     </LangProvider>
   );
+}
+
+/* ─── admin page (/admin) ────────────────────── */
+function AdminPage() {
+  const [, navigate] = useLocation();
+  return <AdminPanel fullPage onClose={() => navigate("/")} />;
 }
 
 function AppInner() {
@@ -347,7 +359,6 @@ function AppInner() {
   });
   const [cartOpen, setCartOpen]       = useState(false);
   const [menuOpen, setMenuOpen]       = useState(false);
-  const [adminOpen, setAdminOpen]     = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const { data: apiProducts, isPending: isProductsPending, isError: isProductsError, refetch: refetchProducts } = useListProducts();
   useEffect(() => {
@@ -582,13 +593,6 @@ function AppInner() {
             onClose={() => setSelectedProduct(null)}
             onAddToCart={(item) => { addToCart(item); }}
           />
-        )}
-      </AnimatePresence>
-
-      {/* Admin Panel */}
-      <AnimatePresence>
-        {adminOpen && (
-          <AdminPanel onClose={() => setAdminOpen(false)} />
         )}
       </AnimatePresence>
 
@@ -1223,15 +1227,6 @@ function AppInner() {
           <p className="text-xs text-primary-foreground/30 mt-2">
             © {new Date().getFullYear()} Iris Kids Boutique. All rights reserved.
           </p>
-          {/* Admin link — subtle */}
-          <button
-            onClick={() => setAdminOpen(true)}
-            className="flex items-center gap-1.5 text-primary-foreground/20 hover:text-primary-foreground/50 transition-colors text-xs mt-2"
-            data-testid="btn-admin"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            {t("manageProducts")}
-          </button>
         </div>
       </footer>
 
