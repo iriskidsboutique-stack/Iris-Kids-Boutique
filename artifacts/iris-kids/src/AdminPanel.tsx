@@ -62,6 +62,8 @@ async function compressImage(file: File, maxSide = 1200): Promise<string> {
 
 interface Props {
   onClose: () => void;
+  /** Render as a standalone full page (/admin route) instead of a modal overlay */
+  fullPage?: boolean;
 }
 
 type ProductColor = { name: string; nameHe: string; hex: string };
@@ -481,7 +483,7 @@ function RowDiscountEditor({ productId, price, discountPercent, discountColor, p
   );
 }
 
-export default function AdminPanel({ onClose }: Props) {
+export default function AdminPanel({ onClose, fullPage = false }: Props) {
   const [authed, setAuthed]     = useState(false);
   const [pw, setPw]             = useState("");
   const [pwError, setPwError]   = useState(false);
@@ -956,18 +958,27 @@ export default function AdminPanel({ onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-[400] flex items-end md:items-center justify-center" dir="rtl">
+    <div
+      className={fullPage
+        ? "min-h-dvh bg-background flex justify-center"
+        : "fixed inset-0 z-[400] flex items-end md:items-center justify-center"}
+      dir="rtl"
+    >
+      {!fullPage && (
+        <motion.div
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onClick={onClose}
+        />
+      )}
       <motion.div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        onClick={onClose}
-      />
-      <motion.div
-        className="relative w-full md:max-w-xl bg-background rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden"
-        initial={{ y: "100%", opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: "100%", opacity: 0 }}
-        transition={{ type: "spring", damping: 28, stiffness: 260 }}
+        className={fullPage
+          ? "relative w-full md:max-w-2xl bg-background flex flex-col h-dvh overflow-hidden"
+          : "relative w-full md:max-w-xl bg-background rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden"}
+        initial={fullPage ? { opacity: 0 } : { y: "100%", opacity: 0 }}
+        animate={fullPage ? { opacity: 1 } : { y: 0, opacity: 1 }}
+        exit={fullPage ? { opacity: 0 } : { y: "100%", opacity: 0 }}
+        transition={fullPage ? { duration: 0.2 } : { type: "spring", damping: 28, stiffness: 260 }}
         data-testid="admin-panel"
       >
         {/* Header */}
